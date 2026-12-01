@@ -18,7 +18,7 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "437.1", icon: "🎱",
+  { version: "438", icon: "🎱",
     items: ["Neue Disziplin One Pocket (Kugel „1“): Match eintragen, Turniere, Statistik, Rating und 18 eigene Erfolge – dazu die Regeln aus dem offiziellen WPA-Regelwerk in der Regelkunde, mit Animationen.",
       "Im One-Pocket-Match gibt es einen optionalen Rack-Tracker: Kugeln in der eigenen Tasche bis 8, Fouls als Strafpunkt (mit Schuld) und drei Fouls in Folge. Das gewonnene Rack landet automatisch im Zähler."],
     en: ["New discipline One Pocket (ball “1”): enter matches, tournaments, statistics, rating and 18 achievements of its own – plus the rules from the official WPA rulebook in the rule guide, with animations.",
