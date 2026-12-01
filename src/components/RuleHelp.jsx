@@ -1,11 +1,11 @@
 import { Fragment, useState } from "react";
 import { Search, X, ChevronRight, Tag } from "lucide-react";
-import { RULE_CASES, ALL_DISCS, HEYBALL_RULES, HEYBALL_SOURCE, casesForDisc, searchCases, sourceLine, setsOf, setFor, sortCases, bookChapter, BOOK_CHAPTERS, displayTitle, TAGS } from "../lib/rules";
+import { RULE_CASES, ALL_DISCS, HEYBALL_RULES, HEYBALL_SOURCE, ONEPOCKET_RULES, ONEPOCKET_SOURCE, casesForDisc, searchCases, sourceLine, setsOf, setFor, sortCases, bookChapter, BOOK_CHAPTERS, displayTitle, TAGS } from "../lib/rules";
 import { t } from "../lib/i18n";
 import RuleScene from "./widgets/RuleScene";
 import InfoButton from "./widgets/InfoButton";
 import DiscBall, { DiscAll, DiscPickRow } from "./widgets/DiscBall";
-import { HEYBALL, activeDisciplines } from "../lib/constants";
+import { HEYBALL, ONE_POCKET, activeDisciplines } from "../lib/constants";
 import { getListMode } from "../lib/uiPrefs";
 import SegmentBar from "./widgets/SegmentBar";
 
@@ -57,14 +57,14 @@ export function DiscTags({ discs, active, onPick }) {
 const searchText = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
 
 /* Heyball: Textregeln aus lib/rules/heyball.js, jede Regel eine einklappbare Zeile. */
-function HeyballRules({ rules }) {
+function HeyballRules({ rules, disc = HEYBALL, source = HEYBALL_SOURCE, heading = "Alle Heyball-Regeln als Text", intro = "Regeln aus den WPA Rules of Heyball. Heyball folgt dem 8 Ball, mit eigenem Anstoß und offenem Tisch." }) {
   const [open, setOpen] = useState({});
   const few = rules.length <= 3;
   if (rules.length === 0) return null;
   return (
     <>
-      <h3 className="rs-chapter" style={{ marginTop: 14 }}><span>{t("Alle Heyball-Regeln als Text")}</span></h3>
-      <p className="hint" style={{ marginTop: 0 }}>{t("Regeln aus den WPA Rules of Heyball. Heyball folgt dem 8 Ball, mit eigenem Anstoß und offenem Tisch.")}</p>
+      <h3 className="rs-chapter" style={{ marginTop: 14 }}><span>{t(heading)}</span></h3>
+      <p className="hint" style={{ marginTop: 0 }}>{t(intro)}</p>
       {rules.map((r) => {
         const isOpen = r.id in open ? open[r.id] : few;
         return (
@@ -77,8 +77,8 @@ function HeyballRules({ rules }) {
                     <span>{t(r.title)}</span>
                   </button>
                 </h4>
-                <span className="rs-tags"><DiscBall disc={HEYBALL} size={16} /></span>
-                <InfoButton title={t(r.title)}>{t(HEYBALL_SOURCE)}, {t("Regel")} {r.ref}</InfoButton>
+                <span className="rs-tags"><DiscBall disc={disc} size={16} /></span>
+                <InfoButton title={t(r.title)}>{t(source)}, {t("Regel")} {r.ref}</InfoButton>
               </div>
               {isOpen && <p className="hint" style={{ margin: "4px 0 6px" }}>{t(r.text)}</p>}
             </div>
@@ -141,6 +141,8 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
 
   const heyball = disc === HEYBALL;
   const heyballShown = !heyball ? [] : HEYBALL_RULES.filter((r) => !q.trim() || searchText(`${t(r.title)} ${t(r.text)} ${r.ref}`).includes(searchText(q.trim())));
+  const onePocket = disc === ONE_POCKET;
+  const onePocketShown = !onePocket ? [] : ONEPOCKET_RULES.filter((r) => !q.trim() || searchText(`${t(r.title)} ${t(r.text)} ${r.ref}`).includes(searchText(q.trim())));
   return (
     <div className="rs-cases">
       <div className="search-row">
@@ -222,6 +224,10 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
         );
       })}
       {heyball && heyballShown.length > 0 && <HeyballRules rules={heyballShown} />}
+      {onePocket && onePocketShown.length > 0 && (
+        <HeyballRules rules={onePocketShown} disc={ONE_POCKET} source={ONEPOCKET_SOURCE} heading="Alle One-Pocket-Regeln als Text"
+          intro="Regeln aus den WPA Rules of Play, Kapitel 12 (One-Pocket). Die allgemeinen Fouls aus Kapitel 3 gelten auch hier." />
+      )}
     </div>
   );
 }

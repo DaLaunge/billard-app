@@ -18,6 +18,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "437.1", icon: "🎱",
+    items: ["Neue Disziplin One Pocket (Kugel „1“): Match eintragen, Turniere, Statistik, Rating und 18 eigene Erfolge – dazu die Regeln aus dem offiziellen WPA-Regelwerk in der Regelkunde, mit Animationen.",
+      "Im One-Pocket-Match gibt es einen optionalen Rack-Tracker: Kugeln in der eigenen Tasche bis 8, Fouls als Strafpunkt (mit Schuld) und drei Fouls in Folge. Das gewonnene Rack landet automatisch im Zähler."],
+    en: ["New discipline One Pocket (ball “1”): enter matches, tournaments, statistics, rating and 18 achievements of its own – plus the rules from the official WPA rulebook in the rule guide, with animations.",
+      "One-Pocket matches have an optional rack tracker: balls in your own pocket up to 8, fouls as a penalty point (with debt) and three fouls in a row. The won rack goes into the counter automatically."] },
   { version: "435", icon: "🚪",
     items: ["Winner Stays: Teilnehmer lassen sich jederzeit aus der Runde nehmen – auch wer am Tisch steht oder schon gespielt hat, und jeder selbst für sich. Seine bisherigen Spiele bleiben in der Wertung. Sind nur noch zwei übrig, läuft die Runde weiter, bis jemand dazukommt oder sie beendet wird."],
     en: ["Winner Stays: participants can be taken out of the round at any time – even someone at the table or who has already played, and everyone for themselves. Their games so far stay in the results. With only two left the round keeps going until someone joins or it is ended."] },

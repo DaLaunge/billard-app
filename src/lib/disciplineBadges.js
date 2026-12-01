@@ -4,7 +4,7 @@
 
    Familien (Kuerzel = Spalte badge_catalog.family):
      je Disziplin: m Matches gespielt | w Siege | n zu null gewonnen | s Siege in Folge (in dieser Disziplin) | g verschiedene Gegner
-     in JEDER Disziplin (kleinster Wert ueber alle fuenf): xw Siege | xm Matches | xn zu null
+     in JEDER Disziplin (kleinster Wert ueber alle Disziplinen): xw Siege | xm Matches | xn zu null
      Hill-Hill (Einzel, ohne 14/1, Endstand W:W-1 ab W=3): hm gespielt | hw gewonnen | hc gewonnen nach 2 Punkten Rueckstand (braucht das Punkte-Protokoll)
      Aktivitaet (alle bestaetigten Matches, Einzel und Doppel, Tage nach Wiener Zeit): aw Wochen in Folge gespielt | ad verschiedene Spieltage | ac Rueckkehr nach 30+ Tagen Pause
      Erkundung (Lokale, supabase/2026-10-27c_explorer_badges.sql): ex freigegebene Lokale, die der Spieler eingetragen hat
@@ -14,8 +14,8 @@
    "Doppel" nur Doppel (ein Doppelmatch zaehlt fuer alle vier mit dem Ergebnis der eigenen Seite).
    Emoji: katalogweit eindeutig (Pflicht, siehe Erinnerung zu badge_catalog) - vor dem Einspielen pruefen. */
 
-export const DISCIPLINES = ["8 Ball", "9 Ball", "10 Ball", "14/1 Endlos", "Heyball"];
-export const SLUG = { "8 Ball": "8ball", "9 Ball": "9ball", "10 Ball": "10ball", "14/1 Endlos": "141", "Heyball": "heyball" };
+export const DISCIPLINES = ["8 Ball", "9 Ball", "10 Ball", "14/1 Endlos", "Heyball", "One Pocket"];
+export const SLUG = { "8 Ball": "8ball", "9 Ball": "9ball", "10 Ball": "10ball", "14/1 Endlos": "141", "Heyball": "heyball", "One Pocket": "onepocket" };
 
 // Stufen je Familie
 export const TIERS = { m: [1, 10, 50, 100, 200, 500], w: [1, 10, 25, 50, 100], n: [1, 5, 10], s: [3, 5], g: [5, 10] };
@@ -67,6 +67,15 @@ const SETS = {
     ["🥋", "Weiße Weste", "Clean Sheet"], ["🍜", "Kein Tropfen Suppe", "Not a Drop of Soup"], ["🥟", "Leere Schüssel", "Empty Bowl"],
     ["🐅", "Tigersprung", "Tiger Leap"], ["🦚", "Pfauenrad", "Peacock Display"],
     ["🎏", "Karpfenschwarm", "Carp School"], ["🥮", "Mondkuchen-Runde", "Mooncake Round"],
+  ],
+  "One Pocket": [
+    ["👛", "Münzbeutel", "Coin Purse"], ["🎒", "Rucksack", "Backpack"], ["💼", "Aktentasche", "Briefcase"],
+    ["🧰", "Werkzeugkasten", "Toolbox"], ["🏦", "Hausbank", "House Bank"], ["🔐", "Tresorraum", "Vault"],
+    ["💵", "Erster Schein", "First Banknote"], ["💶", "Wechselgeld", "Small Change"], ["💷", "Pfundskerl", "Big Spender"],
+    ["🤑", "Dagobert", "Scrooge"], ["💰", "Geldsack", "Money Bag"],
+    ["🕳️", "Schwarzes Loch", "Black Hole"], ["🪤", "Mausefalle", "Mousetrap"], ["🪣", "Eimer ohne Boden", "Bottomless Bucket"],
+    ["🛒", "Vollgas-Einkauf", "Shopping Spree Sprint"], ["⛏️", "Goldgräber", "Gold Digger"],
+    ["🛍️", "Shoppingtour", "Shopping Tour"], ["🗃️", "Karteikasten", "Card Index"],
   ],
 };
 
@@ -128,8 +137,8 @@ const DESC = {
   n: (n, D) => [n === 1 ? `Ein Match in ${D} zu null gewonnen` : `${n} Matches in ${D} zu null gewonnen`, n === 1 ? `Won a match in ${D} to zero` : `Won ${n} matches in ${D} to zero`],
   s: (n, D) => [`${n} Siege in Folge in ${D}`, `${n} wins in a row in ${D}`],
   g: (n, D) => [`Gegen ${n} verschiedene Gegner in ${D} gespielt`, `Played ${n} different opponents in ${D}`],
-  xw: (n) => [n === 1 ? "In jeder Disziplin mindestens 1 Sieg (in allen 5 Disziplinen gesiegt)" : `In jeder Disziplin mindestens ${n} Siege`,
-    n === 1 ? "At least 1 win in every discipline (won in all 5 disciplines)" : `At least ${n} wins in every discipline`],
+  xw: (n) => [n === 1 ? `In jeder Disziplin mindestens 1 Sieg (in allen ${DISCIPLINES.length} Disziplinen gesiegt)` : `In jeder Disziplin mindestens ${n} Siege`,
+    n === 1 ? `At least 1 win in every discipline (won in all ${DISCIPLINES.length} disciplines)` : `At least ${n} wins in every discipline`],
   xm: (n) => [`In jeder Disziplin mindestens ${n} Matches gespielt`, `At least ${n} matches played in every discipline`],
   xn: (n) => [n === 1 ? "In jeder Disziplin mindestens 1 Match zu null gewonnen" : `In jeder Disziplin mindestens ${n} Matches zu null gewonnen`,
     n === 1 ? "At least 1 match won to zero in every discipline" : `At least ${n} matches won to zero in every discipline`],

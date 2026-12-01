@@ -5,7 +5,9 @@ import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { winProb, initials, fmtRating } from "../lib/format";
-import { LIST_COUNT_OPTIONS, DEFAULT_LIST_COUNT, DEFAULT_DISCIPLINES, activeDisciplines } from "../lib/constants";
+import { LIST_COUNT_OPTIONS, DEFAULT_LIST_COUNT, DEFAULT_DISCIPLINES, activeDisciplines, ONE_POCKET } from "../lib/constants";
+import OnePocketTracker from "./widgets/OnePocketTracker";
+import { emptyOp, normalizeOp, applyOp, undoOp, resetFouls } from "../lib/onePocket";
 import { useRevealOnScroll } from "../lib/useRevealOnScroll";
 import { recentOpponentFreq } from "../lib/frequency";
 import { minGhostSeconds } from "../lib/ghostTiming";
@@ -107,6 +109,8 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   // Reihenfolge der Fouls/Scratches mit Spielnummer, nur fuer die Plausibilitaetshinweise
   // (counterWarnings): drei hintereinander im selben Spiel = Spielverlust.
   const [foulLog, setFoulLog] = useState(dv("foulLog", []));
+  // One Pocket: Stand des laufenden Racks (Punkte/Schuld, Fouls in Folge), siehe lib/onePocket.js. Gehoert in den Entwurf.
+  const [op, setOp] = useState(() => normalizeOp(dv("op", null)));
   const bump = (key, side, delta) => {
     setCounters((c) => bumpCounter(c, key, side, delta));
     if (key !== "foul" && key !== "scratch") return;
@@ -219,10 +223,10 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     if (step < 2 || !opp) return;
     saveMatchDraft(me.id, {
       step, mode, opp: slim(opp), partner: slim(partner), opp2: slim(opp2), s1, s2, disc,
-      hr, def, avg, tb, runLog, scoreLog, counters, foulLog, ghostStartedAt, clk, breakRule, breakFirst, solidSide, tournamentCtx: tournamentCtx || null,
+      hr, def, avg, tb, runLog, scoreLog, counters, foulLog, op, ghostStartedAt, clk, breakRule, breakFirst, solidSide, tournamentCtx: tournamentCtx || null,
     }, is141 ? scorerStateRef.current : null);
   };
-  useEffect(persistDraft, [step, mode, opp, partner, opp2, s1, s2, disc, hr, def, avg, tb, runLog, scoreLog, counters, foulLog, ghostStartedAt, clk, breakRule, breakFirst, solidSide]);
+  useEffect(persistDraft, [step, mode, opp, partner, opp2, s1, s2, disc, hr, def, avg, tb, runLog, scoreLog, counters, foulLog, op, ghostStartedAt, clk, breakRule, breakFirst, solidSide]);
   const teamA = mode === "double" && partner ? `${me.nickname} & ${partner.nickname}` : me.nickname;
   const warnings = () => counterWarnings({ counters, foulLog, scores: [s1, s2], disc, names: [teamA, teamB], t });
   const teamB = mode === "double" && opp2 ? `${opp?.nickname} & ${opp2.nickname}` : (opp?.nickname || "");
@@ -459,7 +463,20 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   const prob = winProb(myRating, oppRating);
   const total = s1 + s2;
 
-  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setSolidSide(null); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
+  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setOp(emptyOp()); setSolidSide(null); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
+
+  // One Pocket: ein im Tracker gewonnenes Rack zaehlt im grossen Zaehler (wie ein Klick auf +).
+  const awardRack = (side) => {
+    const ns = [s1, s2]; ns[side] += 1;
+    setS1(ns[0]); setS2(ns[1]); setScoreLog((l) => [...l, [ns[0], ns[1], Date.now()]]);
+    toast(t("Rack an {name}", { name: side === 0 ? teamA : teamB }));
+  };
+  const opAct = (action, side) => {
+    const r = applyOp(op, action, side);
+    setOp(r.state);
+    if (r.winner != null) awardRack(r.winner);
+  };
+  const opRackByFouls = (winner) => { setOp(emptyOp()); awardRack(winner); };
 
   // Disziplin wechseln (im Ergebnis-Schritt): zwischen 8/9/10 bleibt das
   // Ergebnis erhalten; ein Wechsel zu oder von 14/1 aendert das Punkteschema
@@ -481,6 +498,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     if (crosses141 && (is141 ? scorerHasProgress() : (s1 > 0 || s2 > 0))) { setPendingDisc(d); return; }
     setDisc(d);
     rememberDisc(d);
+    setOp(emptyOp());
     if (crosses141) resetScores();   // Schema-Wechsel ohne bisheriges Ergebnis: sauber starten
   };
   const confirmDiscChange = () => {
@@ -650,7 +668,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   // Protokoll werden verworfen. Nachgefragt wird nur, wenn etwas verloren ginge.
   // Turnierpartien starten ohne Auswahl im Ergebnis-Schritt: dort bleibt "Zurueck"
   // das Verlassen des Screens (zurueck zum Turnier).
-  const hasEntered = () => s1 + s2 > 0 || hasCounters(counters) || scoreLog.length > 1 || (is141 && scorerHasProgress());
+  const hasEntered = () => s1 + s2 > 0 || op.net[0] !== 0 || op.net[1] !== 0 || hasCounters(counters) || scoreLog.length > 1 || (is141 && scorerHasProgress());
   const backToSelection = () => {
     clearMatchDraft(me.id);
     resetScores();
@@ -994,6 +1012,10 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
                   Hier, waehrend des Spiels, nicht erst am Ende. */}
               {/* Ghost-Training: nur die eigene Seite, dazu Long Pot/Bandenstoss/Kombination/Karambol */}
               <ExtraCounters value={counters} onBump={bump} names={[teamA, teamB]} warnings={warnings()} single={isGhost} />
+              {disc === ONE_POCKET && !isGhost && (
+                <OnePocketTracker op={op} names={[teamA, teamB]} onAction={opAct} onUndo={() => setOp(undoOp(op))}
+                  onResetFouls={(side) => setOp(resetFouls(op, side))} onRackByFouls={opRackByFouls} />
+              )}
             </>
           )}
           <PointPreview dsc={disc} />
