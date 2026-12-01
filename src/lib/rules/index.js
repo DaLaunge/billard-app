@@ -3,6 +3,7 @@ import { indexCase, searchIndexed } from "./search.js";
 import { ensureEights } from "./fill.js";
 import { withHeyball } from "./heyballShare.js";
 import { HEYBALL_RULES, HEYBALL_EN, HEYBALL_SOURCE } from "./heyball.js";
+import { ONEPOCKET_RULES, ONEPOCKET_EN, ONEPOCKET_SOURCE } from "./onepocket.js";
 import { ALL_DISCS, TOPICS, TOPICS_EN, TAGS, TAGS_EN, SOURCE, SOURCES_EN } from "./meta.js";
 
 /* Regelkunde-Katalog. Ein Regelfall = EINE Datei in ./cases/ (Dateiname
@@ -25,7 +26,8 @@ addTranslations("en", TAGS_EN);
 addTranslations("en", SOURCES_EN);
 modules.forEach((m) => addTranslations("en", m.en || {}));
 addTranslations("en", HEYBALL_EN);
-export { HEYBALL_RULES, HEYBALL_SOURCE };
+addTranslations("en", ONEPOCKET_EN);
+export { HEYBALL_RULES, HEYBALL_SOURCE, ONEPOCKET_RULES, ONEPOCKET_SOURCE };
 
 export const RULE_CASES = modules.map((m) => ensureEights(withHeyball(m.default))); // jede Szene bekommt eine 8 auf den Tisch (siehe fill.js)
 export { ALL_DISCS, TOPICS, TAGS, SOURCE };
@@ -54,6 +56,7 @@ const DISC_NAMES = {
   "10 Ball": "Zehnball ten ball 10-ball",
   "14/1 Endlos": "Straight Pool 14.1 14-1 endlos",
   "Heyball": "Heyball chinesisches 8-ball chinese eight ball",
+  "One Pocket": "One Pocket Onepocket One-Pocket 1P eine Tasche Fußtasche foot pocket",
 };
 const _ix = new WeakMap();
 const indexFor = (c) => {
@@ -76,10 +79,10 @@ const numsOf = (c) => {
    wenn er genau diese Disziplin betrifft; gilt er fuer mehrere (z. B. "vier Kugeln an die Bande" fuer 8, 9 und
    10 Ball, Push Out fuer 9 und 10 Ball), steht er in der Gruppe "Mehrere Disziplinen" (3.5) - sonst stuende
    er faelschlich unter "8 Ball", nur weil die erste Fundstelle 4.3 ist (Nutzer-Feedback 2026-10-08). */
-const DISC_CHAPTER = { "8 Ball": 4, "9 Ball": 5, "10 Ball": 6, "14/1 Endlos": 7, "Heyball": 8 };
+const DISC_CHAPTER = { "8 Ball": 4, "9 Ball": 5, "10 Ball": 6, "14/1 Endlos": 7, "Heyball": 8, "One Pocket": 9 };
 export const bookChapter = (c) => {
   const n = numsOf(c)[0];
-  if (n === 8) return 8; // Heyball-Faelle tragen bookRef "8.N" (Kapitel 8, Reihenfolge N)
+  if (n === 8 || n === 9) return n; // Heyball-Faelle tragen bookRef "8.N", One-Pocket-Faelle "9.N" (Kapitel 8 bzw. 9, Reihenfolge N)
   if (n < 4 || n > 7) return n;
   return c.discs && c.discs.length === 1 && DISC_CHAPTER[c.discs[0]] ? DISC_CHAPTER[c.discs[0]] : 3.5;
 };
@@ -102,5 +105,5 @@ export const sortCases = (list, mode) => {
 /* Kapitelueberschriften des Regelwerks (fuer die Gliederung in der Regelwerk-Reihenfolge). */
 export const BOOK_CHAPTERS = {
   1: "1 · Allgemeine Regeln", 2: "2 · Begriffe", 3: "3 · Fouls", 3.5: "Mehrere Disziplinen", 4: "4 · 8 Ball", 5: "5 · 9 Ball",
-  6: "6 · 10 Ball", 7: "7 · 14/1 Endlos", 8: "8 · Heyball", 99: "Doppel",
+  6: "6 · 10 Ball", 7: "7 · 14/1 Endlos", 8: "8 · Heyball", 9: "9 · One Pocket", 99: "Doppel",
 };

@@ -1,4 +1,4 @@
-/* Erzeugt supabase/2026-10-18c_activity_badges.sql (idempotent; die frueheren Stufen stammen aus 2026-10-11_discipline_badges.sql) aus src/lib/disciplineBadges.js:  node scripts/genDisciplineBadges.mjs
+/* Erzeugt supabase/2026-12-01_onepocket_badges.sql (idempotent, enthaelt den GANZEN Katalog inkl. der neuen Disziplin One Pocket; die frueheren Staende: 2026-10-18c_activity_badges.sql, 2026-10-11_discipline_badges.sql) aus src/lib/disciplineBadges.js:  node scripts/genDisciplineBadges.mjs
    Die Datei NICHT von Hand aendern - Katalogtexte, Stufen und Emoji stehen nur in disciplineBadges.js. */
 import { writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
@@ -20,7 +20,7 @@ const oldAll = OLD_ALL.map(q).join(", ");
 const sql = `-- Erfolge je Disziplin (Kategorie "Disziplinen"), "Alle Disziplinen" und "Doppel": ${BADGES.length} neue Erfolge.
 -- GENERIERT von scripts/genDisciplineBadges.mjs aus src/lib/disciplineBadges.js - nicht von Hand aendern.
 --
--- Je Disziplin (8 Ball, 9 Ball, 10 Ball, 14/1 Endlos, Heyball) dieselbe Familie:
+-- Je Disziplin (8 Ball, 9 Ball, 10 Ball, 14/1 Endlos, Heyball, One Pocket) dieselbe Familie:
 --   m Matches gespielt (1/10/50/100/200/500) | w Siege (1/10/25/50/100) | n zu null gewonnen (1/5/10)
 --   s Siege in Folge in dieser Disziplin (3/5)  | g verschiedene Gegner (5/10)
 -- "Alle Disziplinen": xw Siege in JEDER Disziplin (1/5/10/25/50), xm Matches in jeder (10/50/100), xn zu null in jeder (1/5)
@@ -284,5 +284,5 @@ from badge_catalog group by emoji having count(*) > 1;
 -- Kontrolle 2: Zahl der neuen Erfolge (muss ${BADGES.length} sein)
 select count(*) as neue_erfolge from badge_catalog where category = '${CATEGORY}';
 `;
-writeFileSync(resolve(root, "supabase", "2026-10-18c_activity_badges.sql"), sql);
+writeFileSync(resolve(root, "supabase", "2026-12-01_onepocket_badges.sql"), sql);
 console.log(`geschrieben: ${BADGES.length} Erfolge, ${(sql.length / 1024).toFixed(1)} KB`);

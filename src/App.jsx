@@ -20,7 +20,7 @@ import { fetchAll } from "./lib/fetchAll";
 import { loadMatchDraft, clearMatchDraft, describeDraft } from "./lib/matchDraft";
 import { hashColor, initials, isDoubles, mSide, fmtDate, withRatingDecimals } from "./lib/format";
 import { getPendingReport, sendPendingReport, isNetworkError } from "./lib/offlineReport";
-import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERSION, HEYBALL } from "./lib/constants";
+import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERSION, HEYBALL, ONE_POCKET } from "./lib/constants";
 import Emoji from "./components/Emoji";
 import "./lib/disciplineBadgesI18n";
 import { applyTheme } from "./lib/themes";
@@ -1335,6 +1335,7 @@ export default function App() {
     const found = new Set(rangliste.map((r) => r.discipline).filter((d) => d !== "Gesamt" && d !== "Einzel" && !d.includes(":")));
     DEFAULT_DISCIPLINES.forEach((d) => found.add(d));
     found.add(HEYBALL);
+    found.add(ONE_POCKET);
     return [...found].sort();
   }, [rangliste]);
 

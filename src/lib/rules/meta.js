@@ -13,8 +13,13 @@ export const ALL_DISCS = ["8 Ball", "9 Ball", "10 Ball", "14/1 Endlos"];
    gemeinsame Faelle bekommen Heyball ueber heyballShare.js dazu. RULE_DISCS = alles, was ein Fall nennen darf. */
 export const HEYBALL = "Heyball";
 export const DHB = ["Heyball"];
-export const RULE_DISCS = [...ALL_DISCS, HEYBALL];
+export const ONEPOCKET = "One Pocket";
+export const DOP = ["One Pocket"];
+export const RULE_DISCS = [...ALL_DISCS, HEYBALL, ONEPOCKET];
 export const SOURCE_HEYBALL = "WPA Rules of Heyball, gültig ab 16.08.2025";
+/* One Pocket steht wie Heyball NICHT in ALL_DISCS; seine Faelle tragen discs: DOP (eigene Animationen, keine geteilten Faelle),
+   die Textregeln stehen in onepocket.js. */
+export const SOURCE_ONEPOCKET = "WPA Rules of Play, Kap. 12 One-Pocket, gültig ab 21.10.2026";
 
 /* Thema = Gruppe fuer die Hilfe-Seite (spaeter Filter/Ueberschrift). Schluessel
    sind stabil, die Beschriftung wird per t() uebersetzt. */
@@ -66,4 +71,5 @@ export const SOURCES_EN = {
   "ÖPBV Oberschiedsrichter-Lehrunterlagen (Okt. 2019)": "ÖPBV head referee training material (Oct 2019)",
   "WPA-Regularien (Version 29.07.2016)": "WPA regulations (version 29 Jul 2016)",
   "WPA Rules of Heyball, gültig ab 16.08.2025": "WPA Rules of Heyball, effective 16 Aug 2025",
+  "WPA Rules of Play, Kap. 12 One-Pocket, gültig ab 21.10.2026": "WPA Rules of Play, ch. 12 One-Pocket, effective 21 Oct 2026",
 };

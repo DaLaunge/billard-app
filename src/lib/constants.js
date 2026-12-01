@@ -3,12 +3,14 @@
    (zuerst gab es einen Admin-Schalter, er wurde am selben Tag wieder entfernt). DEFAULT_DISCIPLINES bleibt die Liste
    der vier aelteren; activeDisciplines() ist alles, was man bei Match, Turnier, Filtern und Regelkunde waehlen kann. */
 export const HEYBALL = "Heyball";
-export const activeDisciplines = () => [...DEFAULT_DISCIPLINES, HEYBALL];
+/* One Pocket (WPA Rules of Play, Kapitel 12, gueltig ab 2026-10-21) ist seit 437.1 die sechste feste Disziplin. Die Kurzform ist die Kugel "1". */
+export const ONE_POCKET = "One Pocket";
+export const activeDisciplines = () => [...DEFAULT_DISCIPLINES, HEYBALL, ONE_POCKET];
 // Kurzform fuer Disziplin-Chips app-weit (Nutzer-Feedback: so wenig Platz
 // wie moeglich, vor allem am Handy) - der volle Name bleibt der eigentliche
 // Wert fuer Filterung/State, nur die ANZEIGE wird abgekuerzt. Verwendung:
 // t(DISC_LABEL[d] || d) statt t(d) an jeder Disziplin-Chip-Stelle.
-export const DISC_LABEL = { "Gesamt": "Alle", "8 Ball": "8B", "9 Ball": "9B", "10 Ball": "10B", "14/1 Endlos": "14/1", "Heyball": "HB" };
+export const DISC_LABEL = { "Gesamt": "Alle", "8 Ball": "8B", "9 Ball": "9B", "10 Ball": "10B", "14/1 Endlos": "14/1", "Heyball": "HB", "One Pocket": "1" };
 // EINE Mengenauswahl fuer jede Liste, in der man waehlen kann, wie viele
 // Eintraege (Spieler, Matches, Gegner) angezeigt werden: Bestenlisten,
 // Letzte Matches, Head-to-Head, Gegnerauswahl beim Match anlegen.
@@ -31,7 +33,7 @@ export function normalizeListCount(v) {
 // Jeder Push auf test zaehlt dagegen "<letzte Prod-Nummer>.<Minor>", also 391.0,
 // 391.1, ... bis zur Freigabe; danach steht Prod auf 392 und test beginnt bei
 // 392.0. Als STRING, damit "391.10" nicht zu 391.1 wird.
-export const APP_VERSION = "437.0";
+export const APP_VERSION = "437.1";
 
 /* Erfolgs-Katalog wird zur Laufzeit aus der Datenbank geladen (Tabelle
    badge_catalog). BADGE_INFO ist eine modulweite Map, die die App beim

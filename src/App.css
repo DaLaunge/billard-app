@@ -4311,3 +4311,24 @@ span.ws-b-av { cursor: default; }
 .ws-paused-pill.clickable { border: 0; font: inherit; cursor: pointer; }
 .ws-paused-pill.clickable:hover:not(:disabled) { filter: brightness(1.12); }
 .ws-paused-pill.static { background: var(--surface-btn); color: var(--ivory-dim); }
+
+/* One-Pocket-Rack-Tracker (widgets/OnePocketTracker.jsx): zwei Seiten mit grosser Punktzahl, Kapseln fuer Kugel/Foul. */
+.op-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 2px 0 6px; }
+.op-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.op-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--fs, 1)); font-weight: 700; color: var(--ivory-dim); }
+.op-net { display: flex; align-items: baseline; gap: 4px; font-family: 'Bricolage Grotesque', sans-serif; }
+.op-net b { font-size: calc(34px * var(--fs, 1)); font-weight: 800; line-height: 1; }
+.op-net i { font-style: normal; font-size: calc(13px * var(--fs, 1)); color: var(--ivory-dim); }
+.op-net.debt b { color: var(--loss); }
+.op-debt { font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; color: var(--loss); margin-top: -4px; }
+.op-btns { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.op-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 10px; border-radius: 999px;
+  border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory); font: inherit; font-size: calc(12.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; }
+.op-btn.foul svg { color: var(--warn); }
+.op-btn:disabled { opacity: .35; cursor: default; }
+.op-fouls { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; color: var(--warn); font: inherit; font-size: calc(11.5px * var(--fs, 1)); font-weight: 700; cursor: pointer; padding: 2px 4px; }
+.op-fouls.max { color: var(--loss); }
+.op-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; padding: 8px 10px; border-radius: 12px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: calc(12.5px * var(--fs, 1)); }
+.op-foot { display: flex; justify-content: center; padding: 4px 0 8px; }
+@media (prefers-reduced-motion: no-preference) { .op-net b { animation: score-bump .25s ease-out; } }
