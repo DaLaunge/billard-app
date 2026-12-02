@@ -4,6 +4,7 @@ import { BreakPill, breakApplies, normalizeBreakRule } from "./widgets/BreakRule
 import { ChevronLeft, QrCode, Trophy, Flag, Trash2, List, GitBranch, Users, UserPlus, UserCheck, Check, X, Timer, ScrollText, Download, Maximize2, Minimize2, Lock, FileText, Play, Undo2, Pencil } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
+import CalendarButton from "./widgets/CalendarButton";
 import { initials, fmtDuration, fmtListDateTime } from "../lib/format";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
@@ -496,6 +497,8 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
           <TurnierToolbar>
             {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
             <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />
+            <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
+              description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
             {isOrganizer && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
             {isOrganizer && <ToolBtn icon={UserPlus} label={t("Spieler hinzufügen")} active={showAddPlayers} onClick={() => setShowAddPlayers((s) => !s)} />}
             {isOrganizer && <ToolBtn icon={Play} label={t("Turnier starten")} disabled={busyId === "start" || missingPlayers > 0} onClick={startTournament} />}
@@ -629,6 +632,10 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
         <h2>{tour.name}</h2>
         <TurnierToolbar>
           {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
+          {tour.status !== "finished" && (
+            <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
+              description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
+          )}
           {isOrganizer && tour.status !== "finished" && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
           {isOrganizer && tour.status === "running" && canDeleteTournament && <ToolBtn icon={Undo2} label={t("Start rückgängig machen")} disabled={busyId === "cancelStart"} onClick={cancelStart} />}
           {isOrganizer && (tour.status === "running" || canConfirmResults) && <EndTournamentButton disabled={busyId === "end"} onClick={endTournament} />}

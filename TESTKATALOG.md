@@ -74,6 +74,8 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | S-02 | Filter Alle/8/9/10/14-1/Heyball × Einzel/Doppel | ✅ keine Fehler |
 | S-03 | Spielerprofil aus der Rangliste öffnen (Erfolge, Zahlen, Angstgegner) | ✅ |
 | S-04 | Hinweis „4 gemeldete Matches warten auf Bestätigung“ | ✅ |
+| S-05 | Auszeichnungen der Woche: Kapitel „Woche“, Pfeile zurück/vor, Werte plausibel gegen Rating-Verlauf, Einzahl „1 Sieg“ (438.1) | ✅ |
+| S-06 | Rating-Verlauf vollständig: `snapCache` hat so viele Zeilen wie `rating_snapshots`, jüngster Tag = heute, keine Duplikate (438.1) | ✅ |
 
 ## 5. Weitere Menüs
 | ID | Test | Ergebnis |
@@ -87,6 +89,8 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | X-07 | Tutorial „Ganze Tour“ (11 Schritte) | ✅ |
 | X-08 | „Du bist dran!“-Popup blockiert Tutorial, bis „Später“ | ✅ gewollt |
 | X-09 | Clubs gründen/beitreten, Avatar-Sheet, Menü neu anordnen (Ziehen), Start-Seite | ⏭️ Drag & Drop/Foto brauchen Zeigerereignisse, bisher manuell |
+| X-10 | „In den Kalender“: Planung/Turnier/Winner Stays mit künftigem Zeitpunkt, .ics-Datei (Name `JJJJMMDD_…`, Maskierung, Faltung, Erinnerung 60 Min) (438.1) | ✅ Planung mit Testdaten; Turnier ⏭️ kein künftiges auf Test |
+| X-11 | Registrierung: Kugel, Name und Checkliste entstehen beim Tippen (438.1) | ✅ im Test-Einbau |
 
 ## 6. Technik
 | ID | Test | Ergebnis |

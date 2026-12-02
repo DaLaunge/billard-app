@@ -108,6 +108,9 @@ export const CARD_SCREENS = [
       { id: "bestenlisten", label: "Bestenlisten", ids: ["rangliste", "meisteSiege", "besteSiegquote", "aktuelleSerien", "schnellstesTempo", "schnellste141", "aufsteiger"] },
     ],
     cards: [
+      // Auszeichnungen der Woche (2026-12-02) stehen fuer neue Nutzer ganz oben; bestehende Layouts bekommen
+      // die Karte von normalizeCardOrder() hinten angehaengt.
+      { id: "wochenAuszeichnungen", label: "Auszeichnungen der Woche", col: "middle" },
       { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
       { id: "letzteMatches", label: "Letzte Matches", col: "middle" },
       { id: "rangliste", label: "Rangliste", col: "right" },

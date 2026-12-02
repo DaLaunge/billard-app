@@ -31,6 +31,7 @@ import { getListMode, getShowTimes } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
+import WeeklyAwardsCard from "./widgets/WeeklyAwardsCard";
 import Emoji from "./Emoji";
 
 const MEDAL_EMOJI = ["🥇", "🥈", "🥉"];
@@ -773,6 +774,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const LEADERBOARD_IDS = LEADERBOARD_ID_LIST;
   const { parts: deckParts, anchor: deckAnchor } = foldedDeck(cards.visibleOrder, LEADERBOARD_IDS);
   const cardsById = {
+    wochenAuszeichnungen: (
+      <WeeklyAwardsCard matches={matches} snapshots={snapshots} rangliste={rangliste} players={players} me={me}
+        colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("wochenAuszeichnungen")} />
+    ),
     entwicklung: (
       <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} {...cardHide("entwicklung")} />
     ),
@@ -828,9 +833,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
-  const segOf = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
+  const segOf = (id) => (id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
+  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
   if (visibleOrder.some((id) => segOf(id) === "rekorde")) segments.push({ id: "rekorde", label: t("Rekorde") });
@@ -953,7 +959,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       )}
 
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
-      {(!chaptersMode || activeSeg !== "rekorde") && (
+      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche")) && (
         <StatFilterBar disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode} nearbyChips={nearbyChips}
           pinned={!chaptersMode} barRef={chaptersMode ? undefined : setBarEl} />
       )}

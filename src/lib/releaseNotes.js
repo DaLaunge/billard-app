@@ -18,6 +18,13 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "438.1", icon: "🏅",
+    items: ["Neu in der Statistik: Auszeichnungen der Woche – Siegeskönig, größter Sprung, Riesentöter, heißeste Serie, Krimi der Woche und mehr. Am Montag beginnt alles von vorn, mit den Pfeilen siehst du vergangene Wochen.",
+      "Turniere, Winner-Stays-Runden und Planungen lassen sich mit einem Tipp in den eigenen Kalender übernehmen, mit Ort und Erinnerung eine Stunde vorher.",
+      "Bei der Registrierung siehst du deine Kugel schon beim Tippen des Namens entstehen."],
+    en: ["New in statistics: awards of the week – win leader, biggest jump, giant slayer, hottest streak, thriller of the week and more. On Monday everything starts over; use the arrows to see past weeks.",
+      "Tournaments, Winner Stays rounds and plannings can be added to your own calendar with one tap, with place and a reminder one hour before.",
+      "When registering, you see your ball taking shape while you type your name."] },
   { version: "438", icon: "🎱",
     items: ["Neue Disziplin One Pocket (Kugel „1“): Match eintragen, Turniere, Statistik, Rating und 18 eigene Erfolge – dazu die Regeln aus dem offiziellen WPA-Regelwerk in der Regelkunde, mit Animationen.",
       "Im One-Pocket-Match gibt es einen optionalen Rack-Tracker: Kugeln in der eigenen Tasche bis 8, Fouls als Strafpunkt (mit Schuld) und drei Fouls in Folge. Das gewonnene Rack landet automatisch im Zähler."],

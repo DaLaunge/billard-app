@@ -81,4 +81,9 @@ export const TUTORIAL_STEPS = [
     title: "Clubs",
     body: "Gründe deinen eigenen Club mit Kürzel und Farbe – er erscheint als Tag in deinem Profil. Als Leiter lädst du Spieler ein, nimmst Anfragen an und kannst die Leitung weitergeben. Du kannst auch einem Club beitreten oder anfragen. Spieler ohne Club sind ganz normal.",
   },
+  {
+    id: "weekly-awards", icon: "achievements", tab: "stats", target: '[data-tour="weekly-awards"]',
+    title: "Auszeichnungen der Woche",
+    body: "Jede Woche gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi der Woche und mehr. Am Montag beginnt alles von vorn – jeder hat jede Woche eine neue Chance.",
+  },
 ];

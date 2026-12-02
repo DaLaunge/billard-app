@@ -1309,6 +1309,20 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .login-balls { display: flex; justify-content: center; gap: 10px; margin-bottom: 22px; }
 .app-title { font-size: calc(40px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.03em; }
 .app-sub { color: var(--ivory-dim); margin-top: 8px; line-height: 1.5; font-size: calc(15px * var(--fs, 1)); }
+/* Live-Vorschau im Nickname-Screen: Kugel + Name entstehen beim Tippen, darunter die Checkliste. */
+.nick-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 18px; }
+.nick-preview-name { font-size: calc(20px * var(--fs, 1)); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nick-preview-name.dim { color: var(--ivory-dim); font-weight: 600; }
+.nick-preview-sub { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.nick-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: calc(13px * var(--fs, 1)); }
+.nick-steps li { display: flex; align-items: center; gap: 5px; color: var(--ivory-dim); }
+.nick-steps li.done { color: var(--win); }
+.nick-steps li.later { opacity: .7; }
+.nick-step-note { font-size: calc(11px * var(--fs, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .nick-preview-ball { animation: ball-pop .3s ease-out; }
+  .nick-steps li.done svg { animation: ball-pop .25s ease-out; }
+}
 .login-card { background: var(--felt-2); border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; }
 .mail-row { display: flex; align-items: center; gap: 10px; background: var(--felt);
   border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; margin-bottom: 14px; }
@@ -2828,7 +2842,8 @@ button.break-slot { cursor: pointer; }
 .stat-split[data-seg="verlauf"] .sortable-card:not([data-seg="verlauf"]),
 .stat-split[data-seg="matches"] .sortable-card:not([data-seg="matches"]),
 .stat-split[data-seg="listen"] .sortable-card:not([data-seg="listen"]),
-.stat-split[data-seg="rekorde"] .sortable-card:not([data-seg="rekorde"]) { display: none; }
+.stat-split[data-seg="rekorde"] .sortable-card:not([data-seg="rekorde"]),
+.stat-split[data-seg="woche"] .sortable-card:not([data-seg="woche"]) { display: none; }
 .seg-slot:empty { display: none; }
 .seg-slot .seg-bar { margin-bottom: 0; }
 
@@ -4332,3 +4347,27 @@ span.ws-b-av { cursor: default; }
   background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: calc(12.5px * var(--fs, 1)); }
 .op-foot { display: flex; justify-content: center; padding: 4px 0 8px; }
 @media (prefers-reduced-motion: no-preference) { .op-net b { animation: score-bump .25s ease-out; } }
+
+/* Auszeichnungen der Woche (WeeklyAwardsCard) */
+.wa-week { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.wa-week-label { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.wa-week-label b { font-size: calc(14px * var(--fs, 1)); }
+.wa-week-label span { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.wa-mine { margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-line);
+  font-size: calc(13px * var(--fs, 1)); font-weight: 600; text-align: center; }
+.wa-list { list-style: none; margin: 0; padding: 0; }
+.wa-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.wa-row:last-child { border-bottom: none; }
+.wa-row.mine { background: var(--accent-soft); border-radius: 10px; }
+.wa-emoji { font-size: calc(24px * var(--fs, 1)); flex: 0 0 auto; width: 32px; text-align: center; }
+.wa-main { flex: 1; min-width: 0; }
+.wa-title { font-size: calc(12px * var(--fs, 1)); color: var(--accent); font-weight: 700; }
+.wa-people { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; }
+.wa-people .wa-person { width: auto; max-width: 100%; }
+.wa-vs, .wa-more, .wa-sub { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.wa-val { flex: 0 0 auto; font-weight: 800; font-size: calc(14px * var(--fs, 1)); white-space: nowrap; }
+.wa-row .rt-info { flex: 0 0 auto; }
+
+/* Planung: Ort links, "In den Kalender" rechts in einer Zeile */
+.plan-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-meta-row .ping-loc { flex: 1; min-width: 0; }
