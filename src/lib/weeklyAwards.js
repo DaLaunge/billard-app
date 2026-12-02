@@ -10,6 +10,10 @@
    zaehlt fuer beide Partner mit dem Ergebnis der eigenen Seite, wie
    computeStats "both"), ausser bei "Riesentoeter" und "Krimi" (nur Einzel).
    Gleichstand: die Auszeichnung wird geteilt (alle Gleichen werden genannt).
+   Clubs: mit `members` (Set der Nicknames eines Clubs) koennen nur Mitglieder eine
+   Auszeichnung bekommen; gezaehlt werden alle ihre Matches, auch gegen Spieler
+   ausserhalb des Clubs (sonst bliebe in kleinen Clubs kaum etwas uebrig).
+   Riesentoeter: der Sieger muss Mitglied sein, Krimi: mindestens einer der beiden.
    ============================================================ */
 
 const viennaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -31,6 +35,12 @@ export function weekRange(offset = 0, now = Date.now()) {
   const start = addDays(mondayOf(dayOf(now)), 7 * offset);
   return { start, end: addDays(start, 6) };
 }
+
+// Namen der Auszeichnungen (deutsche i18n-Schluessel; Anzeige mit t()). Geteilt von WeeklyAwardsCard und BeamerView.
+export const AWARD_LABEL = {
+  wins: "Siegeskönig", jump: "Größter Sprung", giant: "Riesentöter", streak: "Heißeste Serie",
+  shutout: "Zu-Null-König", games: "Dauerbrenner", social: "Geselligster", thriller: "Krimi der Woche",
+};
 
 const okPlayer = (p) => p && !p.is_guest && !p.is_ghost;
 
@@ -72,7 +82,8 @@ function top(map, minValue = 1) {
  * @returns {Array<{key, emoji, names: string[], value, match?}>} - nur vergebene Auszeichnungen
  *   (eine ohne Traeger fehlt), in fester Reihenfolge.
  */
-export function computeWeeklyAwards({ matches, snapshots, rangliste, players, offset = 0, now = Date.now() }) {
+export function computeWeeklyAwards({ matches, snapshots, rangliste, players, members = null, offset = 0, now = Date.now() }) {
+  const isIn = (n) => !members || members.has(n);
   const { start, end } = weekRange(offset, now);
   const week = (matches || [])
     .filter((m) => { const d = dayOf(m.played_at); return d >= start && d <= end; })
@@ -92,6 +103,7 @@ export function computeWeeklyAwards({ matches, snapshots, rangliste, players, of
     sides.forEach(([mine, theirs, won, oppScore]) => {
       mine.forEach((p) => {
         const n = p.nickname;
+        if (!isIn(n)) return;
         inc(games, n);
         if (won) {
           inc(wins, n);
@@ -130,6 +142,7 @@ export function computeWeeklyAwards({ matches, snapshots, rangliste, players, of
     if (m.player1b_id || m.score1 === m.score2) return;
     const w = m.score1 > m.score2 ? m.p1 : m.p2;
     const l = m.score1 > m.score2 ? m.p2 : m.p1;
+    if (!isIn(w.nickname)) return;
     const day = addDays(dayOf(m.played_at), -1);
     const rw = ratingOn(w.id, day), rl = ratingOn(l.id, day);
     if (rw == null || rl == null) return;
@@ -145,6 +158,7 @@ export function computeWeeklyAwards({ matches, snapshots, rangliste, players, of
     const diff = Math.abs(m.score1 - m.score2);
     const race = Math.max(m.score1, m.score2);
     if (diff !== 1 || race < 2) return;
+    if (!isIn(m.p1.nickname) && !isIn(m.p2.nickname)) return;
     if (!thriller || race > thriller.race) thriller = { names: [m.p1.nickname, m.p2.nickname], value: `${m.score1}:${m.score2}`, race, match: m };
   });
 

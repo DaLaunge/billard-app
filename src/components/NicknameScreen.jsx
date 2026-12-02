@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, X, User, ArrowRight, Circle } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
-import { getRef, clearRef } from "../lib/session";
+import { getRef, clearRef, getClubCode } from "../lib/session";
 import Ball from "./Ball";
 import { hashColor, initials } from "../lib/format";
 
@@ -32,10 +32,12 @@ export default function NicknameScreen({ onRegistered, existingPlayers }) {
   const shownName = legacyMatch ? legacyMatch.nickname : clean;
   const previewColor = legacyMatch?.avatar_color || (clean ? hashColor(clean) : "#6C4AB0");
   const hasRef = !!getRef();
+  const hasClub = !!getClubCode(); // ?club=CODE: App.jsx tritt nach der Registrierung automatisch bei
   const steps = [
     { key: "mail", label: t("Angemeldet§Login"), done: true },
     { key: "nick", label: t("Dein Nickname"), done: valid },
     ...(hasRef ? [{ key: "ref", label: t("Einladung erkannt"), done: true }] : []),
+    ...(hasClub ? [{ key: "club", label: t("Club-Beitritt vorgemerkt"), done: true }] : []),
     { key: "match", label: t("Dein erstes Match"), done: false, later: true },
   ];
 

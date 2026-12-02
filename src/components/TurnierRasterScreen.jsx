@@ -5,6 +5,7 @@ import { ChevronLeft, QrCode, Trophy, Flag, Trash2, List, GitBranch, Users, User
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import CalendarButton from "./widgets/CalendarButton";
+import TurnierEtaCard from "./widgets/TurnierEtaCard";
 import { initials, fmtDuration, fmtListDateTime } from "../lib/format";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
@@ -93,7 +94,7 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
     const [{ data: tr }, { data: matches }, { data: ros }] = await Promise.all([
       supabase.from("tournaments").select("*").eq("id", tournamentId).maybeSingle(),
       supabase.from("tournament_matches")
-        .select("id, bracket, round, bracket_position, player1_id, player2_id, is_bye, void, table_number, match_id, winner_id, next_match_id, loser_next_match_id, ready_at, match:matches(id, player1_id, player2_id, score1, score2, confirmed, reported_by, confirmed_by, played_at, discipline, run_log, high_run1, high_run2, avg1, avg2)")
+        .select("id, bracket, round, bracket_position, player1_id, player2_id, is_bye, void, table_number, table_assigned_at, match_id, winner_id, next_match_id, loser_next_match_id, ready_at, match:matches(id, player1_id, player2_id, score1, score2, confirmed, reported_by, confirmed_by, played_at, discipline, run_log, high_run1, high_run2, avg1, avg2)")
         .eq("tournament_id", tournamentId)
         .order("bracket").order("round").order("bracket_position"),
       supabase.from("tournament_players").select("player_id").eq("tournament_id", tournamentId),
@@ -659,6 +660,10 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
       </header>
 
       {tour.status !== "finished" && infoPanel}
+
+      {tour.status === "running" && (
+        <TurnierEtaCard tour={tour} tms={tms} me={me} nameOf={nameOf} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+      )}
 
       {finalStandingsGrouped && (
         <section className="stat-block">

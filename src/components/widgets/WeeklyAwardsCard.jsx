@@ -9,6 +9,7 @@ import Emoji from "../Emoji";
 import CardMenuButton from "./CardMenuButton";
 import InfoButton from "./InfoButton";
 import NickClubTag from "./NickClubTag";
+import ClubScopePick, { useClubScope } from "./ClubScopePick";
 
 // Wie weit man zurueckblaettern kann (Wochen). Mehr bringt wenig und kostet nur Rechenzeit.
 const MAX_BACK = 12;
@@ -30,14 +31,15 @@ const shortDay = (day) => new Date(day + "T12:00:00Z").toLocaleDateString(getLan
    blaettert man zu den vergangenen Wochen. Berechnung: lib/weeklyAwards.js. */
 export default function WeeklyAwardsCard({ matches, snapshots, rangliste, players, me, colorOf, badgeOf, photoOf, onOpenProfile, onOpenProtokoll, onHide }) {
   const [offset, setOffset] = useState(0);
+  const scope = useClubScope("weeklyAwardsClub", me);
   const awards = useMemo(
-    () => computeWeeklyAwards({ matches, snapshots, rangliste, players, offset }),
-    [matches, snapshots, rangliste, players, offset],
+    () => computeWeeklyAwards({ matches, snapshots, rangliste, players, members: scope.members, offset }),
+    [matches, snapshots, rangliste, players, scope.members, offset],
   );
   const { start, end } = weekRange(offset);
   const daysLeft = offset === 0 ? Math.round((new Date(end + "T12:00:00Z") - new Date(dayOf(Date.now()) + "T12:00:00Z")) / 86400000) + 1 : 0;
   const weekLabel = offset === 0 ? t("Diese Woche") : offset === -1 ? t("Letzte Woche") : t("Vor {n} Wochen", { n: -offset });
-  const listRef = useRevealOnScroll([offset, awards.length]);
+  const listRef = useRevealOnScroll([offset, awards.length, scope.club?.id || ""]);
   const mine = awards.filter((a) => a.names.includes(me?.nickname)).length;
 
   const person = (n) => (
@@ -55,9 +57,11 @@ export default function WeeklyAwardsCard({ matches, snapshots, rangliste, player
           <CardMenuButton onHide={onHide} />
           <InfoButton title={t("Auszeichnungen der Woche")}>
             {t("Jede Woche (Montag bis Sonntag) gibt es neue Auszeichnungen, berechnet aus allen bestätigten Matches ohne Gäste, über alle Disziplinen. Am Montag beginnt alles von vorn, so hat jeder jede Woche eine neue Chance. Bei Gleichstand wird geteilt. Mit den Pfeilen siehst du die vergangenen Wochen.")}
+            {" "}{t("Bist du in einem Club, kannst du oben auf deinen Club umschalten: dann bekommen nur seine Mitglieder Auszeichnungen, gezählt werden aber alle ihre Matches.")}
           </InfoButton>
         </div>
       </div>
+      <ClubScopePick scope={scope} />
       <div className="wa-week">
         <button type="button" className="icon-btn small" disabled={offset <= -MAX_BACK} onClick={() => setOffset(offset - 1)}
           aria-label={t("Vorige Woche")} title={t("Vorige Woche")}><ChevronLeft size={16} /></button>
@@ -79,7 +83,7 @@ export default function WeeklyAwardsCard({ matches, snapshots, rangliste, player
             const meta = AWARD_META[a.key];
             const isMine = a.names.includes(me?.nickname);
             return (
-              <li key={a.key + offset} className={"wa-row reveal" + (isMine ? " mine" : "")}>
+              <li key={a.key + offset + (scope.club?.id || "")} className={"wa-row reveal" + (isMine ? " mine" : "")}>
                 <span className="wa-emoji" aria-hidden="true"><Emoji e={a.emoji} /></span>
                 <div className="wa-main">
                   <div className="wa-title">{t(meta.label)}</div>

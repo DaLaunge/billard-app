@@ -86,4 +86,9 @@ export const TUTORIAL_STEPS = [
     title: "Auszeichnungen der Woche",
     body: "Jede Woche gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi der Woche und mehr. Am Montag beginnt alles von vorn – jeder hat jede Woche eine neue Chance.",
   },
+  {
+    id: "beamer", icon: "stats", tab: "stats", target: '[data-tour="beamer"]',
+    title: "Rangliste auf dem Beamer",
+    body: "Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV im Lokal – mit Wochenveränderung, Auszeichnungen der Woche und Club-Auswahl. Sie aktualisiert sich von selbst.",
+  },
 ];

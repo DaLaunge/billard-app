@@ -2022,7 +2022,7 @@ export default function App() {
                 rangliste={rangliste} me={player} challenges={challenges}
                 catalog={catalogShown} earnedBadges={badgesOfId(player.id)}
                 onInvite={() => navPush({ tab: "invite" })} disciplines={disciplines}
-                pending={pendingForMe} onConfirm={confirmMatch} myOpenReports={myOpenReports}
+                pending={pendingForMe} onConfirm={confirmMatch} myOpenReports={myOpenReports} onReload={loadData} onChallenge={createChallenge}
                 onSetCardLayout={setCardLayout} toast={toast} />}
               {tab === "protokoll" && protokollMatch && (
                 // Nutzer-Feedback (indirekt beim Testen der Notiz-Funktion

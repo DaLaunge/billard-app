@@ -76,6 +76,9 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | S-04 | Hinweis „4 gemeldete Matches warten auf Bestätigung“ | ✅ |
 | S-05 | Auszeichnungen der Woche: Kapitel „Woche“, Pfeile zurück/vor, Werte plausibel gegen Rating-Verlauf, Einzahl „1 Sieg“ (438.1) | ✅ |
 | S-06 | Rating-Verlauf vollständig: `snapCache` hat so viele Zeilen wie `rating_snapshots`, jüngster Tag = heute, keine Duplikate (438.1) | ✅ |
+| S-07 | Rating-Reiter: Schwerter-Icon bei jedem anderen Spieler, nicht in der eigenen Zeile; Tipp → Rückfrage (438.2) | ✅ |
+| S-08 | Beamer-Ansicht: Fernseher-Icon öffnet Vollbild-Rangliste, 2 Spalten ab 13 Zeilen, kein waagrechtes Scrollen, Club-Auswahl (438.2) | ✅ |
+| S-09 | Auszeichnungen der Woche / Beamer mit Club-Auswahl zeigen nur Mitglieder (438.2) | ✅ |
 
 ## 5. Weitere Menüs
 | ID | Test | Ergebnis |
@@ -91,6 +94,8 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | X-09 | Clubs gründen/beitreten, Avatar-Sheet, Menü neu anordnen (Ziehen), Start-Seite | ⏭️ Drag & Drop/Foto brauchen Zeigerereignisse, bisher manuell |
 | X-10 | „In den Kalender“: Planung/Turnier/Winner Stays mit künftigem Zeitpunkt, .ics-Datei (Name `JJJJMMDD_…`, Maskierung, Faltung, Erinnerung 60 Min) (438.1) | ✅ Planung mit Testdaten; Turnier ⏭️ kein künftiges auf Test |
 | X-11 | Registrierung: Kugel, Name und Checkliste entstehen beim Tippen (438.1) | ✅ im Test-Einbau |
+| X-12 | Turnier läuft: Karte „Wann bin ich dran?“ zeigt Tisch / Uhrzeit + Paarungen davor / Gegner offen (438.2) | ✅ im Test-Einbau |
+| X-13 | Nach dem Speichern: „Ergebnis als Bild teilen“ erzeugt PNG (Einzel und Doppel, SIEG-Pille beim Sieger) (438.2) | ✅ im Test-Einbau |
 
 ## 6. Technik
 | ID | Test | Ergebnis |
