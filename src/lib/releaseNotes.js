@@ -18,7 +18,7 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "438.2", icon: "📺",
+  { version: "439", icon: "📺",
     items: ["Beamer-Ansicht: Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV – mit Veränderung seit einer Woche, Auszeichnungen der Woche und Club-Auswahl, aktualisiert sich von selbst.",
       "„Wann bin ich dran?“ im laufenden Turnier: dein nächstes Match mit geschätzter Uhrzeit und wie viele Paarungen noch vor dir warten.",
       "Nach dem Match kannst du das Ergebnis als Bild teilen – mit Kugeln, Namen, Ergebnis und Datum.",
@@ -29,7 +29,7 @@ export const RELEASE_NOTES = [
       "After a match you can share the result as an image – with balls, names, score and date.",
       "In the rating ranking you can challenge others directly with the swords icon.",
       "Awards of the week are now also available for just your club."] },
-  { version: "438.1", icon: "🏅",
+  { version: "439", icon: "🏅",
     items: ["Neu in der Statistik: Auszeichnungen der Woche – Siegeskönig, größter Sprung, Riesentöter, heißeste Serie, Krimi der Woche und mehr. Am Montag beginnt alles von vorn, mit den Pfeilen siehst du vergangene Wochen.",
       "Turniere, Winner-Stays-Runden und Planungen lassen sich mit einem Tipp in den eigenen Kalender übernehmen, mit Ort und Erinnerung eine Stunde vorher.",
       "Bei der Registrierung siehst du deine Kugel schon beim Tippen des Namens entstehen."],
