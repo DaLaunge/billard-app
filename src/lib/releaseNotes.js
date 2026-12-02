@@ -18,6 +18,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "440.1", icon: "📺",
+    items: ["Live-Ansicht im Turnier: Das Fernseher-Symbol zeigt Tische, nächste Paarungen, letzte Ergebnisse und Tabelle groß für Beamer oder TV."],
+    en: ["Live view for tournaments: the TV icon shows tables, upcoming matches, latest results and standings in large format for projector or TV."] },
   { version: "439", icon: "📺",
     items: ["Beamer-Ansicht: Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV – mit Veränderung seit einer Woche, Auszeichnungen der Woche und Club-Auswahl, aktualisiert sich von selbst.",
       "„Wann bin ich dran?“ im laufenden Turnier: dein nächstes Match mit geschätzter Uhrzeit und wie viele Paarungen noch vor dir warten.",
