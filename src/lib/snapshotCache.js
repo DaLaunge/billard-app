@@ -25,11 +25,16 @@ import { fetchAllRows } from "./data";
    Tagesnummer), weil localStorage nur ~5 MB fasst: ~20 Byte statt ~150 pro
    Zeile. Nur die vier Spalten, die die App wirklich liest. */
 
-const CACHE_VERSION = 7;   // 7: Doppel-/Gesamt-Ratings je Disziplin nachgetragen (2026-10-24); 6: Einzel-Rating (2026-10-23b)
+const CACHE_VERSION = 8;   // 8: Abruf war bei 50.000 Zeilen abgeschnitten und nicht stabil sortiert (2026-12-02); 7: Doppel-/Gesamt-Ratings je Disziplin nachgetragen (2026-10-24); 6: Einzel-Rating (2026-10-23b)
 const FULL_REFRESH_DAYS = 14;
 const KEY = `snapCache:${DB_REF}`;
 const DAY_MS = 86400000;
 const COLS = "player_id, snap_date, discipline, rating";
+// fetchAllRows hoert standardmaessig nach 50.000 Zeilen auf. Seit den Ratings je Disziplin (2026-10-24, bis zu 10 Zeilen pro
+// Spieler und Tag) ist die Tabelle groesser (Test 2026-12-02: 66.322) - der Verlauf endete auf einem neuen Geraet still am
+// 05.09., was Aufsteiger, Hoechstes Rating, Entwicklung und die Wochen-Auszeichnungen verfaelschte. Abgeschnittene Caches
+// heilen von selbst: der naechste Abruf laedt ab dem juengsten gespeicherten Tag alles nach.
+const MAX_PAGES = 1000;
 
 const dayNo = (d) => Math.round(Date.parse(d + "T00:00:00Z") / DAY_MS);
 const dayStr = (n) => new Date(n * DAY_MS).toISOString().slice(0, 10);
@@ -69,7 +74,7 @@ export async function loadSnapshots() {
   const cache = readCache();
   if (!cache || !cache.rows.length) {
     const res = await fetchAllRows((from, to) => supabase.from("rating_snapshots")
-      .select(COLS).order("snap_date", { ascending: true }).range(from, to));
+      .select(COLS).order("snap_date", { ascending: true }).order("player_id").order("discipline").range(from, to), 1000, MAX_PAGES);
     if (!res.error) writeCache(res.data, Date.now());
     return res;
   }
@@ -77,7 +82,7 @@ export async function loadSnapshots() {
   const old = unpack(cache);
   const since = old[old.length - 1].snap_date;
   const res = await fetchAllRows((from, to) => supabase.from("rating_snapshots")
-    .select(COLS).gte("snap_date", since).order("snap_date", { ascending: true }).range(from, to));
+    .select(COLS).gte("snap_date", since).order("snap_date", { ascending: true }).order("player_id").order("discipline").range(from, to), 1000, MAX_PAGES);
   if (res.error) return { data: old, error: res.error };
   const data = old.filter((r) => r.snap_date < since).concat(res.data);
   writeCache(data, cache.fetchedAt);

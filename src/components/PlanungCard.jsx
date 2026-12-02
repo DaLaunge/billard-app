@@ -2,12 +2,14 @@ import { useState } from "react";
 import { Calendar, Check, X, Pencil, MapPin } from "lucide-react";
 import { useLocations } from "../lib/locationStore";
 import RouteButton from "./widgets/RouteButton";
+import CalendarButton from "./widgets/CalendarButton";
 import LocationPicker from "./widgets/LocationPicker";
 import { t } from "../lib/i18n";
 import { initials, fmtDate } from "../lib/format";
 import Ball from "./Ball";
 import DayPicker from "./widgets/DayPicker";
 import { getPlanRemind } from "../lib/planRemind";
+import { plannedToIso } from "../lib/turnierTime";
 import Emoji from "./Emoji";
 import { EmojiText } from "./Emoji";
 
@@ -16,7 +18,7 @@ export default function PlanungCard({ planning, me, colorOf, badgeOf, photoOf, o
   const [msg, setMsg] = useState("");
   const [open, setOpen] = useState(false);
   const mine = planning.player_id === me.id;
-  const { list: locList, planLoc, planTime } = useLocations();
+  const { list: locList, planLoc, planTime, planPos } = useLocations();
   const pTime = planTime?.[planning.id] || getPlanRemind().time;
   const place = locList.find((l) => l.id === planLoc[planning.id]);
   const [eLoc, setELoc] = useState(null);
@@ -34,7 +36,12 @@ export default function PlanungCard({ planning, me, colorOf, badgeOf, photoOf, o
         </div>
         <span className="plan-pill"><Calendar size={12} /> {fmtDate(planning.planned_date)}{pTime ? ` · ${pTime}` : ""}</span>
       </button>
-      {place && <div className="ping-loc"><RouteButton place={place} className="route-link route-left" size={16} /> {place.name}</div>}
+      <div className="plan-meta-row">
+        {place ? <div className="ping-loc"><RouteButton place={place} className="route-link route-left" size={16} /> {place.name}</div> : <span />}
+        <CalendarButton uid={"plan-" + planning.id} title={t("Billard mit {name}", { name: planning.player.nickname })}
+          start={plannedToIso(planning.planned_date, pTime) || planning.planned_date + "T18:00:00"} locationId={planLoc[planning.id]} locationText={planPos?.[planning.id]?.place_text}
+          description={planning.message || ""} toast={toast} />
+      </div>
       {planning.message && <p className="ping-msg">"<EmojiText>{planning.message}</EmojiText>"</p>}
 
       {planning.replies?.length > 0 && (

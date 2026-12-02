@@ -92,6 +92,7 @@ h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Archivo', sans-serif; }
 .screen-head { margin-bottom: 10px; }
 .screen-head h2 { font-size: calc(22px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.02em; }
 .screen-head.with-back { display: flex; align-items: center; gap: 10px; }
+.screen-head.with-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .head-note { font-size: calc(12.5px * var(--fs, 1)); color: var(--ivory-dim); }
 .back-btn { background: var(--felt-3); border: none; color: var(--ivory); border-radius: 12px;
   width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; }
@@ -1309,6 +1310,20 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .login-balls { display: flex; justify-content: center; gap: 10px; margin-bottom: 22px; }
 .app-title { font-size: calc(40px * var(--fs, 1)); font-weight: 800; letter-spacing: -0.03em; }
 .app-sub { color: var(--ivory-dim); margin-top: 8px; line-height: 1.5; font-size: calc(15px * var(--fs, 1)); }
+/* Live-Vorschau im Nickname-Screen: Kugel + Name entstehen beim Tippen, darunter die Checkliste. */
+.nick-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 18px; }
+.nick-preview-name { font-size: calc(20px * var(--fs, 1)); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nick-preview-name.dim { color: var(--ivory-dim); font-weight: 600; }
+.nick-preview-sub { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.nick-steps { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: calc(13px * var(--fs, 1)); }
+.nick-steps li { display: flex; align-items: center; gap: 5px; color: var(--ivory-dim); }
+.nick-steps li.done { color: var(--win); }
+.nick-steps li.later { opacity: .7; }
+.nick-step-note { font-size: calc(11px * var(--fs, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .nick-preview-ball { animation: ball-pop .3s ease-out; }
+  .nick-steps li.done svg { animation: ball-pop .25s ease-out; }
+}
 .login-card { background: var(--felt-2); border: 1px solid var(--line); border-radius: 22px; padding: 22px 18px; }
 .mail-row { display: flex; align-items: center; gap: 10px; background: var(--felt);
   border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; margin-bottom: 14px; }
@@ -2828,7 +2843,8 @@ button.break-slot { cursor: pointer; }
 .stat-split[data-seg="verlauf"] .sortable-card:not([data-seg="verlauf"]),
 .stat-split[data-seg="matches"] .sortable-card:not([data-seg="matches"]),
 .stat-split[data-seg="listen"] .sortable-card:not([data-seg="listen"]),
-.stat-split[data-seg="rekorde"] .sortable-card:not([data-seg="rekorde"]) { display: none; }
+.stat-split[data-seg="rekorde"] .sortable-card:not([data-seg="rekorde"]),
+.stat-split[data-seg="woche"] .sortable-card:not([data-seg="woche"]) { display: none; }
 .seg-slot:empty { display: none; }
 .seg-slot .seg-bar { margin-bottom: 0; }
 
@@ -4332,3 +4348,91 @@ span.ws-b-av { cursor: default; }
   background: var(--accent-soft); border: 1px solid var(--accent-line); font-size: calc(12.5px * var(--fs, 1)); }
 .op-foot { display: flex; justify-content: center; padding: 4px 0 8px; }
 @media (prefers-reduced-motion: no-preference) { .op-net b { animation: score-bump .25s ease-out; } }
+
+/* Auszeichnungen der Woche (WeeklyAwardsCard) */
+.wa-week { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.wa-week-label { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.wa-week-label b { font-size: calc(14px * var(--fs, 1)); }
+.wa-week-label span { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.wa-mine { margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-line);
+  font-size: calc(13px * var(--fs, 1)); font-weight: 600; text-align: center; }
+.wa-list { list-style: none; margin: 0; padding: 0; }
+.wa-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.wa-row:last-child { border-bottom: none; }
+.wa-row.mine { background: var(--accent-soft); border-radius: 10px; }
+.wa-emoji { font-size: calc(24px * var(--fs, 1)); flex: 0 0 auto; width: 32px; text-align: center; }
+.wa-main { flex: 1; min-width: 0; }
+.wa-title { font-size: calc(12px * var(--fs, 1)); color: var(--accent); font-weight: 700; }
+.wa-people { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; }
+.wa-people .wa-person { width: auto; max-width: 100%; }
+.wa-vs, .wa-more, .wa-sub { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.wa-val { flex: 0 0 auto; font-weight: 800; font-size: calc(14px * var(--fs, 1)); white-space: nowrap; }
+.wa-row .rt-info { flex: 0 0 auto; }
+
+/* Planung: Ort links, "In den Kalender" rechts in einer Zeile */
+.plan-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-meta-row .ping-loc { flex: 1; min-width: 0; }
+
+/* Auswahl Alle / eigener Club (ClubScopePick) */
+.club-scope { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.club-scope .chip-btn { display: inline-flex; align-items: center; gap: 5px; }
+.club-scope-btn { padding-inline: 6px; }
+
+/* "Wann bin ich dran?" (TurnierEtaCard) */
+.eta-card.now { border-color: var(--accent); background: var(--accent-soft); }
+.eta-row { display: flex; align-items: center; gap: 12px; }
+.eta-unknown { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-btn); color: var(--ivory-dim); font-weight: 800; flex: 0 0 auto; }
+.eta-text { min-width: 0; }
+.eta-vs { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.eta-main { font-size: calc(17px * var(--fs, 1)); font-weight: 800; }
+.eta-sub { font-size: calc(13px * var(--fs, 1)); color: var(--ivory-dim); margin-top: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .eta-card.now { animation: ball-pop .35s ease-out; }
+}
+
+/* Beamer-/TV-Ansicht (BeamerView): gross, kontrastreich, ein Bildschirm ohne Scrollen bei bis zu ~24 Spielern */
+.beamer { position: fixed; inset: 0; z-index: 9000; overflow-x: hidden; background: var(--felt); color: var(--ivory); display: flex; flex-direction: column;
+  padding: clamp(12px, 2.4vw, 36px); gap: clamp(10px, 1.6vw, 24px); overflow: auto; }
+.beamer-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.beamer-title { display: flex; align-items: center; gap: 14px; }
+.beamer-title h1 { font-size: clamp(24px, 3.4vw, 54px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.beamer-title span { color: var(--ivory-dim); font-size: clamp(13px, 1.4vw, 22px); }
+.beamer-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.beamer-tools .club-scope { margin: 0; }
+.beamer-clock { font-size: clamp(20px, 2.6vw, 40px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.beamer-body { flex: 1 0 auto; display: flex; align-items: flex-start; gap: clamp(12px, 2vw, 32px); }
+.beamer-list { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, .8vw, 12px); align-content: start; }
+.beamer-list.two { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .beamer-list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 10), auto); grid-auto-flow: column; column-gap: clamp(16px, 2vw, 40px); } }
+.beamer-row { min-width: 0; display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); padding: clamp(6px, .7vw, 12px) clamp(10px, 1vw, 18px);
+  background: var(--felt-2); border: 1px solid var(--line); border-radius: 14px; font-size: clamp(16px, 1.7vw, 30px); }
+.beamer-row.me { border-color: var(--accent); background: var(--accent-soft); }
+.beamer-row.prov { opacity: .72; }
+.beamer-rank { width: 2.2em; text-align: center; font-weight: 800; color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
+.beamer-row.medal-1 .beamer-rank { color: var(--medal-1); } .beamer-row.medal-2 .beamer-rank { color: var(--medal-2); } .beamer-row.medal-3 .beamer-rank { color: var(--medal-3); }
+.beamer-name { flex: 1; min-width: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
+.beamer-name-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.beamer-score { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.beamer-delta { font-size: .55em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.beamer-delta.up { color: var(--win); } .beamer-delta.down { color: var(--loss); }
+.beamer-rating { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 4.2em; text-align: right; }
+.beamer-empty { color: var(--ivory-dim); font-size: 20px; }
+.beamer-awards { width: clamp(240px, 24vw, 420px); flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.beamer-awards h2 { font-size: clamp(16px, 1.6vw, 26px); color: var(--accent); font-weight: 800; }
+.beamer-award { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 8px 12px; background: var(--felt-2); border-radius: 12px; }
+.beamer-award-emoji { grid-row: span 2; font-size: clamp(22px, 2.2vw, 36px); }
+.beamer-award-label { font-size: clamp(11px, 1vw, 16px); color: var(--accent); font-weight: 700; }
+.beamer-award-names { font-size: clamp(14px, 1.4vw, 22px); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.beamer-foot { color: var(--ivory-dim); font-size: clamp(11px, 1vw, 15px); text-align: center; }
+@media (max-width: 899px) { .beamer-body { flex-direction: column; } .beamer-awards { width: auto; } }
+@media (prefers-reduced-motion: no-preference) {
+  .beamer-row { animation: beamer-in .4s ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
+  @keyframes beamer-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* Herausfordern direkt aus der Rating-Rangliste: Symbol neben der Zeile (die Zeile ist selbst ein Knopf) */
+.stat-row-wrap { display: flex; align-items: center; gap: 4px; }
+.stat-row-wrap > .stat-row { flex: 1; min-width: 0; }
+.stat-duel, .stat-duel-gap { flex: 0 0 30px; width: 30px; height: 30px; }
+.stat-duel { display: grid; place-items: center; border-radius: 50%; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--accent); cursor: pointer; }
+.stat-duel:hover { border-color: var(--accent-line); }

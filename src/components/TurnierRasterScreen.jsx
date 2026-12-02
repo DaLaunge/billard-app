@@ -4,6 +4,8 @@ import { BreakPill, breakApplies, normalizeBreakRule } from "./widgets/BreakRule
 import { ChevronLeft, QrCode, Trophy, Flag, Trash2, List, GitBranch, Users, UserPlus, UserCheck, Check, X, Timer, ScrollText, Download, Maximize2, Minimize2, Lock, FileText, Play, Undo2, Pencil } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
+import CalendarButton from "./widgets/CalendarButton";
+import TurnierEtaCard from "./widgets/TurnierEtaCard";
 import { initials, fmtDuration, fmtListDateTime } from "../lib/format";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
@@ -92,7 +94,7 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
     const [{ data: tr }, { data: matches }, { data: ros }] = await Promise.all([
       supabase.from("tournaments").select("*").eq("id", tournamentId).maybeSingle(),
       supabase.from("tournament_matches")
-        .select("id, bracket, round, bracket_position, player1_id, player2_id, is_bye, void, table_number, match_id, winner_id, next_match_id, loser_next_match_id, ready_at, match:matches(id, player1_id, player2_id, score1, score2, confirmed, reported_by, confirmed_by, played_at, discipline, run_log, high_run1, high_run2, avg1, avg2)")
+        .select("id, bracket, round, bracket_position, player1_id, player2_id, is_bye, void, table_number, table_assigned_at, match_id, winner_id, next_match_id, loser_next_match_id, ready_at, match:matches(id, player1_id, player2_id, score1, score2, confirmed, reported_by, confirmed_by, played_at, discipline, run_log, high_run1, high_run2, avg1, avg2)")
         .eq("tournament_id", tournamentId)
         .order("bracket").order("round").order("bracket_position"),
       supabase.from("tournament_players").select("player_id").eq("tournament_id", tournamentId),
@@ -496,6 +498,8 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
           <TurnierToolbar>
             {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
             <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />
+            <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
+              description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
             {isOrganizer && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
             {isOrganizer && <ToolBtn icon={UserPlus} label={t("Spieler hinzufügen")} active={showAddPlayers} onClick={() => setShowAddPlayers((s) => !s)} />}
             {isOrganizer && <ToolBtn icon={Play} label={t("Turnier starten")} disabled={busyId === "start" || missingPlayers > 0} onClick={startTournament} />}
@@ -629,6 +633,10 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
         <h2>{tour.name}</h2>
         <TurnierToolbar>
           {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
+          {tour.status !== "finished" && (
+            <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
+              description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
+          )}
           {isOrganizer && tour.status !== "finished" && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
           {isOrganizer && tour.status === "running" && canDeleteTournament && <ToolBtn icon={Undo2} label={t("Start rückgängig machen")} disabled={busyId === "cancelStart"} onClick={cancelStart} />}
           {isOrganizer && (tour.status === "running" || canConfirmResults) && <EndTournamentButton disabled={busyId === "end"} onClick={endTournament} />}
@@ -652,6 +660,10 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
       </header>
 
       {tour.status !== "finished" && infoPanel}
+
+      {tour.status === "running" && (
+        <TurnierEtaCard tour={tour} tms={tms} me={me} nameOf={nameOf} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+      )}
 
       {finalStandingsGrouped && (
         <section className="stat-block">

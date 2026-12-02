@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import NickClubTag from "./widgets/NickClubTag";
-import { ChevronLeft, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
+import { ChevronLeft, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
@@ -120,6 +120,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
       return at < 0 ? l : l.filter((_, i) => i !== at);
     });
   };
+  const [sharing, setSharing] = useState(false);
   const [savedMatch, setSavedMatch] = useState(null); // gerade gespeichertes Match, fuers direkte "Protokoll"-Ansehen
   const [confirmedNow, setConfirmedNow] = useState(false); // Turniermatch direkt nach dem Melden auf diesem Geraet bestaetigt (siehe confirmNow unten)
   const [oppQuery, setOppQuery] = useState("");
@@ -1159,6 +1160,26 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
                 {busy ? t("Bestätige ...") : <>{t("Jetzt direkt bestätigen")} <Check size={18} /></>}
               </button>
             </>
+          )}
+          {/* Ergebnisbild (lib/shareImage.js, Paket 2): Kugeln, Namen, Ergebnis, Datum - ueber das Teilen-Menue (PC: Download).
+              Bild-Generator erst beim Tippen laden. Nicht fuer das Ghost-Training. */}
+          {!isGhost && (
+            <button className="btn ghost" disabled={sharing} onClick={async () => {
+              setSharing(true);
+              try {
+                const { drawMatchImage, shareImage, matchImageName } = await import("../lib/shareImage");
+                const person = (p) => ({ nickname: p.nickname, color: colorOf(p.nickname) });
+                const sideA = mode === "double" && partner ? [person(me), person(partner)] : [person(me)];
+                const sideB = mode === "double" && opp2 ? [person(opp), person(opp2)] : [person(opp)];
+                const blob = await drawMatchImage({ disc, discLabel: t(disc), sideA, sideB, s1, s2, date: new Date(), winLabel: t("SIEG"),
+                  caption: tournamentCtx ? t("Turnier") : mode === "double" ? t("Doppel") : undefined });
+                await shareImage(blob, matchImageName(new Date(), teamA, teamB), `${teamA} ${s1}:${s2} ${teamB} · ${t(disc)}`);
+              } catch (e) {
+                console.warn("Ergebnisbild fehlgeschlagen", e);
+                toast(t("Bild konnte nicht erstellt werden."));
+              }
+              setSharing(false);
+            }}><ImageIcon size={17} /> {t("Ergebnis als Bild teilen")}</button>
           )}
           {savedMatch?.run_log?.length > 0 && (
             <button className="btn ghost" onClick={() => onOpenProtokoll(savedMatch)}>{t("Protokoll ansehen")}</button>

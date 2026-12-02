@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Check, X, User, ArrowRight } from "lucide-react";
+import { Check, X, User, ArrowRight, Circle } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
-import { getRef, clearRef } from "../lib/session";
+import { getRef, clearRef, getClubCode } from "../lib/session";
 import Ball from "./Ball";
+import { hashColor, initials } from "../lib/format";
 
 export default function NicknameScreen({ onRegistered, existingPlayers }) {
   const [nick, setNick] = useState("");
@@ -25,6 +26,21 @@ export default function NicknameScreen({ onRegistered, existingPlayers }) {
   const tooShort = clean.length > 0 && clean.length < 2;
   const valid = clean.length >= 2 && clean.length <= 30 && !taken;
 
+  // Live-Vorschau ("Dein Profil entsteht", Idee 2026-12-02): die Kugel zeigt schon beim Tippen
+  // genau die Farbe und Initialen, die der Spieler nach der Registrierung bekommt (colorOf in App.jsx:
+  // avatar_color oder hashColor(nickname)); die Checkliste sagt, was schon steht und was noch kommt.
+  const shownName = legacyMatch ? legacyMatch.nickname : clean;
+  const previewColor = legacyMatch?.avatar_color || (clean ? hashColor(clean) : "#6C4AB0");
+  const hasRef = !!getRef();
+  const hasClub = !!getClubCode(); // ?club=CODE: App.jsx tritt nach der Registrierung automatisch bei
+  const steps = [
+    { key: "mail", label: t("Angemeldet§Login"), done: true },
+    { key: "nick", label: t("Dein Nickname"), done: valid },
+    ...(hasRef ? [{ key: "ref", label: t("Einladung erkannt"), done: true }] : []),
+    ...(hasClub ? [{ key: "club", label: t("Club-Beitritt vorgemerkt"), done: true }] : []),
+    { key: "match", label: t("Dein erstes Match"), done: false, later: true },
+  ];
+
   const register = async () => {
     setBusy(true); setError("");
     const { data, error } = await supabase.rpc("register_player", { p_nickname: clean, p_ref: getRef() });
@@ -36,7 +52,13 @@ export default function NicknameScreen({ onRegistered, existingPlayers }) {
   return (
     <div className="screen login-screen">
       <div className="login-hero">
-        <div className="login-balls"><Ball color="#6C4AB0" label="?" size={54} /></div>
+        <div className="nick-preview" aria-live="polite">
+          <div className="nick-preview-ball" key={previewColor + (clean ? "1" : "0")}>
+            <Ball color={previewColor} label={clean ? initials(shownName) : "?"} size={64} />
+          </div>
+          <div className={"nick-preview-name" + (clean ? "" : " dim")}>{clean ? shownName : t("Dein Name")}</div>
+          <div className="nick-preview-sub">{t("Start-Rating {r} · vorläufig", { r: 500 })}</div>
+        </div>
         <h1 className="app-title" style={{ fontSize: 28 }}>{t("Wie sollen wir dich nennen?")}</h1>
         <p className="app-sub">{t("Dein Nickname erscheint in Rangliste und Statistiken.")}<br />{t("Er muss im Verein eindeutig sein.")}</p>
       </div>
@@ -55,6 +77,15 @@ export default function NicknameScreen({ onRegistered, existingPlayers }) {
         )}
         {valid && !legacyMatch && <p className="nick-status ok"><Check size={14} /> "{clean}" {t("ist verfügbar!")}</p>}
         {error && <p className="nick-status err"><X size={14} /> {error}</p>}
+        <ul className="nick-steps" aria-label={t("Dein Profil entsteht")}>
+          {steps.map((st) => (
+            <li key={st.key} className={st.done ? "done" : st.later ? "later" : ""}>
+              {st.done ? <Check size={14} /> : <Circle size={14} />}
+              <span>{st.label}</span>
+              {st.later && <span className="nick-step-note">{t("danach")}</span>}
+            </li>
+          ))}
+        </ul>
         <button className="btn primary" disabled={!valid || busy} onClick={register}>
           {busy ? t("Speichere ...") : <>{t("Los geht's")} <ArrowRight size={18} /></>}
         </button>

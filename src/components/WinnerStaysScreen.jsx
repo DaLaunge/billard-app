@@ -2,6 +2,7 @@ import { Fragment, useState, useEffect, useLayoutEffect, useCallback, useRef } f
 import { ChevronLeft, QrCode, Repeat, UserPlus, X, Check, Trash2, Flag, Crown, ChevronUp, ChevronDown, Pause, Play, Plus, Minus, WifiOff, RefreshCw, FileDown, FileText, Loader2, ScrollText, Pencil, LogOut } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
+import CalendarButton from "./widgets/CalendarButton";
 import { initials, fmtDateTime } from "../lib/format";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
@@ -542,6 +543,10 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
         {/* Name in EINER Zeile, die Knoepfe darunter nebeneinander und gleich gross (.head-actions). */}
         <TurnierToolbar>
           <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />
+          {session.status !== "finished" && (
+            <CalendarButton variant="tool" uid={"ws-" + session.id} title={session.name} start={session.planned_at} locationId={session.location_id} locationText={session.location_text}
+              description={t(session.discipline) + " · Winner Stays"} toast={toast} />
+          )}
           {session.status === "running" && !session.is_doubles && <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />}
           {isOrganizer && session.status === "running" && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
           {isOrganizer && session.status === "running" && <ToolBtn icon={UserPlus} label={t("Spieler hinzufügen")} active={showAdd} onClick={() => setShowAdd((s) => !s)} />}

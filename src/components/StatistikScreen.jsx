@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect, Fragment } from "react";
-import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, Star, History, TrendingUp } from "lucide-react";
+import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
+import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, Star, History, TrendingUp, Tv, Swords } from "lucide-react";
+import { appConfirm } from "../lib/confirmDialog";
 import ConfirmRoundButtons from "./widgets/ConfirmRoundButtons";
 import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -31,6 +32,9 @@ import { getListMode, getShowTimes } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
+import WeeklyAwardsCard from "./widgets/WeeklyAwardsCard";
+// Beamer-Ansicht erst beim Oeffnen laden (eigener Chunk).
+const BeamerView = lazy(() => import("./BeamerView"));
 import Emoji from "./Emoji";
 
 const MEDAL_EMOJI = ["🥇", "🥈", "🥉"];
@@ -61,7 +65,9 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // ungekuerzten "rows"-Liste ermittelt (nicht aus "visible") - liegt er
 // ausserhalb der gerade sichtbaren Top-N, wird die eigene Zeile per Trenner
 // angehaengt statt nur als Text erwaehnt.
-function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby }) {
+// challengeable(name) / onChallenge(name): Herausfordern direkt aus der Rating-Rangliste (Paket 2, 2026-12-02) - ein Schwerter-Symbol
+// NEBEN der Zeile (die Zeile ist selbst ein Knopf, ein Knopf im Knopf ist ungueltig). Nur wenn die Liste es anbietet (Reiter Rating).
+function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge }) {
   const [limit, setLimit] = useState(DEFAULT_LIST_COUNT);
   const myIndex = rows.findIndex((r) => nameOf(r) === me?.nickname);
   // Highscore (Top-Liste) oder "Meine Umgebung" (zwei Plaetze davor/dahinter) - Umschalter oben in der Liste.
@@ -72,7 +78,8 @@ function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, co
   const rest = showNearby ? 0 : rows.length - limit;
   const row = (r, rank) => {
     const name = nameOf(r);
-    return (
+    const canDuel = onChallenge && challengeable?.(name);
+    const btn = (
       <button key={name} className={"stat-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
         <span className="medal">{medals && rank < 3 && !r.vorlaeufig ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
         <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
@@ -83,6 +90,15 @@ function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, co
           : <span className="stat-val">{valOf(r)}</span>}
         {extra && <span className="stat-decay-slot">{extra(r)}</span>}
       </button>
+    );
+    if (!onChallenge) return btn;
+    return (
+      <div key={name} className="stat-row-wrap">
+        {btn}
+        {canDuel
+          ? <button type="button" className="stat-duel" onClick={() => onChallenge(name)} title={t("Herausfordern")} aria-label={t("{name} herausfordern", { name })}><Swords size={15} /></button>
+          : <span className="stat-duel-gap" aria-hidden="true" />}
+      </div>
     );
   };
   return (
@@ -395,7 +411,8 @@ function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokol
 }
 
 export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokoll, colorOf, badgeOf, photoOf, snapshots, players, rangliste, me, challenges,
-  catalog, earnedBadges, onInvite, disciplines, pending, onConfirm, myOpenReports, onSetCardLayout, toast }) {
+  catalog, earnedBadges, onInvite, disciplines, pending, onConfirm, myOpenReports, onSetCardLayout, toast, onReload, onChallenge }) {
+  const [beamer, setBeamer] = useState(false);
   // Kartenreihenfolge, Spaltenwahl und Sichtbarkeit liegen zusammen in EINEM
   // Zustand (useCardLayout, siehe dort) und werden direkt am Spielerprofil
   // gespeichert - kein useEffect-Resync mit der Server-Antwort noetig, weil
@@ -773,6 +790,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const LEADERBOARD_IDS = LEADERBOARD_ID_LIST;
   const { parts: deckParts, anchor: deckAnchor } = foldedDeck(cards.visibleOrder, LEADERBOARD_IDS);
   const cardsById = {
+    wochenAuszeichnungen: (
+      <WeeklyAwardsCard matches={matches} snapshots={snapshots} rangliste={rangliste} players={players} me={me}
+        colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("wochenAuszeichnungen")} />
+    ),
     entwicklung: (
       <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} {...cardHide("entwicklung")} />
     ),
@@ -828,9 +849,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
-  const segOf = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
+  const segOf = (id) => (id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
+  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
   if (visibleOrder.some((id) => segOf(id) === "rekorde")) segments.push({ id: "rekorde", label: t("Rekorde") });
@@ -869,7 +891,19 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   );
   if (deckAnchor) {
     const rowProps = { me, colorOf, badgeOf, photoOf, onOpenProfile, nearby: nearbyOn };
-    const tabOf = (g) => { const b = groupTab[g](); return { ...b, id: g, render: () => <LeaderboardRows key={g + (is141 ? "141" : "")} {...rowProps} {...b} /> }; };
+    // Herausfordern nur in der Rating-Rangliste: fremde Mitglieder ohne offenes Duell mit mir (in beide Richtungen).
+    const openDuel = new Set((challenges || []).filter((c) => c.status === "open" && new Date(c.expires_at) > new Date()
+      && (c.challenger_id === me.id || c.challenged_id === me.id)).map((c) => (c.challenger_id === me.id ? c.challenged_id : c.challenger_id)));
+    const byNick = new Map(players.map((p) => [p.nickname, p]));
+    const duelProps = onChallenge ? {
+      challengeable: (name) => { const p = byNick.get(name); return !!p && p.id !== me.id && !p.is_guest && !p.is_ghost && !p.blocked && !openDuel.has(p.id); },
+      onChallenge: async (name) => {
+        const p = byNick.get(name);
+        if (!p || !(await appConfirm(t("{name} zu einem Duell herausfordern?", { name })))) return;
+        onChallenge(p.id);
+      },
+    } : {};
+    const tabOf = (g) => { const b = groupTab[g](); return { ...b, id: g, render: () => <LeaderboardRows key={g + (is141 ? "141" : "")} {...rowProps} {...(g === "rangliste" ? duelProps : {})} {...b} /> }; };
     cardsById[deckAnchor] = chaptersMode ? (
       <CardDeck icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={groupIds.map(tabOf)}
         activeId={listSeg ? activeSeg : deckActive} onActive={(id) => { setLeaderboardTab(id); writeTabPref(id); }} hideTabs />
@@ -891,12 +925,21 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     <div className="screen">
       {/* Die Kopf-Werkzeuge (Alle auf-/zuklappen, Rueckgaengig) sind seit 411.25 entfallen: mit Segment-Leiste und
           ohne Ausblenden braucht es sie nicht mehr. */}
-      <header className="screen-head">
+      <header className="screen-head with-tools">
         <div>
           <h2>{t("Statistik")}</h2>
           <span className="head-note">{t("Bestenlisten (bestaetigte Matches)")}</span>
         </div>
+        <button type="button" className="icon-btn" onClick={() => setBeamer(true)} aria-label={t("Beamer-Ansicht")} title={t("Beamer-Ansicht")} data-tour="beamer">
+          <Tv size={20} />
+        </button>
       </header>
+      {beamer && (
+        <Suspense fallback={null}>
+          <BeamerView rangliste={rangliste} snapshots={snapshots} players={players} matches={matches} me={me} ratingDisc={ratingDisc}
+            colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onReload={onReload} onClose={() => setBeamer(false)} />
+        </Suspense>
+      )}
 
       {pending.map((m) => {
         if (isDoubles(m)) {
@@ -953,7 +996,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       )}
 
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
-      {(!chaptersMode || activeSeg !== "rekorde") && (
+      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche")) && (
         <StatFilterBar disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode} nearbyChips={nearbyChips}
           pinned={!chaptersMode} barRef={chaptersMode ? undefined : setBarEl} />
       )}
