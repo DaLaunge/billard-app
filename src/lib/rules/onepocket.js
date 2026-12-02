@@ -17,19 +17,9 @@ export const ONEPOCKET_RULES = [
     en: { title: "Who breaks?", text: "The winner of the lag chooses who breaks the first rack. Later racks follow the general rule for subsequent breaks (1.3)." },
   },
   {
-    id: "aufbau", ref: "12.2", title: "Aufbau (Rack)",
-    text: "Die 15 Kugeln werden so dicht wie möglich im Dreieck aufgebaut, die Spitzenkugel auf dem Fußpunkt. Sie liegen ohne Absicht und ohne Muster. Eine Rack-Schablone wird beim One Pocket nicht verwendet.",
-    en: { title: "Racking", text: "The 15 balls are racked as tightly as possible in a triangle, the apex ball on the foot spot. They are placed without purposeful or intentional pattern. A ball rack template is not used in One-Pocket." },
-  },
-  {
     id: "taschenwahl", ref: "12.3", title: "Taschenwahl und Anstoß",
     text: "Wer anstößt, wählt für dieses Rack seine Tasche, der Gegner bekommt die andere Fußtasche. Sagt der Anstoßende nichts, erhält er die Fußtasche, die der Seite gegenüberliegt, auf der die Weiße beim Anstoß liegt. Die Weiße liegt in Hand hinter der Kopflinie. Für den Anstoß gibt es keine besonderen Anforderungen: Er ist ein normaler Stoß.",
     en: { title: "Choosing pockets and the break", text: "The breaker of each rack chooses a pocket, the opponent gets the other foot pocket. If the breaker does not say anything, they get the foot pocket opposite to the side where the cue ball is placed for the break. The cue ball is in hand behind the head string. There are no special requirements for the break shot: it is a normal shot." },
-  },
-  {
-    id: "weiterspielen", ref: "12.4", title: "Wer ist am Tisch?",
-    text: "Der Spieler bleibt am Tisch, bis er keine Kugel in seine Tasche spielt, ein Foul macht oder das Rack mit acht Kugeln gewinnt. Der nächste Spieler spielt von der Lage, die der Vorgänger hinterlassen hat – außer er hat Ball in Hand hinter der Kopflinie.",
-    en: { title: "Who is at the table?", text: "The shooter's turn continues until they fail to pocket a ball in their pocket, foul, or win the rack with eight balls. The incoming player shoots from the position left by the previous player, unless they have ball in hand behind the head string." },
   },
   {
     id: "zaehlen", ref: "12.5", title: "Kugeln zählen",
@@ -60,11 +50,6 @@ export const ONEPOCKET_RULES = [
     id: "schwere-fouls", ref: "12.9, 3.13, 3.16", title: "Schwere Fouls",
     text: "Drei Fouls in Folge (3.13) kosten das laufende Rack. Bei unsportlichem Verhalten (3.16) wählt der Schiedsrichter die Strafe nach Schwere des Verstoßes.",
     en: { title: "Serious fouls", text: "Three consecutive fouls (3.13) lose the current rack. For unsportsmanlike conduct (3.16) the referee chooses an appropriate penalty depending on the offense." },
-  },
-  {
-    id: "patt", ref: "12.10, 1.13", title: "Patt",
-    text: "Bei einem Patt (1.13) werden alle 15 Kugeln neu aufgebaut, und die Spieler legen neu aus, wer den nächsten Stoß hat. Marker für Schulden bleiben erhalten, ebenso positive Teilstände des abgebrochenen Racks – sie sollten aufgeschrieben werden, weil keine Kugeln mehr als Marker dienen.",
-    en: { title: "Stalemate", text: "In a stalemate (1.13) all 15 balls are re-racked and the players lag again to decide who has the next shot. Markers for owed balls are preserved, and positive partial scores from the abandoned rack are carried over – they should be written down because there are no balls left to use as markers." },
   },
   {
     id: "gleichzeitig", ref: "12.11", title: "Gleichzeitiger Sieg",
