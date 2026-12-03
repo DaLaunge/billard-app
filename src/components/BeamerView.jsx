@@ -41,10 +41,10 @@ export default function BeamerView({ rangliste, snapshots, players, matches, me,
   const goFull = () => { rootRef.current?.requestFullscreen?.().catch(() => {}); };
   const close = () => { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); onClose(); };
 
-  // Rangliste wie in der Statistik (aktiv, nicht ruhend, gefestigte vor vorlaeufigen), optional nur Club-Mitglieder.
+  // Rangliste wie in der Statistik (aktiv, nicht ruhend, nach Rating), optional nur Club-Mitglieder.
   const rows = useMemo(() => rangliste
     .filter((r) => r.discipline === ratingDisc && r.aktiv && !r.ruhend && (!scope.members || scope.members.has(r.nickname)))
-    .sort((x, y) => (x.vorlaeufig - y.vorlaeufig) || (y.rating - x.rating)), [rangliste, ratingDisc, scope.members]);
+    .sort((x, y) => y.rating - x.rating), [rangliste, ratingDisc, scope.members]);
 
   // Veraenderung seit einer Woche: aktuelles Rating minus juengster Snapshot vor 7 Tagen.
   const weekDelta = useMemo(() => {
@@ -69,7 +69,6 @@ export default function BeamerView({ rangliste, snapshots, players, matches, me,
 
   const disc = discOf(ratingDisc);
   const mode = modeLabel(ratingDisc);
-  const settled = rows.filter((r) => !r.vorlaeufig);
 
   return (
     <div className="beamer" ref={rootRef} role="dialog" aria-modal="true" aria-label={t("Beamer-Ansicht")}>
@@ -94,11 +93,11 @@ export default function BeamerView({ rangliste, snapshots, players, matches, me,
         <ol className={"beamer-list" + (rows.length > 12 ? " two" : "")} style={{ "--rows": Math.ceil(rows.length / 2) }}>
           {rows.map((r, i) => {
             const d = weekDelta.get(r.nickname);
-            const rank = r.vorlaeufig ? null : settled.indexOf(r) + 1;
+            const rank = i + 1;
             return (
-              <li key={r.nickname} className={"beamer-row" + (r.vorlaeufig ? " prov" : "") + (rank && rank <= 3 ? " medal-" + rank : "") + (r.nickname === me?.nickname ? " me" : "")}
+              <li key={r.nickname} className={"beamer-row" + (rank <= 3 ? " medal-" + rank : "") + (r.nickname === me?.nickname ? " me" : "")}
                 style={{ "--i": i }}>
-                <span className="beamer-rank">{rank ?? "·"}</span>
+                <span className="beamer-rank">{rank}</span>
                 <Ball nick={r.nickname} color={colorOf(r.nickname)} label={initials(r.nickname)} badge={badgeOf(r.nickname)} photo={photoOf(r.nickname)} size={44} />
                 <span className="beamer-name"><span className="beamer-name-txt">{r.nickname}</span><NickClubTag nickname={r.nickname} /></span>
                 <span className="beamer-score">

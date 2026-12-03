@@ -749,7 +749,7 @@ const TRANSLATIONS = {
     "Sprache": "Language",
     "Rangliste": "Ranking",
     "Erklärung": "Explanation",
-    "Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Ohne bestätigtes Match sinkt ein Rating über 500 mit der Zeit wieder Richtung 500 (Startwert), ein Rating darunter bleibt unverändert. In den ersten 10 Spielen gilt ein Rating als vorläufig (Anfänger-Bonus: jedes Match zählt doppelt so stark) und steht unter den gefestigten Ratings; ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).": "Rating on a Fargo-like Elo system: more points = better, a 100-point difference is roughly a 2:1 win chance. Every win earns points and every loss costs some – more against stronger opponents and with a clear score. Without a confirmed match, a rating above 500 drops back toward 500 (the starting value) over time; a rating below stays unchanged. In the first 10 games a rating counts as provisional (beginner bonus: every match counts twice as much) and is listed below the settled ratings; after 60 days without a match a player is left out of this ranking (dormant).",
+    "Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll und bleibt ohne Match unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).": "Rating on a Fargo-like Elo system: more points = better, a 100-point difference is roughly a 2:1 win chance. Every win earns points and every loss costs some – more against stronger opponents and with a clear score. A rating counts fully from the first game and does not change without a match. In the first 10 games every match counts twice as much (beginner bonus); after 60 days without a match a player is left out of this ranking (dormant).",
     "Schnellstes Tempo (Ø pro Spiel)": "Fastest pace (avg. per game)",
     "Schnellstes 14/1-Tempo (Ø pro Kugel)": "Fastest 14.1 pace (avg. per ball)",
     "Durchschnittliche Zeit pro Einzelspiel bei 8-, 9- und 10-Ball-Matches mit gespeichertem Protokoll (nur Matches, die über den digitalen Zähler gemeldet wurden). Niedrigster Wert zuerst. Nur Spieler mit mindestens einem auswertbaren Match werden gelistet.": "Average time per individual game in 8-, 9- and 10-ball matches with a saved protocol (only matches reported via the digital counter). Lowest value first. Only players with at least one usable match are listed.",
@@ -799,7 +799,6 @@ const TRANSLATIONS = {
     "Noch keine bestaetigten Matches.": "No confirmed matches yet.",
     "Spiele": "Games",
     "Siege": "Wins",
-    "vorlaeufig": "provisional",
     "in Folge": "in a row",
     "Training gegen Ghost": "Practice vs Ghost",
     "Übungsmatch – zählt nicht fürs Rating": "Practice match – doesn't count toward rating",
@@ -1174,8 +1173,6 @@ const TRANSLATIONS = {
     "Kürzeste Gesamtdauer eines Matches (erster bis letzter Zeitstempel im gespeicherten Zeit-Protokoll; bei Winner Stays die reine Spielzeit dieser Paarung), unabhängig von der Disziplin. Nur Matches mit digitalem Zähler-Protokoll zählen.": "Shortest total duration of a match (first to last timestamp in the saved time log; for Winner Stays, the pure playing time of that pairing), regardless of discipline. Only matches with a digital counter log count.",
     "Längste Gesamtdauer eines Matches (erster bis letzter Zeitstempel im gespeicherten Zeit-Protokoll; bei Winner Stays die reine Spielzeit dieser Paarung), unabhängig von der Disziplin. Nur Matches mit digitalem Zähler-Protokoll zählen.": "Longest total duration of a match (first to last timestamp in the saved time log; for Winner Stays, the pure playing time of that pairing), regardless of discipline. Only matches with a digital counter log count.",
     "Dabei seit {date}": "Member since {date}",
-    "Punkteverfall - mehr erfahren": "Rating decay - learn more",
-    "Punkteverfall bald - mehr erfahren": "Rating decay coming up - learn more",
     "Aufsteiger§Liste": "Climbers",
     "Laenger inaktiv - mehr erfahren": "Inactive for a while - learn more",
     "Aufsteiger (30 Tage)": "Climbers (30 days)",
@@ -1292,28 +1289,11 @@ const TRANSLATIONS = {
     "Seit ueber 60 Tagen kein bestaetigtes Match - dieser Spieler steht nicht in der Rating-Rangliste, sein Rating bleibt aber erhalten.":
       "No confirmed match for over 60 days - this player is not in the rating ranking, but the rating itself is kept.",
     "Ein neues Match holt den Spieler zurueck in die Rangliste.": "A new match brings the player back into the ranking.",
-    "Vorlaeufiges Rating - mehr erfahren": "Provisional rating - learn more",
-    "Punkteverfall": "Rating decay",
-    "Punkteverfall bald": "Rating decay coming up",
     "Laenger inaktiv": "Inactive for a while",
-    "Vorlaeufiges Rating": "Provisional rating",
-    "Ohne bestaetigte Matches sinkt ein Rating ueber 500 mit der Zeit wieder Richtung 500 (Startwert) - so bleibt die Rangliste auch bei laengeren Pausen aussagekraeftig.":
-      "Without confirmed matches, a rating above 500 gradually drops back toward 500 (the starting value) over time - this keeps the ranking meaningful even after longer breaks.",
-    "Aktuell {richtung} das Rating dadurch.": "Right now that means the rating {richtung}.",
-    "Einfach ein Match spielen und bestaetigen lassen, um den Verfall zu stoppen.":
-      "Just play a match and get it confirmed to stop the decay.",
-    "Noch {n} Tage, dann sinkt das Rating ohne ein neues Match wieder Richtung 500 (Startwert).":
-      "{n} days left before the rating starts dropping back toward 500 (the starting value) without a new match.",
-    "Spiel rechtzeitig ein Match, um das zu verhindern.": "Play a match in time to prevent that.",
     "Seit ueber 180 Tagen kein bestaetigtes Match - dieser Spieler wird in der Rangliste standardmaessig ausgeblendet.":
       "No confirmed match for over 180 days - this player is hidden from the ranking by default.",
     "Ein neues Match holt den Spieler zurueck in die aktive Rangliste.":
       "A new match brings the player back into the active ranking.",
-    "Mit weniger als 10 gewerteten Spielen gilt ein Rating noch als vorlaeufig - jedes Match zaehlt doppelt so stark (Anfaenger-Bonus), danach verschwindet das Kennzeichen.":
-      "With fewer than 10 rated games, a rating still counts as provisional - every match counts twice as much (beginner bonus), and the tag disappears afterwards.",
-    "Noch {n} Spiele bis das Rating als gefestigt gilt.": "{n} more games until the rating counts as settled.",
-    "sinkt": "drops",
-    "steigt": "rises",
     "Verstanden": "Got it",
     "Match starten": "Start match",
     "Aufnahme {n}": "Inning {n}",
@@ -2072,7 +2052,7 @@ const TRANSLATIONS = {
     "Dein Nickname": "Your nickname",
     "Einladung erkannt": "Invitation recognized",
     "Dein erstes Match": "Your first match",
-    "Start-Rating {r} · vorläufig": "Starting rating {r} · provisional",
+    "Start-Rating {r}": "Starting rating {r}",
     "Dein Profil entsteht": "Your profile is taking shape",
     "danach": "next",
     "{n} Siege": "{n} wins",

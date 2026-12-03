@@ -81,7 +81,7 @@ function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, co
     const canDuel = onChallenge && challengeable?.(name);
     const btn = (
       <button key={name} className={"stat-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
-        <span className="medal">{medals && rank < 3 && !r.vorlaeufig ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
+        <span className="medal">{medals && rank < 3 ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
         <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
         <span className="stat-name">{name}</span>
         <NickClubTag nickname={name} />
@@ -637,7 +637,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     const baseByNick = new Map();
     base.forEach((v, pid) => { const n = idToNick.get(pid); if (n) baseByNick.set(n, v.rating); });
     return rangliste
-      .filter((r) => r.discipline === ratingDisc && r.aktiv && !r.ruhend && !r.vorlaeufig && baseByNick.has(r.nickname))
+      .filter((r) => r.discipline === ratingDisc && r.aktiv && !r.ruhend && baseByNick.has(r.nickname))
       .map((r) => ({ nickname: r.nickname, gain: Math.round((r.rating - baseByNick.get(r.nickname)) * 10) / 10 }))
       .filter((r) => r.gain > 0)
       .sort((x, y) => y.gain - x.gain || x.nickname.localeCompare(y.nickname));
@@ -745,15 +745,14 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const leaderboardById = {
     rangliste: {
       id: "rangliste", tab: t("Rating"), title: t("Rangliste"), icon: <Gauge size={15} />, medals: true,
-      // Anfaenger (unter 10 Spielen, "vorlaeufig") stehen seit 412.4 schon ab dem ersten Spiel in der Liste - nach den
-      // gefestigten Ratings, mit Kennzeichen (DecayBadge) und ohne Medaille. Eigene Sortierung, weil die Reihenfolge
-      // der View-Zeilen kein Vertrag ist.
+      // Seit 440.3 (Abstimmung 2026-12-03) zaehlt jedes Rating ab dem ersten Spiel voll: eine Liste nach Rating, Medaillen
+      // fuer alle, kein "vorlaeufig"-Kennzeichen. Eigene Sortierung, weil die Reihenfolge der View-Zeilen kein Vertrag ist.
       rows: rangliste.filter((r) => r.discipline === ratingDisc && r.aktiv && !r.ruhend)
-        .sort((x, y) => (x.vorlaeufig - y.vorlaeufig) || (y.rating - x.rating)),
+        .sort((x, y) => y.rating - x.rating),
       nameOf: (r) => r.nickname, valOf: (r) => fmtRating(r.rating),
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Ohne bestätigtes Match sinkt ein Rating über 500 mit der Zeit wieder Richtung 500 (Startwert), ein Rating darunter bleibt unverändert. In den ersten 10 Spielen gilt ein Rating als vorläufig (Anfänger-Bonus: jedes Match zählt doppelt so stark) und steht unter den gefestigten Ratings; ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll und bleibt ohne Match unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
     },
     aufsteiger: {
       id: "aufsteiger", tab: t("Aufsteiger§Liste"), title: t("Aufsteiger (30 Tage)"), icon: <TrendingUp size={15} />,

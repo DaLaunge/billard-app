@@ -25,7 +25,7 @@ export default function ClubMembersHost({ me, rangliste, matches, colorOf, badge
 
   const members = useMemo(() => (club ? d.members.filter((m) => m.club_id === club.id).map((m) => ({ ...m, nick: d.nickById[m.player_id] || "?" })) : []), [club, d]);
   const nicks = useMemo(() => new Set(members.map((m) => m.nick)), [members]);
-  // Gesamt-Rating je Mitglied; gefestigte zuerst fuer den Durchschnitt (ein einzelnes vorlaeufiges Rating verfaelscht ihn sonst)
+  // Gesamt-Rating je Mitglied (seit 440.3 zaehlt jedes Rating ab dem ersten Spiel voll, auch im Durchschnitt)
   const ratingOf = useMemo(() => {
     const map = {};
     (rangliste || []).forEach((r) => { if (r.discipline === "Gesamt" && nicks.has(r.nickname) && r.rating != null) map[r.nickname] = r; });
@@ -33,9 +33,7 @@ export default function ClubMembersHost({ me, rangliste, matches, colorOf, badge
   }, [rangliste, nicks]);
   const stats = useMemo(() => {
     const rows = Object.values(ratingOf);
-    const settled = rows.filter((r) => !r.vorlaeufig);
-    const pool = settled.length ? settled : rows;
-    const avg = pool.length ? pool.reduce((a, r) => a + r.rating, 0) / pool.length : null;
+    const avg = rows.length ? rows.reduce((a, r) => a + r.rating, 0) / rows.length : null;
     const best = rows.length ? rows.reduce((a, r) => (r.rating > a.rating ? r : a)) : null;
     // Matches mit mindestens einem Mitglied (Einzel, ohne Gaeste); gegen Nicht-Mitglieder zaehlt die Siegquote
     let n = 0, outW = 0, outL = 0;

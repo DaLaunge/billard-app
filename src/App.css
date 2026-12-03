@@ -1156,8 +1156,6 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .h2h-bar { flex: 1; height: 8px; border-radius: 99px; background: #D9614C55; overflow: hidden; }
 .h2h-w { height: 100%; background: var(--win); }
 .h2h-score { font-weight: 700; width: 42px; text-align: right; font-family: 'Bricolage Grotesque', sans-serif; }
-.prov-badge { font-family: 'Archivo', sans-serif; font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--accent);
-  border: 1px solid var(--accent); border-radius: 999px; padding: 3px 9px; }
 
 .role-chip { border-radius: 999px; border: 1px solid var(--line); background: transparent;
   color: var(--ivory-dim); font-size: calc(12px * var(--fs, 1)); padding: 4px 12px; }
@@ -1479,7 +1477,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; } .warn-pulse { animation: none; }
+  .live-dot { animation: none; }
 }
 
 /* ============================================================
@@ -1595,22 +1593,12 @@ button.id-card-head { cursor: pointer; }
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--accent); color: var(--accent); cursor: pointer; }
 .id-card-icon-btn:hover { background: var(--felt); }
-/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (siehe
-   IdentityCard.jsx/DecayBadge.jsx - Punkteverfall, laengere Inaktivitaet
-   oder vorlaeufiges Rating). Grundzustand ist ein dezenter Umriss wie
-   .id-card-icon-btn - nur der einzige wirklich dringende Status (aktiver
-   Verfall, .warn-pulse) wird zur kraeftig gefuellten, pulsierenden Version
-   (wie .live-dot), weil das dann wirklich nicht mehr uebersehen werden
-   soll. Alle anderen Status (bald, inaktiv, vorlaeufig) bleiben beim
-   ruhigen Umriss. */
+/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (IdentityCard.jsx/DecayBadge.jsx: laenger
+   inaktiv oder ruhend; Punkteverfall und "vorlaeufig" gibt es seit 440.3 nicht mehr). Ruhiger Umriss. */
 .id-card-decay-warn { position: absolute; top: 16px; left: 14px; display: flex; align-items: center;
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--warn); color: var(--warn); cursor: pointer; }
 .id-card-decay-warn:hover { background: var(--felt); }
-.id-card-decay-warn.warn-pulse { background: var(--warn); color: var(--felt);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 19%, transparent);
-  animation: pulse 1.6s ease-in-out infinite; }
-.id-card-decay-warn.warn-pulse:hover { filter: brightness(1.1); }
 .id-card-kpis { margin-top: 14px; }
 .id-card-kpis + * { margin-top: 14px; }
 .records-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
@@ -4407,7 +4395,6 @@ span.ws-b-av { cursor: default; }
 .beamer-row { min-width: 0; display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); padding: clamp(6px, .7vw, 12px) clamp(10px, 1vw, 18px);
   background: var(--felt-2); border: 1px solid var(--line); border-radius: 14px; font-size: clamp(16px, 1.7vw, 30px); }
 .beamer-row.me { border-color: var(--accent); background: var(--accent-soft); }
-.beamer-row.prov { opacity: .72; }
 .beamer-rank { width: 2.2em; text-align: center; font-weight: 800; color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
 .beamer-row.medal-1 .beamer-rank { color: var(--medal-1); } .beamer-row.medal-2 .beamer-rank { color: var(--medal-2); } .beamer-row.medal-3 .beamer-rank { color: var(--medal-3); }
 .beamer-name { flex: 1; min-width: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }

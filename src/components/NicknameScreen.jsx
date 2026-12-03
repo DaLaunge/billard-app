@@ -57,7 +57,7 @@ export default function NicknameScreen({ onRegistered, existingPlayers }) {
             <Ball color={previewColor} label={clean ? initials(shownName) : "?"} size={64} />
           </div>
           <div className={"nick-preview-name" + (clean ? "" : " dim")}>{clean ? shownName : t("Dein Name")}</div>
-          <div className="nick-preview-sub">{t("Start-Rating {r} · vorläufig", { r: 500 })}</div>
+          <div className="nick-preview-sub">{t("Start-Rating {r}", { r: 500 })}</div>
         </div>
         <h1 className="app-title" style={{ fontSize: 28 }}>{t("Wie sollen wir dich nennen?")}</h1>
         <p className="app-sub">{t("Dein Nickname erscheint in Rangliste und Statistiken.")}<br />{t("Er muss im Verein eindeutig sein.")}</p>

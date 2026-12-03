@@ -4,23 +4,18 @@
    deshalb dieselbe Formel wie in elo_anchor_rows() (supabase/2026-12-04_match_elo.sql) in einem
    Durchlauf ueber alle Matches nachgerechnet: Match-Elo aus ratingFormula.js, K=4, Anfaenger-K 8 fuer
    die ersten 10 Spiele je (Spieler, Disziplin), 14/1-Verschiebung, Doppel als Team-Durchschnitt,
-   Verfall nur ueber 500 und erst 30 Tage nach dem letzten Match in IRGENDEINER Disziplin.
-   Angezeigt wird nur die Aenderung durch das Match selbst (ohne Verfall), also genau ka * delta.
+   kein Verfall (seit 440.3, supabase/2026-12-04b_no_decay.sql). Angezeigt wird die Aenderung durch das Match, also ka * delta.
    Zur Anzeige reicht Double-Genauigkeit - die Datenbank rechnet exakt, hier geht es um eine Stelle.
    Aendert sich die Engine, muss diese Datei mit (Konstanten und Reihenfolge unten). */
 import { t } from "./i18n";
 import { fmtRating } from "./format";
 import { matchDelta, winChance } from "./ratingFormula";
 
-const K = 4, KNEW = 8, NEWG = 10, GRACE = 30, HALF = 200;
-const DAY = 86400000;
-
-const decayed = (r, lastAny, at) =>
-  (r > 500 && lastAny != null) ? 500 + (r - 500) * Math.pow(0.5, Math.max(0, (at - lastAny) / DAY - GRACE) / HALF) : r;
+const K = 4, KNEW = 8, NEWG = 10;
 
 /* Liefert Map "matchId:playerId" -> Einzelheiten der Rating-Aenderung in der Disziplin des Matches
    (Doppel -> Rating "Doppel"): { change, before, after, k, games, share, ea, nf, own, opp, teamOwn, teamOpp, dbl, slot }.
-   before = Stand vor dem Match NACH dem Verfall, share = Punkteanteil der eigenen Seite, ea = erwarteter Anteil. */
+   before = Stand vor dem Match, share = Punkteanteil der eigenen Seite, ea = erwarteter Anteil. */
 export function computeMatchRatings(matches, players) {
   const guest = new Set((players || []).filter((p) => p.is_guest).map((p) => p.id));
   const list = (matches || [])
@@ -43,14 +38,10 @@ export function computeMatchRatings(matches, players) {
     const sideA = dbl ? [m.player1_id, m.player1b_id] : [m.player1_id];
     const sideB = dbl ? [m.player2_id, m.player2b_id] : [m.player2_id];
     const everyone = [...sideA, ...sideB];
-    const lastAny = new Map(everyone.map((pid) => [pid, get("G", pid).t]));   // vor diesem Match gelesen
 
     for (const slot of ["G", dbl ? "D" : m.discipline]) {
       if (slot == null) continue;
-      const cur = new Map(everyone.map((pid) => {
-        const s = get(slot, pid);
-        return [pid, { ...s, r: s.t == null ? 500 : decayed(s.r, lastAny.get(pid), at) }];
-      }));
+      const cur = new Map(everyone.map((pid) => [pid, get(slot, pid)]));
       const avg = (side) => side.reduce((sum, pid) => sum + cur.get(pid).r, 0) / side.length;
       const ea = winChance(avg(sideA), avg(sideB));
       const { delta, weight, margin } = matchDelta(a1, a2, ea);

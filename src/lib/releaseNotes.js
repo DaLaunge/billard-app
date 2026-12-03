@@ -18,6 +18,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "440.3", icon: "⚖️",
+    items: ["Kein Punkteverfall mehr: Dein Rating bleibt stehen, auch wenn du länger nicht spielst.",
+      "Dein Rating zählt ab dem ersten Spiel voll: Neue stehen gleich an ihrem Platz in der Rangliste, ohne „vorläufig“-Zeichen, und können auch Medaillen holen."],
+    en: ["No more rating decay: your rating stays put even if you don't play for a while.",
+      "Your rating counts fully from your first game: newcomers appear at their real place in the ranking, without a \"provisional\" mark, and can win medals too."] },
   { version: "440.2", icon: "📈",
     items: ["Fairere Rating-Punkte: Jeder Sieg bringt jetzt Punkte und jede Niederlage kostet welche – auch ein knapper Sieg gegen einen Schwächeren. Ein Sieg gegen Stärkere und ein deutliches Ergebnis zählen mehr. Die Ratings wurden dafür mit allen bisherigen Matches neu berechnet."],
     en: ["Fairer rating points: every win now earns points and every loss costs some – even a narrow win against a weaker player. Winning against stronger players and by a clear score counts more. All ratings were recalculated from every past match."] },
