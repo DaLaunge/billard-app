@@ -18,6 +18,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "440.2", icon: "📈",
+    items: ["Fairere Rating-Punkte: Jeder Sieg bringt jetzt Punkte und jede Niederlage kostet welche – auch ein knapper Sieg gegen einen Schwächeren. Ein Sieg gegen Stärkere und ein deutliches Ergebnis zählen mehr. Die Ratings wurden dafür mit allen bisherigen Matches neu berechnet."],
+    en: ["Fairer rating points: every win now earns points and every loss costs some – even a narrow win against a weaker player. Winning against stronger players and by a clear score counts more. All ratings were recalculated from every past match."] },
   { version: "440.1", icon: "📺",
     items: ["Live-Ansicht im Turnier: Das Fernseher-Symbol zeigt Tische, nächste Paarungen, letzte Ergebnisse und Tabelle groß für Beamer oder TV."],
     en: ["Live view for tournaments: the TV icon shows tables, upcoming matches, latest results and standings in large format for projector or TV."] },

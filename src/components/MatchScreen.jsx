@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { winProb, initials, fmtRating } from "../lib/format";
+import { matchDelta } from "../lib/ratingFormula";
 import { LIST_COUNT_OPTIONS, DEFAULT_LIST_COUNT, DEFAULT_DISCIPLINES, activeDisciplines, ONE_POCKET } from "../lib/constants";
 import OnePocketTracker from "./widgets/OnePocketTracker";
 import { emptyOp, normalizeOp, applyOp, undoOp, resetFouls } from "../lib/onePocket";
@@ -359,13 +360,14 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     const ea = winProb(ratingOf(me.nickname, dsc), ratingOf(oppNick, dsc));
     const is141d = dsc === "14/1 Endlos";
     const D = is141d ? 50 : 4;
-    const nf = (tot) => Math.min(tot, 16);
+    // Match-Elo (lib/ratingFormula.js): knappster und deutlichster Ausgang je Seite
+    const pts = (a1, a2) => 4 * matchDelta(a1, a2, ea).delta;
     return {
       ea, is141d,
-      winMin: 4 * nf(2 * D - 1) * (D / (2 * D - 1) - ea),
-      winMax: 4 * nf(D) * (1 - ea),
-      lossMin: 4 * nf(2 * D - 1) * ((D - 1) / (2 * D - 1) - ea),
-      lossMax: 4 * nf(D) * (0 - ea),
+      winMin: pts(D, D - 1),
+      winMax: pts(D, 0),
+      lossMin: pts(D - 1, D),
+      lossMax: pts(0, D),
     };
   };
 
@@ -388,7 +390,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     const tA = (ratingOf(me.nickname, "Doppel") + r(seats.partner)) / 2;
     const tB = (r(seats.opp) + r(seats.opp2)) / 2;
     const D = disc === "14/1 Endlos" ? 50 : 4;
-    return 4 * Math.min(D, 16) * (1 - winProb(tA, tB));
+    return 4 * matchDelta(D, 0, winProb(tA, tB)).delta;
   };
   const gainOf = (p) => (mode === "single"
     ? (p.is_guest ? null : previewFor(disc || "Gesamt", p.nickname).winMax)
