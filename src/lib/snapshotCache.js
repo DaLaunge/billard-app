@@ -25,7 +25,7 @@ import { fetchAllRows } from "./data";
    Tagesnummer), weil localStorage nur ~5 MB fasst: ~20 Byte statt ~150 pro
    Zeile. Nur die vier Spalten, die die App wirklich liest. */
 
-const CACHE_VERSION = 9;   // 9: Verlauf ohne Verfall + Match-Elo neu geschrieben (2026-12-04c); 8: Abruf war bei 50.000 Zeilen abgeschnitten und nicht stabil sortiert (2026-12-02); 7: Doppel-/Gesamt-Ratings je Disziplin nachgetragen (2026-10-24); 6: Einzel-Rating (2026-10-23b)
+const CACHE_VERSION = 10;   // 10: Verlauf mit langsamem Verfall neu geschrieben (2026-12-05); 9: Verlauf ohne Verfall + Match-Elo neu geschrieben (2026-12-04c); 8: Abruf war bei 50.000 Zeilen abgeschnitten und nicht stabil sortiert (2026-12-02); 7: Doppel-/Gesamt-Ratings je Disziplin nachgetragen (2026-10-24); 6: Einzel-Rating (2026-10-23b)
 const FULL_REFRESH_DAYS = 14;
 const KEY = `snapCache:${DB_REF}`;
 const DAY_MS = 86400000;

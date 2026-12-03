@@ -12,6 +12,8 @@ import { APP_VERSION } from "./constants";
      erscheinen nur Neuerungen ab jetzt, nicht die ganze Vorgeschichte.
    - Neue Nutzer (die volle Tutorial-Tour bekommen) sehen das Popup nicht; fuer sie wird
      die aktuelle Version still als gesehen markiert.
+   - `popup: false`: nur im Changelog, nicht im Popup (ueberholte Eintraege, deren Aussage ein neuerer Eintrag
+     ersetzt - 440.2/440.3/440.5 Rating, ersetzt durch den Hinweis in 441.1).
    - `important: true` hebt einen Eintrag hervor: im Popup steht er GANZ OBEN in einem farbigen Kasten
      (fett, `.news-important`), im Changelog ebenso. Nur fuer Aenderungen, die Spieler unbedingt wissen muessen.
    Ein Eintrag ohne spuerbare Neuerung (Fehlerbehebung, Technik) wird gar nicht erst
@@ -20,15 +22,21 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "440.5", icon: "⚠️", important: true,
+  { version: "441.1", icon: "⚠️", important: true,
+    items: ["Wichtig: Die Rangliste hat sich geändert! Die Rating-Punkte werden nach einer neuen Methode gezählt: Jeder Sieg bringt Punkte, jede Niederlage kostet welche, und jedes Rating zählt ab dem ersten Spiel voll. Der Punkteverfall bleibt, ist aber nur noch halb so schnell (erst nach 30 Tagen ohne Match, nur über 500). Alle Ratings und der gesamte Verlauf wurden neu berechnet – deine Punkte und dein Platz können deshalb anders sein als vorher."],
+    en: ["Important: the ranking has changed! Rating points are counted with a new method: every win earns points, every loss costs some, and every rating counts fully from the first game. Rating decay stays, but is only half as fast (only after 30 days without a match, only above 500). All ratings and the entire history were recalculated – your points and your position may therefore differ from before."] },
+  { version: "441.1", icon: "🎛️",
+    items: ["Neuer Schalter „Filter merken“ unter Einstellungen → App-Verhalten: Die Filter der Statistik bleiben auf Wunsch auch nach dem Neustart der App so, wie du sie eingestellt hast."],
+    en: ["New switch \"Remember filters\" under Settings → App behavior: if you like, the statistics filters stay as you set them, even after restarting the app."] },
+  { version: "440.5", popup: false, icon: "⚠️", important: true,
     items: ["Wichtig: Die Rangliste hat sich geändert! Die Rating-Punkte werden jetzt nach einer neuen Methode gezählt – jeder Sieg bringt Punkte, es gibt keinen Punkteverfall mehr, und jedes Rating zählt ab dem ersten Spiel. Alle Ratings und der gesamte Verlauf wurden damit komplett neu berechnet. Deine Punkte und dein Platz können deshalb anders sein als vorher."],
     en: ["Important: the ranking has changed! Rating points are now counted with a new method – every win earns points, there is no more rating decay, and every rating counts from the first game. All ratings and the entire history were recalculated from scratch. Your points and your position may therefore differ from before."] },
-  { version: "440.3", icon: "⚖️",
+  { version: "440.3", popup: false, icon: "⚖️",
     items: ["Kein Punkteverfall mehr: Dein Rating bleibt stehen, auch wenn du länger nicht spielst.",
       "Dein Rating zählt ab dem ersten Spiel voll: Neue stehen gleich an ihrem Platz in der Rangliste, ohne „vorläufig“-Zeichen, und können auch Medaillen holen."],
     en: ["No more rating decay: your rating stays put even if you don't play for a while.",
       "Your rating counts fully from your first game: newcomers appear at their real place in the ranking, without a \"provisional\" mark, and can win medals too."] },
-  { version: "440.2", icon: "📈",
+  { version: "440.2", popup: false, icon: "📈",
     items: ["Fairere Rating-Punkte: Jeder Sieg bringt jetzt Punkte und jede Niederlage kostet welche – auch ein knapper Sieg gegen einen Schwächeren. Ein Sieg gegen Stärkere und ein deutliches Ergebnis zählen mehr. Die Ratings wurden dafür mit allen bisherigen Matches neu berechnet."],
     en: ["Fairer rating points: every win now earns points and every loss costs some – even a narrow win against a weaker player. Winning against stronger players and by a clear score counts more. All ratings were recalculated from every past match."] },
   { version: "440.1", icon: "📺",
@@ -253,7 +261,7 @@ export function markReleaseSeen() {
 // Neuerungen seit der zuletzt gesehenen Version ([] = nichts zu zeigen).
 export function pendingReleaseItems() {
   const seen = loadReleaseSeen() || BASELINE;
-  return RELEASE_NOTES.filter((n) => cmpVersion(n.version, seen) > 0 && cmpVersion(n.version, APP_VERSION) <= 0)
+  return RELEASE_NOTES.filter((n) => n.popup !== false && cmpVersion(n.version, seen) > 0 && cmpVersion(n.version, APP_VERSION) <= 0)
     .flatMap((n) => n.items.map((text) => ({ text, icon: n.icon, important: !!n.important })))
     .sort((a, b) => b.important - a.important);   // Wichtiges zuerst (sort ist stabil)
 }
