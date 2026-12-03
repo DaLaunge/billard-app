@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import DiscBall from "./widgets/DiscBall";
 import { BreakPill, breakApplies, normalizeBreakRule } from "./widgets/BreakRule";
-import { ChevronLeft, QrCode, Trophy, Flag, Trash2, List, GitBranch, Users, UserPlus, UserCheck, Check, X, Timer, ScrollText, Download, Maximize2, Minimize2, Lock, FileText, Play, Undo2, Pencil } from "lucide-react";
+import { ChevronLeft, QrCode, Trophy, Flag, Trash2, List, GitBranch, Users, UserPlus, UserCheck, Check, X, Timer, ScrollText, Download, Maximize2, Minimize2, Lock, FileText, Play, Undo2, Pencil, Tv } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import CalendarButton from "./widgets/CalendarButton";
@@ -11,6 +11,7 @@ import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
 import { TurnierToolbar, ToolBtn, ToolPanel, QuickAddPlayers } from "./widgets/TurnierToolbar";
 import TurnierGraph from "./TurnierGraph";
+import TurnierLiveView from "./TurnierLiveView";
 import TurnierMatchActions, { tmScores } from "./TurnierMatchActions";
 import EndTournamentButton from "./widgets/EndTournamentButton";
 import TurnierBerichtScreen from "./TurnierBerichtScreen";
@@ -83,6 +84,7 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
   // tournament_organizer_add_players()/_remove_player()).
   const [showAddPlayers, setShowAddPlayers] = useState(true);
   const [showQr, setShowQr] = useState(false);
+  const [showLive, setShowLive] = useState(false);   // Live-Ansicht fuer den Beamer (alle sehen den Knopf, nicht nur die Leitung)
   const [showInfo, setShowInfo] = useState(false);   // Bearbeiten-Panel der allgemeinen Angaben (Leitung)
   const playersRef = useRef(players);
   const onReloadRef = useRef(onReload);
@@ -627,12 +629,17 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
 
   return (
     <div className="screen">
+      {showLive && (
+        <TurnierLiveView tour={tour} tms={tms} roster={roster} standings={standings} finalStandingsGrouped={finalStandingsGrouped}
+          nameOf={nameOf} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onClose={() => setShowLive(false)} />
+      )}
       <div className="turnier-layout">
       <header className="screen-head with-back">
         <button className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>
         <h2>{tour.name}</h2>
         <TurnierToolbar>
           {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
+          <ToolBtn icon={Tv} label={t("Live-Ansicht (Beamer)")} onClick={() => setShowLive(true)} />
           {tour.status !== "finished" && (
             <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
               description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />

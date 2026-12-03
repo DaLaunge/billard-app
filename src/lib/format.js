@@ -64,56 +64,14 @@ export const fmtAgo = (d) => {
   if (days === 2) return t("vorgestern");
   return t("vor {n} Tagen", { n: days });
 };
-// Punkteverfall (rebuild_elo() in Postgres): ohne Match verfaellt ein Rating
-// erst nach GRACE=30 Tagen Richtung 500. Muss exakt zu diesem Grace-Zeitraum
-// in der SQL-Funktion passen, sonst zeigt die App den Verfall zu frueh/spaet
-// an. Einzige Quelle fuer diese Schwellen - von IdentityCard und Rangliste
-// gleichermassen genutzt, damit beide immer denselben Stand zeigen.
-// WARN_DAYS: ab wie vielen Tagen VOR Ablauf der Frist schon (ruhig) gewarnt
-// wird, damit ein Spieler noch reagieren kann, bevor tatsaechlich Punkte
-// verloren gehen - nicht erst, wenn es schon passiert.
-export const DECAY_GRACE_DAYS = 30;
-export const DECAY_WARN_DAYS = 5;
-// Unter dieser Spielanzahl gilt ein Rating als "vorlaeufig" (siehe
-// "vorlaeufig"-Flag der rangliste-View bzw. den Footnote-Text auf der
-// Uebersicht) - nur fuer die "noch X Spiele"-Anzeige hier gebraucht, das
-// Flag selbst kommt fertig aus der DB.
-export const PROVISIONAL_GAMES = 10;
-// null = kein Hinweis noetig, "soon" = Frist laeuft bald ab (noch kein
-// Verfall), "decaying" = Rating bewegt sich bereits aktiv Richtung 500.
-// Seit 2026-10-18 verfaellt nur noch ein Rating UEBER 500 (sinkt Richtung
-// 500); ein Rating <= 500 bleibt in der Pause unveraendert, sonst waere Warten
-// eine Taktik schwaecherer Spieler (supabase/2026-10-18_decay_only_above_500.sql).
-// Ohne rating (alte Aufrufer) gilt die Frist wie bisher.
-export const decayStatus = (letztePartie, rating) => {
-  if (!letztePartie) return null;
-  if (rating != null && rating <= 500) return null;
-  const days = Math.floor((Date.now() - new Date(letztePartie)) / 86400000);
-  if (days > DECAY_GRACE_DAYS) return "decaying";
-  if (days > DECAY_GRACE_DAYS - DECAY_WARN_DAYS) return "soon";
-  return null;
-};
-// Nur sinnvoll/aufgerufen im "soon"-Status - Resttage bis der Verfall beginnt.
-export const decayDaysLeft = (letztePartie) => {
-  const days = Math.floor((Date.now() - new Date(letztePartie)) / 86400000);
-  return Math.max(0, DECAY_GRACE_DAYS - days);
-};
-// Ein einziger Hinweis-Status pro Spieler - Prioritaet nach Dringlichkeit,
-// weil Karte/Rangliste nur einen Icon-Platz dafuer haben (siehe
-// widgets/DecayBadge.jsx). "inactive" gewinnt vor "decaying"/"soon", obwohl
-// 180 Tage Inaktivitaet praktisch immer auch schon aktiven Verfall bedeuten
-// (180 > 30) - der eigentliche Grund (laengst kein Match mehr, aus der
-// Standard-Rangliste ausgeblendet) ist die relevantere Info. "provisional"
-// ist am wenigsten dringend (reine Kalibrierungs-Info) und kommt nur zum
-// Zug, wenn sonst nichts zutrifft.
-// "dormant" = seit 60 Tagen kein Match (Spalte "ruhend" der Rangliste): steht
-// nicht in der Rating-Rangliste, das Rating selbst aendert sich dadurch nicht.
-export const playerBadgeStatus = ({ aktiv, ruhend, letzte_partie, vorlaeufig, rating } = {}) => {
+// Ein einziger Hinweis-Status pro Spieler (widgets/DecayBadge.jsx). Seit 440.3 (Abstimmung der Spieler 2026-12-03)
+// gibt es keinen Punkteverfall mehr und "vorlaeufig" (unter 10 Spielen) wird nicht mehr gekennzeichnet - jedes Rating
+// zaehlt ab dem ersten Spiel voll (supabase/2026-12-04b_no_decay.sql). Uebrig bleiben die beiden Abwesenheits-Hinweise:
+// "inactive" = seit 180 Tagen kein Match, "dormant" = seit 60 Tagen (Spalte "ruhend": steht nicht in der Rating-Rangliste,
+// das Rating selbst aendert sich dadurch nicht).
+export const playerBadgeStatus = ({ aktiv, ruhend } = {}) => {
   if (aktiv === false) return "inactive";
   if (ruhend === true) return "dormant";
-  const decay = decayStatus(letzte_partie, rating);
-  if (decay) return decay;
-  if (vorlaeufig) return "provisional";
   return null;
 };
 export const isDoubles = (m) => !!m.player1b_id;

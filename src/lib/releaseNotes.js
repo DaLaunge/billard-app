@@ -12,12 +12,28 @@ import { APP_VERSION } from "./constants";
      erscheinen nur Neuerungen ab jetzt, nicht die ganze Vorgeschichte.
    - Neue Nutzer (die volle Tutorial-Tour bekommen) sehen das Popup nicht; fuer sie wird
      die aktuelle Version still als gesehen markiert.
+   - `important: true` hebt einen Eintrag hervor: im Popup steht er GANZ OBEN in einem farbigen Kasten
+     (fett, `.news-important`), im Changelog ebenso. Nur fuer Aenderungen, die Spieler unbedingt wissen muessen.
    Ein Eintrag ohne spuerbare Neuerung (Fehlerbehebung, Technik) wird gar nicht erst
    aufgenommen. */
 const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "440.5", icon: "⚠️", important: true,
+    items: ["Wichtig: Die Rangliste hat sich geändert! Die Rating-Punkte werden jetzt nach einer neuen Methode gezählt – jeder Sieg bringt Punkte, es gibt keinen Punkteverfall mehr, und jedes Rating zählt ab dem ersten Spiel. Alle Ratings und der gesamte Verlauf wurden damit komplett neu berechnet. Deine Punkte und dein Platz können deshalb anders sein als vorher."],
+    en: ["Important: the ranking has changed! Rating points are now counted with a new method – every win earns points, there is no more rating decay, and every rating counts from the first game. All ratings and the entire history were recalculated from scratch. Your points and your position may therefore differ from before."] },
+  { version: "440.3", icon: "⚖️",
+    items: ["Kein Punkteverfall mehr: Dein Rating bleibt stehen, auch wenn du länger nicht spielst.",
+      "Dein Rating zählt ab dem ersten Spiel voll: Neue stehen gleich an ihrem Platz in der Rangliste, ohne „vorläufig“-Zeichen, und können auch Medaillen holen."],
+    en: ["No more rating decay: your rating stays put even if you don't play for a while.",
+      "Your rating counts fully from your first game: newcomers appear at their real place in the ranking, without a \"provisional\" mark, and can win medals too."] },
+  { version: "440.2", icon: "📈",
+    items: ["Fairere Rating-Punkte: Jeder Sieg bringt jetzt Punkte und jede Niederlage kostet welche – auch ein knapper Sieg gegen einen Schwächeren. Ein Sieg gegen Stärkere und ein deutliches Ergebnis zählen mehr. Die Ratings wurden dafür mit allen bisherigen Matches neu berechnet."],
+    en: ["Fairer rating points: every win now earns points and every loss costs some – even a narrow win against a weaker player. Winning against stronger players and by a clear score counts more. All ratings were recalculated from every past match."] },
+  { version: "440.1", icon: "📺",
+    items: ["Live-Ansicht im Turnier: Das Fernseher-Symbol zeigt Tische, nächste Paarungen, letzte Ergebnisse und Tabelle groß für Beamer oder TV."],
+    en: ["Live view for tournaments: the TV icon shows tables, upcoming matches, latest results and standings in large format for projector or TV."] },
   { version: "439", icon: "📺",
     items: ["Beamer-Ansicht: Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV – mit Veränderung seit einer Woche, Auszeichnungen der Woche und Club-Auswahl, aktualisiert sich von selbst.",
       "„Wann bin ich dran?“ im laufenden Turnier: dein nächstes Match mit geschätzter Uhrzeit und wie viele Paarungen noch vor dir warten.",
@@ -221,7 +237,9 @@ for (const n of RELEASE_NOTES) {
 
 const parse = (v) => String(v).split(".").map((x) => parseInt(x, 10) || 0);
 export function cmpVersion(a, b) {
-  const [a1, a2] = parse(a), [b1, b2] = parse(b);
+  // Ganze Prod-Versionen ("440") haben keinen Minor-Teil: fehlt er, gilt 0 (sonst NaN -> das Popup blieb nach jedem
+  // Prod-Release stumm, sobald "440" als gesehen gespeichert war).
+  const [a1 = 0, a2 = 0] = parse(a), [b1 = 0, b2 = 0] = parse(b);
   return a1 - b1 || a2 - b2;
 }
 
@@ -236,5 +254,6 @@ export function markReleaseSeen() {
 export function pendingReleaseItems() {
   const seen = loadReleaseSeen() || BASELINE;
   return RELEASE_NOTES.filter((n) => cmpVersion(n.version, seen) > 0 && cmpVersion(n.version, APP_VERSION) <= 0)
-    .flatMap((n) => n.items.map((text) => ({ text, icon: n.icon })));
+    .flatMap((n) => n.items.map((text) => ({ text, icon: n.icon, important: !!n.important })))
+    .sort((a, b) => b.important - a.important);   // Wichtiges zuerst (sort ist stabil)
 }

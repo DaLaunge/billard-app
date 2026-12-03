@@ -1156,8 +1156,6 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .h2h-bar { flex: 1; height: 8px; border-radius: 99px; background: #D9614C55; overflow: hidden; }
 .h2h-w { height: 100%; background: var(--win); }
 .h2h-score { font-weight: 700; width: 42px; text-align: right; font-family: 'Bricolage Grotesque', sans-serif; }
-.prov-badge { font-family: 'Archivo', sans-serif; font-size: calc(11px * var(--fs, 1)); font-weight: 600; color: var(--accent);
-  border: 1px solid var(--accent); border-radius: 999px; padding: 3px 9px; }
 
 .role-chip { border-radius: 999px; border: 1px solid var(--line); background: transparent;
   color: var(--ivory-dim); font-size: calc(12px * var(--fs, 1)); padding: 4px 12px; }
@@ -1479,7 +1477,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; } .warn-pulse { animation: none; }
+  .live-dot { animation: none; }
 }
 
 /* ============================================================
@@ -1595,22 +1593,12 @@ button.id-card-head { cursor: pointer; }
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--accent); color: var(--accent); cursor: pointer; }
 .id-card-icon-btn:hover { background: var(--felt); }
-/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (siehe
-   IdentityCard.jsx/DecayBadge.jsx - Punkteverfall, laengere Inaktivitaet
-   oder vorlaeufiges Rating). Grundzustand ist ein dezenter Umriss wie
-   .id-card-icon-btn - nur der einzige wirklich dringende Status (aktiver
-   Verfall, .warn-pulse) wird zur kraeftig gefuellten, pulsierenden Version
-   (wie .live-dot), weil das dann wirklich nicht mehr uebersehen werden
-   soll. Alle anderen Status (bald, inaktiv, vorlaeufig) bleiben beim
-   ruhigen Umriss. */
+/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (IdentityCard.jsx/DecayBadge.jsx: laenger
+   inaktiv oder ruhend; Punkteverfall und "vorlaeufig" gibt es seit 440.3 nicht mehr). Ruhiger Umriss. */
 .id-card-decay-warn { position: absolute; top: 16px; left: 14px; display: flex; align-items: center;
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--warn); color: var(--warn); cursor: pointer; }
 .id-card-decay-warn:hover { background: var(--felt); }
-.id-card-decay-warn.warn-pulse { background: var(--warn); color: var(--felt);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 19%, transparent);
-  animation: pulse 1.6s ease-in-out infinite; }
-.id-card-decay-warn.warn-pulse:hover { filter: brightness(1.1); }
 .id-card-kpis { margin-top: 14px; }
 .id-card-kpis + * { margin-top: 14px; }
 .records-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
@@ -2769,6 +2757,10 @@ button.break-slot { cursor: pointer; }
 /* Popup "Neu in dieser Version" */
 .news-list { list-style: none; margin: 0 0 14px; padding: 0 4px 0 0; max-height: min(52vh, 380px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; text-align: left; }
 .news-list li { display: flex; gap: 10px; align-items: flex-start; font-size: calc(15px * var(--fs, 1)); line-height: 1.35; }
+.news-list li > .emoji { flex-shrink: 0; }   /* langer Text drueckte das Symbol sonst auf ~1 px zusammen */
+/* Wichtiger Hinweis (RELEASE_NOTES important: true): farbiger Kasten, fett, steht im Popup ganz oben */
+.news-list li.news-important { font-weight: 700; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--warn) 16%, transparent); border: 1.5px solid var(--warn); color: var(--ivory); }
 
 /* "Dein Turnierweg": eigene Partien und die Linien dazwischen im Akzent, der Rest gedaempft. */
 .turnier-graph-path-btn.on { background: var(--accent); color: var(--accent-ink); }
@@ -4407,7 +4399,6 @@ span.ws-b-av { cursor: default; }
 .beamer-row { min-width: 0; display: flex; align-items: center; gap: clamp(8px, 1vw, 16px); padding: clamp(6px, .7vw, 12px) clamp(10px, 1vw, 18px);
   background: var(--felt-2); border: 1px solid var(--line); border-radius: 14px; font-size: clamp(16px, 1.7vw, 30px); }
 .beamer-row.me { border-color: var(--accent); background: var(--accent-soft); }
-.beamer-row.prov { opacity: .72; }
 .beamer-rank { width: 2.2em; text-align: center; font-weight: 800; color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
 .beamer-row.medal-1 .beamer-rank { color: var(--medal-1); } .beamer-row.medal-2 .beamer-rank { color: var(--medal-2); } .beamer-row.medal-3 .beamer-rank { color: var(--medal-3); }
 .beamer-name { flex: 1; min-width: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; }
@@ -4436,3 +4427,26 @@ span.ws-b-av { cursor: default; }
 .stat-duel, .stat-duel-gap { flex: 0 0 30px; width: 30px; height: 30px; }
 .stat-duel { display: grid; place-items: center; border-radius: 50%; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--accent); cursor: pointer; }
 .stat-duel:hover { border-color: var(--accent-line); }
+
+/* Live-Ansicht eines Turniers (TurnierLiveView): baut auf .beamer auf */
+.tlv-body { align-items: stretch; }
+.tlv-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: clamp(12px, 1.6vw, 24px); }
+.tlv-side-col { width: clamp(280px, 30vw, 520px); flex: 0 0 auto; display: flex; flex-direction: column; gap: clamp(12px, 1.6vw, 24px); }
+.tlv-block h2 { display: flex; align-items: center; gap: 8px; font-size: clamp(16px, 1.7vw, 28px); color: var(--accent); font-weight: 800; margin-bottom: 10px; }
+.tlv-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: clamp(8px, 1vw, 16px); }
+.tlv-table { background: var(--felt-2); border: 1px solid var(--line); border-radius: 16px; padding: clamp(10px, 1.2vw, 20px); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tlv-table-no { font-size: clamp(18px, 2vw, 34px); font-weight: 800; color: var(--accent); }
+.tlv-vs { display: flex; flex-direction: column; gap: 6px; font-size: clamp(16px, 1.8vw, 30px); min-width: 0; }
+.tlv-vs-x { color: var(--ivory-dim); font-size: .6em; text-transform: uppercase; letter-spacing: .08em; }
+.tlv-stage { color: var(--ivory-dim); font-size: clamp(12px, 1vw, 16px); }
+.tlv-side { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.tlv-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tlv-queue, .tlv-podium, .tlv-results { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(6px, .8vw, 12px); }
+.tlv-queue .beamer-row { flex-wrap: wrap; font-size: clamp(14px, 1.4vw, 24px); }
+.tlv-names { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: clamp(16px, 1.7vw, 30px); min-width: 0; }
+.tlv-result { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; background: var(--felt-2); border-radius: 12px; padding: 8px 12px; font-size: clamp(13px, 1.2vw, 20px); }
+.tlv-rn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ivory-dim); }
+.tlv-rn.r { text-align: right; }
+.tlv-rn.win { color: var(--ivory); font-weight: 800; }
+.tlv-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) { .tlv-side-col { width: auto; } .tlv-body { flex-direction: column; } }

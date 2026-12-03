@@ -26,7 +26,7 @@ export default function ChangelogRow() {
                 <div className="changelog-v">{t("Version")} {n.version}</div>
                 <ul className="news-list" style={{ maxHeight: "none", overflow: "visible", margin: 0 }}>
                   {n.items.map((text, i) => (
-                    <li key={i}><Emoji e={n.icon || "✨"} /> <span>{t(text)}</span></li>
+                    <li key={i} className={n.important ? "news-important" : undefined}><Emoji e={n.icon || "✨"} /> <span>{t(text)}</span></li>
                   ))}
                 </ul>
               </div>

@@ -24,7 +24,7 @@ import { EmojiText } from "../Emoji";
    sondern als eigenes, absolut positioniertes Element in der oberen
    rechten Ecke der Karte - der zentrierte Text darunter bleibt davon
    unberuehrt. Der Rating-Hinweis (DecayBadge, siehe widgets/DecayBadge.jsx
-   - Punkteverfall, laengere Inaktivitaet oder vorlaeufiges Rating, je
+   - laengere Inaktivitaet bzw. ruhend, je
    nachdem was zutrifft) spiegelt das an der oberen linken Ecke - selber
    Grund. pulse=true, weil hier immer genau eine (die betroffene) Person im
    Fokus steht - im Unterschied zur Rangliste, wo mehrere Treffer
@@ -47,7 +47,6 @@ export default function IdentityCard({ nickname, gesamt, motto, since, stats, co
       <h3 className="id-card-name">{nickname}</h3>
       <div className="id-card-rating">
         {gesamt ? fmtRating(gesamt.rating) : "-"}
-        {gesamt?.vorlaeufig && <span className="prov-badge">{t("vorlaeufig")}</span>}
       </div>
       {motto && <p className="id-card-motto">"<EmojiText>{motto}</EmojiText>"</p>}
       {since && <p className="id-card-since">{t("Dabei seit {date}", { date: fmtDate(since) })}</p>}
@@ -69,7 +68,7 @@ export default function IdentityCard({ nickname, gesamt, motto, since, stats, co
           ? <div className="id-card-hero">{sideActions.left}{headEl}{sideActions.right}</div>
           : headEl;
       })()}
-      <DecayBadge player={gesamt} className="id-card-decay-warn" iconSize={20} pulse />
+      <DecayBadge player={gesamt} className="id-card-decay-warn" iconSize={20} />
       {(onSettings || onInvite) && (
         <div className="id-card-corner">
           {onSettings && (

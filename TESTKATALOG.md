@@ -111,3 +111,11 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 
 ## 13. Wiederholen
 Messskripte siehe Abschnitt 0; Reihenfolge: Layout-Rundlauf → Match (3 Disziplinen) → Turniere (K.o., Doppel-K.o., Raster, WS) → Statistik/Menüs → Konsole/Netzwerk. Testdaten heißen „ZZ Claude …“ und lassen sich im Turnier-Screen über das Papierkorb-Symbol löschen.
+
+## 14. Turnier-Testset (440.1)
+Skript `scripts/turnierTestset.browser.js` (im Browser-Fenster, eingeloggt als TestClaudeAdmin auf Test): `const T = await import("/scripts/turnierTestset.browser.js"); await T.runAll();` bzw. `T.runOne("ko-5")`, `T.runList([...])`, danach `T.cleanup()`.
+Abgedeckt (~60 Szenarien): K.o. (3–14 Spieler, Freilose), Doppel-K.o. (mit/ohne Playoff 2/4/8), Raster (einfach/doppelt, Playoff), Winner Stays (Einzel, Doppel mit Teams, Gast-QR), Anmeldung ueber QR (Mitglieder + Gaeste, auch parallel), Nichterscheinen/Abbruch (einer/beide), Falschmeldungen, Leitung korrigiert/erzwingt/beendet frueh, Hänger-Erkennung in `playOut`.
+Menues: alle Burger-Eintraege bei 375x812 und Desktop erreichbar, kein horizontaler Ueberlauf (Animationen aus messen).
+**Funde:** (1) Doppel-K.o. hing bei doppeltem Nichterscheinen, (2) Statement-Timeout bei Nichterscheinen im Raster, (3) Leitung konnte vertauschten Sieger nicht korrigieren -> `supabase/2026-12-03_tournament_noshow_fixes.sql` (auf Test, dann Prod einspielen; danach noshow-dko-beide, noshow-rr-einer, noshow-rr-beide, leitung-korrigiert wiederholen).
+Beabsichtigt: Gast kann nach Start nicht zurueckziehen; Leitung kann waehrend des Laufs keine Spieler hinzufuegen/entfernen; Leitung als Spieler braucht Bestaetigung des Gegners; nach vorzeitigem K.o.-Ende keine Endplatzierung; global max. 40 neue Gaeste je 10 Min.
+
