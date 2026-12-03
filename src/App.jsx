@@ -2171,7 +2171,7 @@ export default function App() {
               <div className="celebrate-head">{t("Neu in dieser Version")}</div>
               <ul className="news-list">
                 {newsItems.map((n, i) => (
-                  <li key={i}><Emoji e={n.icon || "✨"} /> <span>{t(n.text)}</span></li>
+                  <li key={i} className={n.important ? "news-important" : undefined}><Emoji e={n.icon || "✨"} /> <span>{t(n.text)}</span></li>
                 ))}
               </ul>
               <button className="btn primary" onClick={closeNews}>{t("Verstanden")}</button>
