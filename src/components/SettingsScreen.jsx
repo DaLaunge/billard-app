@@ -12,6 +12,7 @@ import ChangelogRow from "./widgets/ChangelogRow";
 import InfoButton from "./widgets/InfoButton";
 import MatchFlySwitch from "./widgets/MatchFlySwitch";
 import ShowTimesSwitch from "./widgets/ShowTimesSwitch";
+import RememberFiltersSwitch from "./widgets/RememberFiltersSwitch";
 import PendingPopupSwitch from "./widgets/PendingPopupSwitch";
 import PlanRemindSetting from "./widgets/PlanRemindSetting";
 import FiltersOpenSwitch from "./widgets/FiltersOpenSwitch";
@@ -373,6 +374,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             <PendingPopupSwitch on={pendingPopup} onChange={onSetPendingPopup} />
             <PlanRemindSetting />
             <FiltersOpenSwitch />
+            <RememberFiltersSwitch />
             <ListPrefs />
             {/* Updates: Schalter + Symbolknopf "jetzt suchen" in EINER Zeile
                 statt Schalter, Absatz und Textknopf ueber die volle Breite. */}

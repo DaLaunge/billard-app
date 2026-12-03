@@ -28,7 +28,7 @@ import ImprintFooter from "./widgets/ImprintFooter";
 import TournamentFlag from "./TournamentFlag";
 import SortableCard from "./widgets/SortableCard";
 import SegmentBar from "./widgets/SegmentBar";
-import { getListMode, getShowTimes } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -455,11 +455,14 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     cards.setLayout(arrayMove(cardOrder, oldIndex, newIndex));
   };
 
-  // Globale Auswahl (Disziplin, Einzel/Doppel, Meine Umgebung): beim Oeffnen der Statistik IMMER ungefiltert - alle Disziplinen, Einzel und
-  // Doppel zusammen (Nutzer 2026-11-13: "beim Klick immer alles ungefiltert"). Die Wahl gilt nur, solange der Bildschirm offen ist und wird
-  // nicht mehr gemerkt (frueher statGlobalDisc/-Mode/-Nearby in localStorage). Disziplin und Einzel/Doppel sind zwei getrennte Achsen.
-  const [globalDisc, setGlobalDisc] = useState("Gesamt");
-  const [globalMode, setGlobalMode] = useState("both");
+  // Globale Auswahl (Disziplin, Einzel/Doppel, Meine Umgebung). Seit 441.1 per Schalter "Filter merken" (Einstellungen -> App-Verhalten,
+  // lib/uiPrefs.js): aus = nach dem Neustart der App wieder ungefiltert (alle Disziplinen, Einzel + Doppel), innerhalb einer Sitzung bleibt
+  // die Wahl; an = auch ueber den Neustart. Disziplin und Einzel/Doppel sind zwei getrennte Achsen.
+  const savedFilters = useMemo(() => loadStatFilters(), []);
+  const [globalDisc, setGlobalDisc] = useState(() => savedFilters?.disc || "Gesamt");
+  const [globalMode, setGlobalMode] = useState(() => (["single", "double", "both"].includes(savedFilters?.mode) ? savedFilters.mode : "both"));
+  // Gemerkte Disziplin, die es nicht mehr gibt -> alle Disziplinen
+  useEffect(() => { if (globalDisc !== "Gesamt" && disciplines.length && !disciplines.includes(globalDisc)) setGlobalDisc("Gesamt"); }, [globalDisc, disciplines]);
   useEffect(() => { try { localStorage.removeItem("statGlobalDisc"); localStorage.removeItem("statGlobalMode"); localStorage.removeItem("statGlobalNearby"); } catch { /* ignore */ } }, []);
   // Welche Rating-"Disziplin" die Auswahl trifft. Seit supabase/2026-10-24_discipline_ratings.sql gibt es je
   // Disziplin D drei Staende: 'D' (nur Einzel), 'Doppel:D' (nur Doppel), 'Gesamt:D' (Einzel + Doppel); ueber alle
@@ -723,7 +726,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
   const [leaderboardTab, setLeaderboardTab] = useState(readTabPref);
-  const [globalNearby, setGlobalNearby] = useState(false);
+  const [globalNearby, setGlobalNearby] = useState(() => !!savedFilters?.nearby);
+  useEffect(() => { saveStatFilters({ disc: globalDisc, mode: globalMode, nearby: globalNearby }); }, [globalDisc, globalMode, globalNearby]);
   // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
   const [siegeSort, setSiegeSort] = useState("siege");
   const siegeRows = useMemo(() => {
@@ -752,7 +756,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       nameOf: (r) => r.nickname, valOf: (r) => fmtRating(r.rating),
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll und bleibt ohne Match unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
     },
     aufsteiger: {
       id: "aufsteiger", tab: t("Aufsteiger§Liste"), title: t("Aufsteiger (30 Tage)"), icon: <TrendingUp size={15} />,

@@ -21,9 +21,9 @@ export default function ChangelogRow() {
       <div className={"collapsible" + (open ? " open" : "")} inert={open ? undefined : ""}>
         <div className="collapsible-inner">
           <div className="changelog-list">
-            {RELEASE_NOTES.map((n) => (
-              <div key={n.version} className="changelog-ver">
-                <div className="changelog-v">{t("Version")} {n.version}</div>
+            {RELEASE_NOTES.map((n, idx) => (
+              <div key={n.version + ":" + idx} className="changelog-ver">
+                {RELEASE_NOTES[idx - 1]?.version !== n.version && <div className="changelog-v">{t("Version")} {n.version}</div>}
                 <ul className="news-list" style={{ maxHeight: "none", overflow: "visible", margin: 0 }}>
                   {n.items.map((text, i) => (
                     <li key={i} className={n.important ? "news-important" : undefined}><Emoji e={n.icon || "✨"} /> <span>{t(text)}</span></li>

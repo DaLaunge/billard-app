@@ -1477,7 +1477,7 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .live-dot { animation: none; }
+  .live-dot { animation: none; } .warn-pulse { animation: none; }
 }
 
 /* ============================================================
@@ -1593,12 +1593,16 @@ button.id-card-head { cursor: pointer; }
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--accent); color: var(--accent); cursor: pointer; }
 .id-card-icon-btn:hover { background: var(--felt); }
-/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (IdentityCard.jsx/DecayBadge.jsx: laenger
-   inaktiv oder ruhend; Punkteverfall und "vorlaeufig" gibt es seit 440.3 nicht mehr). Ruhiger Umriss. */
+/* Rating-Hinweissymbol spiegelbildlich zum Einladen-Symbol (IdentityCard.jsx/DecayBadge.jsx: Punkteverfall, laenger
+   inaktiv, ruhend). Ruhiger Umriss; nur aktiver Verfall (.warn-pulse) wird gefuellt und pulsiert. */
 .id-card-decay-warn { position: absolute; top: 16px; left: 14px; display: flex; align-items: center;
   justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--felt-3);
   border: 1px solid var(--warn); color: var(--warn); cursor: pointer; }
 .id-card-decay-warn:hover { background: var(--felt); }
+.id-card-decay-warn.warn-pulse { background: var(--warn); color: var(--felt);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 19%, transparent);
+  animation: pulse 1.6s ease-in-out infinite; }
+.id-card-decay-warn.warn-pulse:hover { filter: brightness(1.1); }
 .id-card-kpis { margin-top: 14px; }
 .id-card-kpis + * { margin-top: 14px; }
 .records-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
@@ -3454,8 +3458,9 @@ html[data-sticky-heads="off"] .deck-sub-head { position: static; }
 /* Statistik: gemeinsame Filterleiste, Spaltenkoepfe der Siege-Tabelle, "Mehr anzeigen" */
 .stat-filterbar { background: var(--felt-2); border: 1px solid var(--line); border-radius: 18px;
   padding: 8px 12px; margin-bottom: var(--card-gap); }
-/* Kugeln und Einzel/Doppel gleichmaessig ueber die Kartenbreite verteilt (Handy), am PC mittig gruppiert. */
-.stat-filterbar .disc-picks.compact { justify-content: space-between; flex-wrap: nowrap; }
+/* Kugeln und Einzel/Doppel mittig gruppiert; passt die Zeile nicht in die Karte (schmales Handy, Fenster mit Seitenleiste),
+   bricht sie um statt seitlich ueberzustehen (441.1: sonst wurde die ganze Statistik nach rechts scrollbar). */
+.stat-filterbar .disc-picks.compact { justify-content: center; flex-wrap: wrap; row-gap: 6px; }
 @media (min-width: 900px) {
   .stat-filterbar .disc-picks.compact { justify-content: center; gap: 10px; }
   .stat-filterbar .disc-sep { margin-inline: 8px; }
@@ -3473,9 +3478,10 @@ html[data-sticky-heads="off"] .deck-sub-head { position: static; }
 .more-btn { align-self: center; margin: 8px auto 0; display: block; }
 .deck-tabs .deck-sep { flex: 0 0 1px; align-self: stretch; margin: 4px 2px; }
 .deck-tabs.compact .chip.chip-icon { padding: 6px 10px; }
-/* Schmale Handys: Disziplin-Kugeln + Einzel/Doppel sollen in EINER Zeile bleiben. */
+/* Schmale Handys: moeglichst EINE Zeile; passt sie nicht (seit One Pocket sieben Kugeln + Einzel/Doppel + Highscore,
+   441.1: ragte 5 px ueber 375 px hinaus und machte die ganze Statistik seitlich scrollbar), bricht sie mittig um. */
 @media (max-width: 430px) {
-  .stat-filterbar .disc-picks.compact { gap: 3px; flex-wrap: nowrap; }
+  .stat-filterbar .disc-picks.compact { gap: 3px; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
   .stat-filterbar .disc-pick.compact { padding: 2px; }
 }
 /* Siege-Tabelle auf schmalen Handys: schmalere Spalten, Name behaelt Mindestbreite (sonst bricht er Buchstabe fuer Buchstabe um). */
@@ -3516,7 +3522,7 @@ html[data-sticky-heads="off"] .deck-sub-head { position: static; }
 .screen:has(.stat-filterbar.pinned) .stat-block:not(.is-maximized) > .stat-block-head { top: calc(var(--fb-h, 56px) + var(--card-gap)); }
 .screen:has(.stat-filterbar.pinned) .deck-sub-head, .screen:has(.stat-filterbar.pinned) .badge-cat-head { top: calc(var(--fb-h, 56px) + var(--card-gap) + var(--head-h, 40px)); }
 .stat-filterbar .disc-pick:disabled { opacity: .35; cursor: default; pointer-events: none; }
-@media (max-width: 430px) { .stat-filterbar .nearby-sep { display: none; } .stat-filterbar .disc-picks.compact { gap: 2px; } }
+@media (max-width: 430px) { .stat-filterbar .nearby-sep { display: none; } .stat-filterbar .disc-picks.compact { gap: 2px; row-gap: 6px; } }
 .deck-split { display: flex; flex-direction: column; gap: var(--card-gap); }
 .deck-split > .stat-block { margin-bottom: 0; }
 

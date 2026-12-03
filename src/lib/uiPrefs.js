@@ -40,6 +40,39 @@ export function storeFiltersOpen(on) {
   try { localStorage.setItem(FILTERS_OPEN_KEY, on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+/* Statistik-Filter (Disziplin, Einzel/Doppel, Highscore/Meine Umgebung) merken (441.1, Nutzer 2026-12-05).
+   AUS (Standard): beim Neustart der App wieder alles ungefiltert; solange die App offen ist, bleibt die Wahl beim
+   Wechsel zwischen den Seiten erhalten (nur im Speicher). AN: die Wahl steht zusaetzlich in localStorage und gilt
+   auch nach dem Neustart. Pro Geraet. */
+const REMEMBER_FILTERS_KEY = "rememberFilters";
+const STAT_FILTERS_KEY = "statFilters";
+let sessionStatFilters = null;
+
+export function getRememberFilters() {
+  try { return localStorage.getItem(REMEMBER_FILTERS_KEY) === "1"; } catch { return false; }
+}
+
+export function storeRememberFilters(on) {
+  try {
+    localStorage.setItem(REMEMBER_FILTERS_KEY, on ? "1" : "0");
+    if (!on) localStorage.removeItem(STAT_FILTERS_KEY);
+    else if (sessionStatFilters) localStorage.setItem(STAT_FILTERS_KEY, JSON.stringify(sessionStatFilters));
+  } catch { /* ignore */ }
+}
+
+// Liefert die zuletzt gewaehlten Filter ({disc, mode, nearby}) oder null (= Standard).
+export function loadStatFilters() {
+  if (sessionStatFilters) return sessionStatFilters;
+  if (!getRememberFilters()) return null;
+  try { const v = JSON.parse(localStorage.getItem(STAT_FILTERS_KEY) || "null"); return v && typeof v === "object" ? v : null; } catch { return null; }
+}
+
+export function saveStatFilters(f) {
+  sessionStatFilters = f;
+  if (!getRememberFilters()) return;
+  try { localStorage.setItem(STAT_FILTERS_KEY, JSON.stringify(f)); } catch { /* ignore */ }
+}
+
 /* Kugel-Flug im Match: waehlt man einen Spieler, springt seine Kugel aus der
    Kachel in den freien Platz der Aufstellung, beim Entfernen zurueck (lib/flyBall.js).
    Standard ist AN - nur ein ausdrueckliches "aus" wird gespeichert, darum der
