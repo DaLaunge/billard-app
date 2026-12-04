@@ -4509,3 +4509,10 @@ span.ws-b-av { cursor: default; }
 .tlv-rn.win { color: var(--ivory); font-weight: 800; }
 .tlv-score { font-weight: 800; font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) { .tlv-side-col { width: auto; } .tlv-body { flex-direction: column; } }
+
+/* Telefonnummer auf fremden Profilen (442.16): eine leise Zeile unter der Identitaetskarte, Tippen = anrufen */
+.pf-phone { display: flex; width: fit-content; align-items: center; gap: 6px; margin: 4px auto 0; padding: 6px 12px;
+  border-radius: 999px; background: var(--surface-btn); color: var(--ivory); text-decoration: none;
+  font-size: calc(14px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
+.pf-phone svg { color: var(--accent); }
+.pf-phone:hover { color: var(--accent); }

@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
-import { Plus, ChevronLeft, Swords, Award } from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import { Plus, ChevronLeft, Swords, Award, Phone } from "lucide-react";
+import { loadPhone, telHref } from "../lib/phone";
 import { t } from "../lib/i18n";
 import { computeStats } from "../lib/stats";
 import { computeSpeedStats } from "../lib/runLog";
@@ -34,6 +35,15 @@ export default function ProfilScreen({ nickname, matches, rangliste, onBack, asO
   const { parts: numberParts } = foldedDeck(cards.order, numberIds);
   const [challengeForm, setChallengeForm] = useState(false);
   const [challengeMsg, setChallengeMsg] = useState("");
+  // Telefonnummer: RLS liefert sie nur, wenn der Spieler sie freigegeben hat (oder wir Admin sind); ohne Migration bleibt sie leer
+  const [phone, setPhone] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setPhone(null);
+    // "So sehen dich andere": nur zeigen, was Mitspieler auch sehen (eigene Nummer liefert RLS immer)
+    loadPhone(playerObj?.id).then((r) => { if (alive) setPhone(asOthers && !r.public ? null : r.phone); });
+    return () => { alive = false; };
+  }, [playerObj?.id, asOthers]);
   const chap = useChapters("profile", [{ id: "erfolge", label: t("Erfolge") }, ...(numberParts.length ? [{ id: "zahlen", label: t("Zahlen") }] : [])]);
   const mode = getListMode();
   return (
@@ -76,6 +86,10 @@ export default function ProfilScreen({ nickname, matches, rangliste, onBack, asO
                 </button>
               </div>
             </div>
+          ) : phone ? (
+            <a className="pf-phone" href={telHref(phone)} aria-label={t("Anrufen") + ": " + phone}>
+              <Phone size={15} /> <span>{phone}</span>
+            </a>
           ) : undefined} />
         <ProfileHighlights nickname={nickname} matches={matches} extras={liveExtras} catalog={catalog} earnedBadges={earnedBadges}
           onOpenProfile={onOpenProfile} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />

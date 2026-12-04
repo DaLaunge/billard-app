@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "442.16", icon: "📞",
+    items: ["Neu: Unter Einstellungen → Profil kannst du freiwillig deine Telefonnummer hinterlegen. Du entscheidest selbst, ob deine Mitspieler sie auf deinem Profil sehen und dich direkt anrufen können."],
+    en: ["New: under Settings → Profile you can optionally add your phone number. You decide whether other players can see it on your profile and call you directly."] },
   { version: "442.1", icon: "🐷",
     items: ["Neu: der Jackpot. Punkte, die durch Pausen verfallen, verschwinden nicht mehr, sondern werden am Monatsersten an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr (höchstens 5 Punkte im Monat). Ganz oben in der Statistik siehst du, wie voll der Jackpot ist und wer gerade dabei ist.",
       "Dafür wurden alle Ratings und der Verlauf neu berechnet; die Zahlen können sich deshalb leicht verändern."],

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send } from "lucide-react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone } from "lucide-react";
+import { loadPhone, saveMyPhone, phoneValid, cleanPhone } from "../lib/phone";
 import { t } from "../lib/i18n";
 import Emoji from "./Emoji";
 import { hashColor, initials, BALL_PALETTE } from "../lib/format";
@@ -42,6 +43,37 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   const [color, setColor] = useState(meRow?.avatar_color || null);
   const [motto, setMotto] = useState(meRow?.motto || "");
   const [busy, setBusy] = useState(false);
+  // Telefonnummer (optional, eigene Tabelle, lib/phone.js): null = noch nicht geladen, missing = Migration fehlt -> Feld ausgeblendet
+  const [phoneState, setPhoneState] = useState(null);
+  const [phone, setPhone] = useState("");
+  const [phonePublic, setPhonePublic] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadPhone(meRow?.id).then((r) => {
+      if (!alive) return;
+      setPhoneState(r);
+      setPhone(r.phone || "");
+      setPhonePublic(r.public);
+    });
+    return () => { alive = false; };
+  }, [meRow?.id]);
+  const phoneOk = phoneValid(phone);
+  const persistPhone = async (value, pub) => {
+    const v = cleanPhone(value);
+    if (!phoneValid(v) || !phoneState || phoneState.missing) return;
+    if (v === (phoneState.phone || "") && (pub === phoneState.public || !v)) return;
+    try {
+      const saved = await saveMyPhone(v, pub);
+      setPhoneState({ phone: saved, public: saved ? pub : false });
+      setPhone(saved || "");
+      // Geloescht -> eine spaeter neu eingetragene Nummer startet wieder privat
+      if (!saved) setPhonePublic(false);
+      toast(saved ? t("Telefonnummer gespeichert.") : t("Telefonnummer gelöscht."));
+    } catch (e) {
+      toast(t("Telefonnummer konnte nicht gespeichert werden."));
+      console.warn("set_my_phone", e);
+    }
+  };
   const [fontScale, setFontScale] = useState(getFontScale);
   // Kapitel der Einstellungen (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
   const editChap = useChapters("settings", [
@@ -209,6 +241,38 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               placeholder={t("z. B. 'Die 9 faellt immer'")} onChange={(e) => setMotto(e.target.value)}
               onBlur={() => { if (motto !== (meRow?.motto || "")) persist(); }} />
           </div>
+
+          {phoneState && !phoneState.missing && (
+            <>
+              <div className="field-label">
+                <label htmlFor="pphone">{t("Telefonnummer (optional)")}</label>
+                <InfoButton title={t("Telefonnummer")}>
+                  {t("Freiwillig: zum Beispiel, damit Mitspieler dich für ein Match erreichen. Ohne den Schalter sehen sie nur du und die Admins. Zum Löschen das Feld leeren.")}
+                </InfoButton>
+              </div>
+              <div className="mail-row">
+                <Phone size={18} className="mail-ico" />
+                <input id="pphone" type="tel" inputMode="tel" autoComplete="tel" value={phone} maxLength={24}
+                  placeholder={t("z. B. +43 660 1234567")} aria-invalid={!phoneOk}
+                  onChange={(e) => setPhone(e.target.value)}
+                  onBlur={() => persistPhone(phone, phonePublic)} />
+              </div>
+              {!phoneOk && <p className="nick-status err"><X size={14} /> {t("Bitte nur Ziffern, Leerzeichen und + ( ) / . - verwenden (5 bis 15 Ziffern).")}</p>}
+              {phoneState.phone && (
+                <div className="switch-row">
+                  <label className="settings-switch">
+                    <input type="checkbox" checked={phonePublic}
+                      onChange={(e) => { setPhonePublic(e.target.checked); persistPhone(phone, e.target.checked); }} />
+                    <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
+                    <span className="settings-switch-label">{t("Für Mitspieler sichtbar")}</span>
+                  </label>
+                  <InfoButton title={t("Für Mitspieler sichtbar")}>
+                    {t("An: alle angemeldeten Spieler sehen deine Nummer auf deinem Profil und können dich direkt anrufen. Aus: nur du und die Admins.")}
+                  </InfoButton>
+                </div>
+              )}
+            </>
+          )}
         </section>
         </Chap>
 
