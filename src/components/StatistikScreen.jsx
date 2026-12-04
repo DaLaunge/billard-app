@@ -2,8 +2,6 @@ import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
 import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, Star, History, TrendingUp, Tv, Swords } from "lucide-react";
 import { appConfirm } from "../lib/confirmDialog";
 import ConfirmRoundButtons from "./widgets/ConfirmRoundButtons";
-import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { t } from "../lib/i18n";
 import { computeStats } from "../lib/stats";
 import { computeAchievementExtras } from "../lib/achievements";
@@ -26,13 +24,14 @@ import NickClubTag from "./widgets/NickClubTag";
 import InfoButton from "./widgets/InfoButton";
 import ImprintFooter from "./widgets/ImprintFooter";
 import TournamentFlag from "./TournamentFlag";
-import SortableCard from "./widgets/SortableCard";
+import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import { getListMode, getShowTimes, loadStatFilters, saveStatFilters } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
 import WeeklyAwardsCard from "./widgets/WeeklyAwardsCard";
+import BonusPotCard from "./widgets/BonusPotCard";
 // Beamer-Ansicht erst beim Oeffnen laden (eigener Chunk).
 const BeamerView = lazy(() => import("./BeamerView"));
 import Emoji from "./Emoji";
@@ -423,37 +422,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // bleiben zwei unabhaengige Werte (siehe cardLayout.js Stufe 4) - der
   // Spalten-Knopf aendert nur die Spalte, Ziehen beides.
   const cards = useCardLayout(STAT_CARD_SCREEN, me.card_layout, onSetCardLayout, toast);
-  const cardOrder = cards.order;
-  // delay+tolerance statt sofortiger Aktivierung (Nutzer-Feedback: "lange
-  // druecken, dann verschieben, damit es nicht mit einem Wischen verwechselt
-  // wird") - bewegt sich der Zeiger vor Ablauf der Verzoegerung weiter als
-  // die Toleranz, bricht @dnd-kit die Aktivierung selbst ab und ueberlaesst
-  // die Geste dem normalen Touch-Scrollen (siehe SortableCard.jsx).
-  //
-  // MouseSensor + TouchSensor statt des vereinheitlichten PointerSensor
-  // (Nutzer-Feedback: "am Smartphone wird erkannt, dass ich drag and drop
-  // machen möchte, aber die Karte verschiebt sich nicht, sondern das Handy
-  // geht sofort zum Scroll-Modus über") - PointerSensor's preventDefault()
-  // auf Pointer-Events verhindert auf manchen mobilen Browsern das bereits
-  // parallel vom Compositor-Thread gestartete native Scrollen nicht
-  // zuverlaessig, weil touch-action dort schon VOR der JS-Verzoegerung
-  // entscheidet. TouchSensor haengt seinen Listener direkt und non-passive
-  // an echte touchmove-Events (kein Pointer-Events-Umweg) - das ist der
-  // von @dnd-kit selbst fuer genau dieses Delay+Scroll-Szenario empfohlene,
-  // auf Touch-Geraeten zuverlaessigere Pfad.
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
-  );
-  // Eine Spalte, eine Liste: Ziehen aendert nur die Reihenfolge.
-  const handleDragEnd = (event) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = cardOrder.indexOf(active.id);
-    const newIndex = cardOrder.indexOf(over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-    cards.setLayout(arrayMove(cardOrder, oldIndex, newIndex));
-  };
+  // Ziehen: gemeinsame Mechanik aller Bildschirme (widgets/SortableCards.jsx, lib/cardDrag.js - 300 ms halten, Maus- und
+  // Touch-Sensor getrennt, nie aus Eingabefeldern). Eine Spalte, eine Liste: Ziehen aendert nur die Reihenfolge.
 
   // Globale Auswahl (Disziplin, Einzel/Doppel, Meine Umgebung). Seit 441.1 per Schalter "Filter merken" (Einstellungen -> App-Verhalten,
   // lib/uiPrefs.js): aus = nach dem Neustart der App wieder ungefiltert (alle Disziplinen, Einzel + Doppel), innerhalb einer Sitzung bleibt
@@ -793,6 +763,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const LEADERBOARD_IDS = LEADERBOARD_ID_LIST;
   const { parts: deckParts, anchor: deckAnchor } = foldedDeck(cards.visibleOrder, LEADERBOARD_IDS);
   const cardsById = {
+    fleissTopf: (
+      <BonusPotCard players={players} matches={matches} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+        onOpenProfile={onOpenProfile} {...cardHide("fleissTopf")} />
+    ),
     wochenAuszeichnungen: (
       <WeeklyAwardsCard matches={matches} snapshots={snapshots} rangliste={rangliste} players={players} me={me}
         colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("wochenAuszeichnungen")} />
@@ -807,7 +781,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       <MatchHistoryBlock discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
     ),
   };
-  // Ausgeblendete Karten fliegen erst HIER raus, nicht schon aus cardOrder:
+  // Ausgeblendete Karten fliegen erst HIER raus, nicht schon aus cards.order:
   // ihre Position in der Reihenfolge und ihre Spalte bleiben gespeichert, so
   // steht eine wieder eingeblendete Karte genau dort, wo sie vorher war.
   // Wichtig fuer @dnd-kit: die SortableContext-Liste unten muss exakt den
@@ -852,9 +826,11 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
-  const segOf = (id) => (id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
+  const segOf = (id) => (id === "fleissTopf" ? "jackpot" : id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
+  // Jackpot hat seit 442.9 ein eigenes Kapitel (Nutzer: Tab auch "Jackpot" nennen), vorher lag er unter "Woche"
+  if (visibleOrder.includes("fleissTopf")) segments.push({ id: "jackpot", label: t("Jackpot") });
   if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
@@ -922,7 +898,6 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     );
   }
   const showChapterBar = segments.length > 1 && chaptersMode;
-  const slotOrder = (id) => 10 + visibleOrder.indexOf(id);
 
   return (
     <div className="screen">
@@ -999,18 +974,13 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       )}
 
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
-      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche")) && (
+      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche" && activeSeg !== "jackpot")) && (
         <StatFilterBar disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode} nearbyChips={nearbyChips}
           pinned={!chaptersMode} barRef={chaptersMode ? undefined : setBarEl} />
       )}
       <div className="stat-split" data-seg={chaptersMode && segments.length > 1 ? (listSeg ? "listen" : activeSeg) : undefined}>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-      <SortableContext items={visibleOrder} strategy={verticalListSortingStrategy}>
-        <div className="stat-chart-col">
-          {visibleOrder.map((id) => <SortableCard key={id} id={id} seg={segOf(id)} order={slotOrder(id)}>{cardsById[id]}</SortableCard>)}
-        </div>
-      </SortableContext>
-      </DndContext>
+      <SortableCardList layout={cards} ids={visibleOrder} render={(id) => cardsById[id]} segOf={segOf} className="stat-chart-col"
+        isOff={chaptersMode && segments.length > 1 ? (id) => segOf(id) !== (listSeg ? "listen" : activeSeg) : undefined} />
       </div>
       <ShowAllCardsButton hiddenCount={cards.hiddenCount} onShowAll={cards.showAll} />
       <ImprintFooter />

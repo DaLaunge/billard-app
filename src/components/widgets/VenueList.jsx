@@ -584,30 +584,46 @@ function Fold({ id, icon, title, count, defaultOpen, forceOpen, children }) {
   );
 }
 
-/* Die Liste unter Suche und Schnellaktionen: Live, Planungen (je Tag ein Kapitel) und Orte - alle drei einklappbar */
-export default function VenueList() {
-  const { me, toast, onClose, onCreate, onCreatePlanning, q, setQ, vq, setVq, nvq, addName, liveItems, chapters, planItems, dayLabel, entry, feed, list, pos, canAdd, nq, setNewName,
+/* Die Karten unter Suche und Schnellaktionen: Live, Planungen (je Tag ein Kapitel) und Orte - alle drei einklappbar. Seit 442.17 drei
+   einzelne Karten (LiveScreen ordnet sie per Ziehen, widgets/SortableCards.jsx); ohne Eintraege rendern Live/Planungen nichts. */
+export function VenueLiveCard() {
+  const { liveItems, entry } = useContext(VenueCtx);
+  if (liveItems.length === 0) return null;
+  return (
+    <Fold id="live" icon={<Radio size={17} />} title={t("Jetzt live")} count={liveItems.length} defaultOpen>
+      <div className="venue-list">{liveItems.map((x) => entry(x))}</div>
+    </Fold>
+  );
+}
+
+export function VenuePlanCard() {
+  const { chapters, planItems, dayLabel, entry } = useContext(VenueCtx);
+  if (planItems.length === 0) return null;
+  return (
+    <Fold id="plan" icon={<Calendar size={17} />} title={t("Planungen")} count={planItems.length} defaultOpen>
+      {chapters.map((c) => (
+        <div key={c.date} className="venue-chap">
+          <div className="deck-sub-head">{dayLabel(c.date)}<span className="deck-tab-count">{c.items.length}</span></div>
+          <div className="venue-list">{c.items.map((x) => entry(x))}</div>
+        </div>
+      ))}
+    </Fold>
+  );
+}
+
+/* Hinweis, wenn gerade nichts live oder geplant ist (steht fest ueber den verschiebbaren Karten) */
+export function VenueEmptyHint() {
+  const { feed, list } = useContext(VenueCtx);
+  if (feed.length > 0 || list.length === 0) return null;
+  return <p className="hint center">{t("Gerade ist nichts live oder geplant – sei der Erste: Such dir unten ein Lokal aus.")}</p>;
+}
+
+export default function VenuePlacesCard() {
+  const { me, toast, onClose, onCreate, onCreatePlanning, setQ, vq, setVq, addName, list, pos, canAdd, nq, setNewName,
     setFormKey, setAdding, adding, mounted, newName, formKey, setSel, setForm, venues, rows, sel, form, busy, count, done, usable, confirm, myPing } = useContext(VenueCtx);
   const openForm = () => { setNewName(norm(addName).length >= 2 ? addName : ""); setFormKey((k) => k + 1); setAdding(true); };
   return (
     <>
-      {liveItems.length > 0 && (
-        <Fold id="live" icon={<Radio size={17} />} title={t("Jetzt live")} count={liveItems.length} defaultOpen>
-          <div className="venue-list">{liveItems.map((x) => entry(x))}</div>
-        </Fold>
-      )}
-      {planItems.length > 0 && (
-        <Fold id="plan" icon={<Calendar size={17} />} title={t("Planungen")} count={planItems.length} defaultOpen>
-          {chapters.map((c) => (
-            <div key={c.date} className="venue-chap">
-              <div className="deck-sub-head">{dayLabel(c.date)}<span className="deck-tab-count">{c.items.length}</span></div>
-              <div className="venue-list">{c.items.map((x) => entry(x))}</div>
-            </div>
-          ))}
-        </Fold>
-      )}
-      {feed.length === 0 && list.length > 0 && <p className="hint center">{t("Gerade ist nichts live oder geplant – sei der Erste: Such dir unten ein Lokal aus.")}</p>}
-
       <Fold id="orte" icon={<MapPin size={17} />} title={pos ? t("Orte in deiner Nähe") : t("Orte")} count={list.length} defaultOpen={false} forceOpen={nq.length >= 2}>
         <div className="venue-toolbar">
           <div className="search-row">

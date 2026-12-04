@@ -23,14 +23,15 @@ import { CSS } from "@dnd-kit/utilities";
    aussieht. CSS.Translate.toString uebernimmt nur die Verschiebung
    (translateX/Y), keine Skalierung - die Karte bewegt sich beim Ziehen,
    verzerrt sich aber nicht mehr. */
-export default function SortableCard({ id, order, seg, children }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+// off = Karte eines gerade nicht gezeigten Kapitels (display:none, bleibt gemountet), disabled = nicht ziehbar (siehe SortableCards.jsx)
+export default function SortableCard({ id, order, seg, off, disabled, children }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
   const style = {
     transform: CSS.Translate.toString(transform),
     transition,
     touchAction: "manipulation",
     opacity: isDragging ? 0.5 : 1,
-    cursor: isDragging ? "grabbing" : "grab",
+    cursor: disabled ? undefined : isDragging ? "grabbing" : "grab",
     // Am Handy sind die Spalten-Huellen display:contents (siehe App.css),
     // die Karten also direkte Flex-Kinder des Bildschirms - "order" macht
     // daraus EINE Liste in der gespeicherten Reihenfolge, quer ueber die
@@ -39,7 +40,7 @@ export default function SortableCard({ id, order, seg, children }) {
     order,
   };
   return (
-    <div ref={setNodeRef} style={style} className="sortable-card" data-seg={seg} {...attributes} {...listeners}>
+    <div ref={setNodeRef} style={style} className={"sortable-card" + (off ? " off" : "") + (isDragging ? " dragging" : "")} data-seg={seg} {...attributes} {...listeners}>
       {children}
     </div>
   );

@@ -2,14 +2,16 @@ import { useMemo } from "react";
 import { t } from "../../lib/i18n";
 import { fmtRating } from "../../lib/format";
 import { matchRatingBreakdown } from "../../lib/ratingHistory";
+import { useBonusLedgerVersion } from "../../lib/activityBonus";
 import InfoButton from "./InfoButton";
 
 /* Kleine Tabelle im Match-Protokoll: wer wie viele Rating-Punkte gewonnen oder verloren hat und warum.
    Gerechnet wird im Client nachgerechnet (lib/ratingHistory.js, gleiche Formel wie die Datenbank). Zaehlt das
    Match nicht fuers Rating (Gast, Walkover, Unentschieden, noch nicht bestaetigt), erscheint nichts. */
 export default function MatchRatingTable({ match, matches, players }) {
+  const bonusV = useBonusLedgerVersion();
   const info = useMemo(() => (matches && players ? matchRatingBreakdown(match, matches, players) : null),
-    [match, matches, players]);
+    [match, matches, players, bonusV]);
   if (!info) return null;
   return (
     <section className="protokoll-rating">

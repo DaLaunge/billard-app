@@ -73,7 +73,7 @@ export default function PingRadiusSetting({ pings = [], meId, toast, onFoundSant
           {t("So weit sucht der Ping auf dem Live-Bildschirm nach Spielern, die gerade live sind. Der Regler reicht von 100 m bis 50 km, im Feld daneben kannst du den Wert genau eingeben. Tippe auf den Radar, um mit dem gewählten Radius zu testen, wie viele Spieler gerade in deiner Nähe live sind. Gilt nur auf diesem Gerät.")}
         </InfoButton>
       </div>
-      <PingButton compact pinging={pinging} onClick={ping} />
+      <PingButton pinging={pinging} onClick={ping} />
       <div className="ping-radius-row">
         <input type="range" className="ping-slider" min={0} max={100} step={0.5} value={kmToSlider(km)}
           onChange={(e) => apply(sliderToKm(Number(e.target.value)))} aria-label={t("Ping-Radius")}

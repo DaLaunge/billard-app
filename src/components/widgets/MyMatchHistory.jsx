@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import { fmtDate, fmtRating } from "../../lib/format";
 import { computeMatchPoints } from "../../lib/ratingHistory";
+import { useBonusLedgerVersion } from "../../lib/activityBonus";
 import { LIST_COUNT_OPTIONS, DEFAULT_LIST_COUNT } from "../../lib/constants";
 import DiscBall, { DiscPickRow } from "./DiscBall";
 
@@ -18,7 +19,8 @@ const fmtPts = (v) => {
 
 export default function MyMatchHistory({ nickname, matches, players }) {
   const pid = players.find((p) => p.nickname === nickname)?.id;
-  const points = useMemo(() => computeMatchPoints(matches, players), [matches, players]);
+  const bonusV = useBonusLedgerVersion();   // Fleisstopf-Boni veraendern die Staende vor/nach einem Match
+  const points = useMemo(() => computeMatchPoints(matches, players), [matches, players, bonusV]);
   const [disc, setDisc] = useState("all");
   const [count, setCount] = useState(DEFAULT_LIST_COUNT);
   const mine = useMemo(() => (matches || [])
