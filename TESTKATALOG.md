@@ -4,6 +4,8 @@ Stand: 2026-11-01, Version 428, Testprojekt (`hadamdvpnwslztsxmwdr`), Login `tes
 Ziel: Alles läuft **vollautomatisch** (Browser-Pane, JavaScript im Seitenkontext, keine Handgriffe).
 **Ausgenommen (braucht Nutzerhandlung):** Speichern/Teilen von PDFs und CSV in eine Datei, System-Teilen-Menü, Push-Berechtigung, Kamera/QR-Scan. Der PDF-Bau selbst wird nur als Blob (Typ + Größe) geprüft.
 
+**Sprachprüfung gehört zu JEDEM Test (Stefan 2026-12-04: „Die App muss immer auf Deutsch und Englisch gleich gut bedienbar bleiben“):** vor dem Test `node scripts/checkI18n.mjs` (muss „Alles uebersetzt.“ melden), und jeden geprüften Ablauf zusätzlich auf Englisch ansehen (`localStorage.lang = "en"`, neu laden): keine deutschen Reste, keine abgeschnittenen Texte/Knöpfe (Englisch ist oft länger), Sinn der Übersetzung stimmt. Danach `lang` zurück auf `de`.
+
 Ergebnis: ✅ bestanden · ⚠️ Beobachtung (kein Fehler) · 🔧 Fehler gefunden und behoben · ⏭️ bewusst nicht automatisiert
 
 ## 0. Vorbereitung und Messwerkzeuge
@@ -103,6 +105,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | Z-01 | Netzwerk: keine Antworten ≠ 2xx in allen obigen Abläufen | ✅ |
 | Z-02 | Konsole: keine Fehler außer 12.1 | ✅ |
 | Z-03 | Seitenübergänge | ⚠️ nicht prüfbar, Pane spielt keine Animationen |
+| Z-05 | Sprache: `node scripts/checkI18n.mjs` sauber, geprüfte Abläufe auch auf Englisch angesehen | ✅ 442.3 (Jackpot-Karte, Info, Tutorial, Neuigkeiten; vorher 9 fehlende Übersetzungen und 11 doppelte Schlüssel behoben) |
 | Z-04 | Update-Mechanik, Service Worker, Push, Wake Lock | ⏭️ Produktionsbuild/Gerät nötig |
 
 ## 12. Gefundene Fehler
@@ -110,7 +113,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
    **Offen für Stefan:** Migration `2026-10-25_ghost_counters.sql` auf Test und Prod einspielen, falls noch nicht geschehen (Ghost-Zähler).
 
 ## 13. Wiederholen
-Messskripte siehe Abschnitt 0; Reihenfolge: Layout-Rundlauf → Match (3 Disziplinen) → Turniere (K.o., Doppel-K.o., Raster, WS) → Statistik/Menüs → Konsole/Netzwerk. Testdaten heißen „ZZ Claude …“ und lassen sich im Turnier-Screen über das Papierkorb-Symbol löschen.
+Messskripte siehe Abschnitt 0; Reihenfolge: Sprachprüfung (`checkI18n.mjs`) → Layout-Rundlauf → Match (3 Disziplinen) → Turniere (K.o., Doppel-K.o., Raster, WS) → Statistik/Menüs → Konsole/Netzwerk. Testdaten heißen „ZZ Claude …“ und lassen sich im Turnier-Screen über das Papierkorb-Symbol löschen.
 
 ## 14. Turnier-Testset (440.1)
 Skript `scripts/turnierTestset.browser.js` (im Browser-Fenster, eingeloggt als TestClaudeAdmin auf Test): `const T = await import("/scripts/turnierTestset.browser.js"); await T.runAll();` bzw. `T.runOne("ko-5")`, `T.runList([...])`, danach `T.cleanup()`.

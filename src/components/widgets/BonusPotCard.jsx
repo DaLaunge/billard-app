@@ -89,9 +89,9 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
           <CardMenuButton onHide={onHide} />
           <InfoButton title={t("Jackpot")}>
             {t("Wer länger als 30 Tage kein Match spielt, verliert langsam Rating-Punkte über 500. Diese Punkte verschwinden nicht, sie kommen in den Jackpot.")}
-            {" "}{t("Am 1. jedes Monats wird der Topf an alle verteilt, die im Monat davor fleißig gespielt haben: nach der Zahl der Matches, höchstens {opp} gegen denselben Gegner und höchstens {cap} insgesamt. Dabei ist, wer mindestens {min} Matches hat. Jeder bekommt höchstens {max} Punkte; was übrig bleibt, wandert in den nächsten Monat.",
+            {" "}{t("Am 1. jedes Monats wird der Jackpot an alle verteilt, die im Monat davor fleißig gespielt haben: nach der Zahl der Matches, höchstens {opp} gegen denselben Gegner und höchstens {cap} insgesamt. Dabei ist, wer mindestens {min} Matches hat. Jeder bekommt höchstens {max} Punkte; was übrig bleibt, wandert in den nächsten Monat.",
               { opp: BONUS_PER_OPP, cap: BONUS_WEIGHT_CAP, min: BONUS_MIN, max: BONUS_CAP })}
-            {" "}{t("Jede Wertung (Gesamt, Einzel, Doppel, jede Disziplin) hat ihren eigenen Topf. Die Beträge in der Liste sind der Stand jetzt; der Topf kann bis zum Monatsende noch wachsen.")}
+            {" "}{t("Jede Wertung (Gesamt, Einzel, Doppel, jede Disziplin) hat ihren eigenen Jackpot. Die Beträge in der Liste sind der Stand jetzt; der Jackpot kann bis zum Monatsende noch wachsen.")}
           </InfoButton>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
       <div className="bp-flow" aria-hidden="true">
         <span className="bp-flow-step"><Hourglass size={16} /><span>{t("Verfall")}</span></span>
         <ArrowRight size={14} className="bp-flow-arrow" />
-        <span className="bp-flow-step on"><PiggyBank size={16} /><span>{t("Topf")}</span></span>
+        <span className="bp-flow-step on"><PiggyBank size={16} /><span>{t("Jackpot")}</span></span>
         <ArrowRight size={14} className="bp-flow-arrow" />
         <span className="bp-flow-step"><Users size={16} /><span>{t("Fleißige")}</span></span>
       </div>
@@ -118,7 +118,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
       <div className="bp-hero">
         <div className="bp-amount" key={slot + pool.toFixed(1)}>{view ? fmtRating(pool) : "…"}</div>
         <div className="bp-hero-text">
-          <b>{t("Punkte im Topf")}{slot !== "Gesamt" ? " · " + t(slot) : ""}</b>
+          <b>{t("Punkte im Jackpot")}{slot !== "Gesamt" ? " · " + t(slot) : ""}</b>
           <span>{t("Verteilt am {day}", { day: dayName(payDay) })}{daysLeft > 0 ? " · " + (daysLeft === 1 ? t("letzter Tag") : t("noch {n} Tage", { n: daysLeft })) : ""}</span>
         </div>
       </div>
@@ -134,7 +134,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
       )}
 
       {view && pool <= 0 && inPot.length > 0 && (
-        <p className="hint">{t("Der Topf ist gerade leer. Er füllt sich, sobald jemand länger pausiert und Punkte verliert.")}</p>
+        <p className="hint">{t("Der Jackpot ist gerade leer. Er füllt sich, sobald jemand länger pausiert und Punkte verliert.")}</p>
       )}
 
       {view && (inPot.length === 0 ? (
@@ -155,7 +155,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
       ))}
       {(inPot.length > SHOW || waiting.length > 0) && (
         <p className="bp-more">
-          {inPot.length > SHOW ? t("+ {n} weitere im Topf", { n: inPot.length - SHOW }) : ""}
+          {inPot.length > SHOW ? t("+ {n} weitere im Jackpot", { n: inPot.length - SHOW }) : ""}
           {inPot.length > SHOW && waiting.length > 0 ? " · " : ""}
           {waiting.length > 0 ? (waiting.length === 1 ? t("1 Spieler knapp davor") : t("{n} Spieler knapp davor", { n: waiting.length })) : ""}
         </p>
