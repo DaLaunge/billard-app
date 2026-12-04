@@ -4516,6 +4516,23 @@ span.ws-b-av { cursor: default; }
   font-size: calc(14px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
 .pf-phone svg { color: var(--accent); }
 .pf-phone:hover { color: var(--accent); }
+/* Kontakt im Fremdprofil: Anruf-Pille, darunter die Messenger-Knoepfe (443.1, nur wenn der Admin sie freigeschaltet hat).
+   Markenfarben nur als kleiner Farbpunkt hinter dem Symbol, die Pille selbst bleibt im App-Look. */
+.pf-contact { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4px; }
+.pf-contact .pf-phone { margin: 0; }
+.msg-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.msg-btn { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px;
+  background: var(--surface-btn); color: var(--ivory); text-decoration: none; font-size: calc(13px * var(--fs, 1)); font-weight: 600; }
+.msg-btn svg { box-sizing: content-box; padding: 5px; border-radius: 50%; color: #fff; }
+.msg-btn.whatsapp svg { background: #25D366; }
+.msg-btn.signal svg { background: #3A76F0; }
+.msg-btn.telegram svg { background: #229ED9; }
+.msg-btn:hover { color: var(--accent); }
+/* Auswahl der Dienste in den Einstellungen */
+.msg-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.msg-pick .msg-btn { border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
+.msg-pick .msg-btn:not(.on) svg { background: var(--felt-2); color: var(--ivory-dim); }
+.msg-pick .msg-btn.on { border-color: var(--accent); }
 
 /* Verschiebbare Karten auf allen Bildschirmen (442.17, widgets/SortableCards.jsx): EINE Flex-Liste, der Gap ist der einzige Abstand.
    Leere Huellen (Karte rendert nichts, z.B. Club-Post ohne offene Post) und Karten eines nicht gezeigten Kapitels nehmen keinen Platz
