@@ -110,6 +110,9 @@ export const CARD_SCREENS = [
     cards: [
       // Auszeichnungen der Woche (2026-12-02) stehen fuer neue Nutzer ganz oben; bestehende Layouts bekommen
       // die Karte von normalizeCardOrder() hinten angehaengt.
+      // Fleisstopf (442.1, Nutzer: "prominent anzeigen"): ganz oben, und dank front: true auch in bestehenden
+      // Layouts oben eingefuegt statt hinten angehaengt (normalizeCardOrder).
+      { id: "fleissTopf", label: "Fleißtopf", col: "middle", front: true },
       { id: "wochenAuszeichnungen", label: "Auszeichnungen der Woche", col: "middle" },
       { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
       { id: "letzteMatches", label: "Letzte Matches", col: "middle" },
@@ -245,7 +248,9 @@ export function normalizeCardOrder(saved, screen = STAT_CARD_SCREEN) {
   const cleaned = flat.filter((id) => known.has(id));
   const seen = new Set(cleaned);
   const missing = defaultOrder.filter((id) => !seen.has(id));
-  return [...cleaned, ...missing];
+  // Neue Karten mit front: true kommen nach vorn (einmalig: danach stehen sie in der gespeicherten Reihenfolge)
+  const front = new Set((CARD_SCREENS.find((x) => x.screen === screen)?.cards || []).filter((c) => c.front).map((c) => c.id));
+  return [...missing.filter((id) => front.has(id)), ...cleaned, ...missing.filter((id) => !front.has(id))];
 }
 
 // Liest die vom Nutzer explizit gewaehlte Spalte je Karte (Stufe 4 - siehe

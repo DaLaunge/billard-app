@@ -5,12 +5,16 @@
    Durchlauf ueber alle Matches nachgerechnet: Match-Elo aus ratingFormula.js, K=4, Anfaenger-K 8 fuer
    die ersten 10 Spiele je (Spieler, Disziplin), 14/1-Verschiebung, Doppel als Team-Durchschnitt,
    Verfall (Halbwertszeit 400 Tage) nur ueber 500 und erst 30 Tage nach dem letzten Match in IRGENDEINER Disziplin.
+   Seit 442.1 (supabase/2026-12-05b_fleisstopf.sql) wie in der Engine: beim ersten Match nach mehr als 30 Tagen Pause
+   wird der Verfall in ALLEN Wertungen des Spielers festgeschrieben, und am Monatsersten kommen die Boni aus dem
+   Fleisstopf dazu (Ledger aus lib/activityBonus.js; fehlt er noch, rechnet es ohne).
    Angezeigt wird nur die Aenderung durch das Match selbst (ohne Verfall), also genau ka * delta.
    Zur Anzeige reicht Double-Genauigkeit - die Datenbank rechnet exakt, hier geht es um eine Stelle.
    Aendert sich die Engine, muss diese Datei mit (Konstanten und Reihenfolge unten). */
 import { t } from "./i18n";
 import { fmtRating } from "./format";
 import { matchDelta, winChance } from "./ratingFormula";
+import { getBonusLedger, monthStartMs } from "./activityBonus";
 
 const K = 4, KNEW = 8, NEWG = 10, GRACE = 30, HALF = 400;   // HALF 400 seit 441.1 (bis 440: 200)
 const DAY = 86400000;
@@ -21,7 +25,10 @@ const decayed = (r, lastAny, at) =>
 /* Liefert Map "matchId:playerId" -> Einzelheiten der Rating-Aenderung in der Disziplin des Matches
    (Doppel -> Rating "Doppel"): { change, before, after, k, games, share, ea, nf, own, opp, teamOwn, teamOpp, dbl, slot }.
    before = Stand vor dem Match NACH dem Verfall, share = Punkteanteil der eigenen Seite, ea = erwarteter Anteil. */
-export function computeMatchRatings(matches, players) {
+// Ledger-Wertung -> Slot-Name hier ("G" = Gesamt, "D" = Doppel, sonst die Einzel-Disziplin)
+const ledgerSlot = (d) => (d === "Gesamt" ? "G" : d === "Doppel" ? "D" : d);
+
+export function computeMatchRatings(matches, players, bonus = getBonusLedger()) {
   const guest = new Set((players || []).filter((p) => p.is_guest).map((p) => p.id));
   const list = (matches || [])
     .filter((m) => m.confirmed && !m.walkover && (m.score1 !== m.score2 || m.winner_stays_session_id)
@@ -32,8 +39,18 @@ export function computeMatchRatings(matches, players) {
   const st = new Map();               // "slot|playerId" -> {r, g, t}
   const out = new Map();
   const get = (slot, pid) => st.get(`${slot}|${pid}`) || { r: 500, g: 0, t: null };
+  const slotsOf = new Map();          // playerId -> Set der Slots, in denen er schon gespielt hat
+  // Boni (Fleisstopf) gelten ab dem Ersten des Folgemonats, 0:00 Wiener Zeit
+  const bonusEv = (bonus || []).map((b) => ({ ...b, at: monthStartMs(b.month, 1) })).sort((a, b) => a.at - b.at);
+  let bi = 0;
 
   for (const { m, at } of list) {
+    while (bi < bonusEv.length && bonusEv[bi].at <= at) {
+      const b = bonusEv[bi++];
+      const key = `${ledgerSlot(b.discipline)}|${b.player_id}`;
+      const s = st.get(key);
+      if (s) st.set(key, { ...s, r: s.r + b.amount });
+    }
     const dbl = !!m.player1b_id;
     const sh = Math.max(0, -Math.min(m.score1, m.score2));
     const a1 = m.score1 + sh, a2 = m.score2 + sh;
@@ -44,12 +61,21 @@ export function computeMatchRatings(matches, players) {
     const sideB = dbl ? [m.player2_id, m.player2b_id] : [m.player2_id];
     const everyone = [...sideA, ...sideB];
     const lastAny = new Map(everyone.map((pid) => [pid, get("G", pid).t]));   // vor diesem Match gelesen
+    // Rueckkehr nach mehr als GRACE Tagen: Verfall in allen Wertungen des Spielers festschreiben
+    everyone.forEach((pid) => {
+      const L = lastAny.get(pid);
+      if (L == null || (at - L) / DAY <= GRACE) return;
+      (slotsOf.get(pid) || []).forEach((slot) => {
+        const s = get(slot, pid);
+        st.set(`${slot}|${pid}`, { ...s, r: decayed(s.r, L, at) });
+      });
+    });
 
     for (const slot of ["G", dbl ? "D" : m.discipline]) {
       if (slot == null) continue;
       const cur = new Map(everyone.map((pid) => {
         const s = get(slot, pid);
-        return [pid, { ...s, r: s.t == null ? 500 : decayed(s.r, lastAny.get(pid), at) }];
+        return [pid, { ...s, r: s.t == null ? 500 : s.r }];   // Verfall ist oben schon festgeschrieben
       }));
       const avg = (side) => side.reduce((sum, pid) => sum + cur.get(pid).r, 0) / side.length;
       const ea = winChance(avg(sideA), avg(sideB));
@@ -59,6 +85,8 @@ export function computeMatchRatings(matches, players) {
         const k = c.g < NEWG ? KNEW : K;
         const change = sign * k * delta;
         st.set(`${slot}|${pid}`, { r: c.r + change, g: c.g + 1, t: at });
+        if (!slotsOf.has(pid)) slotsOf.set(pid, new Set());
+        slotsOf.get(pid).add(slot);
         if (slot !== "G") {
           const mineSide = sign > 0;
           out.set(`${m.id}:${pid}`, {

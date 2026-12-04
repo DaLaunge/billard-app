@@ -12,6 +12,7 @@ import "./App.css";
 import { t, setLangGlobal, getLang } from "./lib/i18n";
 import { getVs, clearVs, clearRef, getClubCode, clearClubCode, getClaimCode, clearClaimCode, getTurnierInvite, clearTurnierInvite, getGuestSession, setGuestSession, clearGuestSession, getWsInvite, clearWsInvite } from "./lib/session";
 import { setClubData, setClubLoader, reloadClubs, useClubData, roleIn } from "./lib/clubStore";
+import { loadBonusLedger } from "./lib/activityBonus";
 import ClubMembersHost from "./components/widgets/ClubMembersHost";
 import { loadSnapshots } from "./lib/snapshotCache";
 import { loadMatches, attachMatchPlayers } from "./lib/matchCache";
@@ -930,6 +931,7 @@ export default function App() {
     // eingespielt) oder scheitert - Fortschrittsanzeige faellt dann einfach weg.
     setAchievementCounters(ac?.data ?? null);
     loadClubs();   // eigenstaendig: fehlende Tabelle (Migration) darf das Laden nie stoeren
+    loadBonusLedger();   // Fleisstopf-Boni fuer die Match-Historie; eigenstaendig, laedt nur Neues (lib/activityBonus.js)
     setInitialLoadDone(true);
     const snap = await snapPromise;
     if (snap.error && !err) toast(isNetworkError(snap.error) ? t("Keine Verbindung – zeige die zuletzt geladenen Daten.") : t("Fehler beim Laden: ") + snap.error.message);

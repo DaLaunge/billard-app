@@ -33,6 +33,7 @@ import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
 import WeeklyAwardsCard from "./widgets/WeeklyAwardsCard";
+import BonusPotCard from "./widgets/BonusPotCard";
 // Beamer-Ansicht erst beim Oeffnen laden (eigener Chunk).
 const BeamerView = lazy(() => import("./BeamerView"));
 import Emoji from "./Emoji";
@@ -793,6 +794,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const LEADERBOARD_IDS = LEADERBOARD_ID_LIST;
   const { parts: deckParts, anchor: deckAnchor } = foldedDeck(cards.visibleOrder, LEADERBOARD_IDS);
   const cardsById = {
+    fleissTopf: (
+      <BonusPotCard players={players} matches={matches} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+        onOpenProfile={onOpenProfile} {...cardHide("fleissTopf")} />
+    ),
     wochenAuszeichnungen: (
       <WeeklyAwardsCard matches={matches} snapshots={snapshots} rangliste={rangliste} players={players} me={me}
         colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("wochenAuszeichnungen")} />
@@ -852,10 +857,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
-  const segOf = (id) => (id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
+  const segOf = (id) => (id === "wochenAuszeichnungen" || id === "fleissTopf" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
-  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
+  if (visibleOrder.includes("wochenAuszeichnungen") || visibleOrder.includes("fleissTopf")) segments.push({ id: "woche", label: t("Woche") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
   if (visibleOrder.some((id) => segOf(id) === "rekorde")) segments.push({ id: "rekorde", label: t("Rekorde") });
