@@ -194,7 +194,10 @@ export default function BonusPotCard({ players, matches, rangliste, me, colorOf,
         <ul className="wa-list bp-list" ref={listRef}>
           {inPot.slice(0, SHOW).map((p) => (
             <li key={p.id} className={"wa-row reveal" + (p.id === me?.id ? " mine" : "")}>
-              <div className="wa-main"><div className="wa-people">{person(p)}</div></div>
+              <div className="wa-main">
+                <div className="wa-people">{person(p)}</div>
+                <div className="bp-bar" aria-hidden="true"><span style={{ width: `${Math.round((p.weight / BONUS_WEIGHT_CAP) * 100)}%` }} /></div>
+              </div>
               <span className="bp-weight">{p.weight === 1 ? t("1 Match") : t("{n} Matches", { n: p.weight })}</span>
               <span className="wa-val bp-val">{pool > 0 ? plus(p.amount) : "–"}</span>
             </li>

@@ -233,6 +233,7 @@ const TRANSLATIONS = {
     "Nutzungsbedingungen & Datenschutzerklärung": "Terms of Use & Privacy Policy",
     "Mit dem Fortfahren akzeptierst du die": "By continuing you accept the",
     "Diskussion im": "Discussion in the",
+    "Telegram-Kanal": "Telegram channel",
     "Diese App wird als Vereinsprojekt betrieben. Mit der Nutzung erklärst du dich mit den folgenden Bedingungen einverstanden.": "This app is run as a club project. By using it, you agree to the following terms.",
     "Verantwortliche Stelle": "Data controller",
     "Verantwortlich für die Datenverarbeitung ist der Betreiber dieser App, erreichbar unter": "The data controller is the operator of this app, reachable at",
