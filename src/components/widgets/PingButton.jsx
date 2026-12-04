@@ -8,10 +8,11 @@ const PingWord = ({ side }) => (
   </span>
 );
 
-/* Der Radar-Knopf mit PING-Schriftzug und Ringen - derselbe auf dem Live-Bildschirm und in den Einstellungen (compact = kleiner) */
-export default function PingButton({ pinging, onClick, hint, compact }) {
+/* Der Radar-Knopf mit PING-Schriftzug und Ringen - derselbe auf dem Live-Bildschirm und in den Einstellungen, in GLEICHER Groesse
+   (die fruehere kleine "compact"-Variante der Einstellungen stammte noch vom alten Radar und wurde 442.13 entfernt) */
+export default function PingButton({ pinging, onClick, hint }) {
   return (
-    <button type="button" className={"ping-btn" + (pinging ? " pinging" : "") + (compact ? " compact" : "")} onClick={onClick} aria-label={t("Ping – wer spielt in meiner Nähe?")}>
+    <button type="button" className={"ping-btn" + (pinging ? " pinging" : "")} onClick={onClick} aria-label={t("Ping – wer spielt in meiner Nähe?")}>
       <PingWord side="l" />
       <span className="ping-orb">
         <i className="ping-ring r1" /><i className="ping-ring r4" /><i className="ping-ring r2" /><i className="ping-ring r3" />
