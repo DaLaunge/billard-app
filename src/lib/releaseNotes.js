@@ -25,7 +25,7 @@ export const RELEASE_NOTES = [
   { version: "442.1", icon: "🐷",
     items: ["Neu: der Jackpot. Punkte, die durch Pausen verfallen, verschwinden nicht mehr, sondern werden am Monatsersten an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr (höchstens 5 Punkte im Monat). Ganz oben in der Statistik siehst du, wie voll der Jackpot ist und wer gerade dabei ist.",
       "Dafür wurden alle Ratings und der Verlauf neu berechnet; die Zahlen können sich deshalb leicht verändern."],
-    en: ["New: the jackpot. Points lost through breaks no longer disappear; on the 1st of each month they are shared among everyone who played at least 3 matches that month – the more you play, the more you get (at most 5 points a month). At the top of the statistics you can see how full the jackpot is and who is in right now.",
+    en: ["New: the jackpot. Points lost through inactivity no longer disappear; on the 1st of each month they are shared among everyone who played at least 3 matches that month – the more you play, the more you get (at most 5 points a month). At the top of the statistics you can see how full the jackpot is and who is in right now.",
       "All ratings and the history were recalculated for this, so your numbers may shift slightly."] },
   { version: "441.1", icon: "⚠️", important: true,
     items: ["Wichtig: Die Rangliste hat sich geändert! Die Rating-Punkte werden nach einer neuen Methode gezählt: Jeder Sieg bringt Punkte, jede Niederlage kostet welche, und jedes Rating zählt ab dem ersten Spiel voll. Der Punkteverfall bleibt, ist aber nur noch halb so schnell (erst nach 30 Tagen ohne Match, nur über 500). Alle Ratings und der gesamte Verlauf wurden neu berechnet – deine Punkte und dein Platz können deshalb anders sein als vorher."],
@@ -198,7 +198,7 @@ export const RELEASE_NOTES = [
     ],
     en: [
       "New \"Climbers\" list in the leaderboards: who gained the most rating points in the last 30 days – so players catching up from below can top the list.",
-      "12 new activity achievements: weeks played in a row, days played in total and coming back after a break.",
+      "12 new activity achievements: weeks played in a row, days played in total and coming back after time off.",
     ] },
   { version: "412.1", icon: "⚖️",
     items: [
@@ -206,7 +206,7 @@ export const RELEASE_NOTES = [
       "Wer 60 Tage nicht gespielt hat, gilt als „ruhend“ und steht nicht mehr in der Rating-Rangliste, bis er wieder ein Match spielt.",
     ],
     en: [
-      "Fairer ranking: pausing no longer earns points – a rating below 500 stays unchanged during a break, only ratings above 500 drop toward 500.",
+      "Fairer ranking: pausing no longer earns points – a rating below 500 stays unchanged during time off, only ratings above 500 drop toward 500.",
       "After 60 days without a match a player counts as \"dormant\" and is left out of the rating ranking until they play again.",
     ] },
   { version: "412", icon: "✨",
