@@ -38,6 +38,8 @@ const TRANSLATIONS = {
     "SMTP-Testmail": "SMTP test mail",
     "Auswahl konnte nicht gespeichert werden.": "Selection could not be saved.",
     "Erreichbar über": "Reachable via",
+    "Erst wählbar, wenn „Für Mitspieler sichtbar“ an ist.": "Only available once “Visible to other players” is on.",
+    "Dein Profil mit allen Änderungen, wie Mitspieler es sehen": "Your profile with all changes, as other players see it",
     "Wähle, über welche Dienste dich Mitspieler anschreiben dürfen. Auf deinem Profil erscheint dann je Dienst ein Knopf, der den Chat mit deiner Nummer öffnet. Ohne Ländervorwahl gilt deine Nummer als österreichisch (+43). Bei Telegram klappt das nur, wenn du dort erlaubst, über deine Nummer gefunden zu werden.": "Choose which services other players may use to message you. Your profile then shows a button per service that opens a chat with your number. Without a country code your number is treated as Austrian (+43). Telegram only works if you allow being found by your number there.",
     "Diese Nummer lässt sich nicht als internationale Nummer lesen – bitte mit Ländervorwahl eingeben, z. B. +43.": "This number can't be read as an international number – please enter it with a country code, e.g. +43.",
     "Hallo! Lust auf ein Match? (Break & Rank)": "Hi! Up for a match? (Break & Rank)",

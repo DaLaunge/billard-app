@@ -2925,6 +2925,11 @@ html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .content::-webkit-
 .pf-reset-all-text { display: flex; flex-direction: column; gap: 2px; }
 .pf-reset-all strong { font-size: calc(15px * var(--fs, 1)); font-weight: 700; }
 .pf-reset-all small { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+/* Kopf der Einstellungen (443.2): "So sehen dich andere" hervorgehoben + Zuruecksetzen; nebeneinander, wenn Platz ist */
+.pf-top-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.pf-top-actions .pf-reset-all { flex: 1 1 260px; width: auto; margin: 0; }
+.pf-reset-all.pf-preview { background: var(--accent-soft); border-color: var(--accent); }
+.pf-reset-all.pf-preview strong { color: var(--accent); }
 
 /* Profil in drei Seiten (Identitaet / Zahlen / Erfolge): am Handy zeigt jede nur ihren Teil, am PC bleibt alles auf einer Seite. */
 
@@ -4533,6 +4538,8 @@ span.ws-b-av { cursor: default; }
 .msg-pick .msg-btn { border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
 .msg-pick .msg-btn:not(.on) svg { background: var(--felt-2); color: var(--ivory-dim); }
 .msg-pick .msg-btn.on { border-color: var(--accent); }
+.msg-pick.off .msg-btn { opacity: .45; cursor: default; }
+.msg-pick-hint { margin: 2px 0 0; }
 
 /* Verschiebbare Karten auf allen Bildschirmen (442.17, widgets/SortableCards.jsx): EINE Flex-Liste, der Gap ist der einzige Abstand.
    Leere Huellen (Karte rendert nichts, z.B. Club-Post ohne offene Post) und Karten eines nicht gezeigten Kapitels nehmen keinen Platz

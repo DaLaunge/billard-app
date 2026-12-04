@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone } from "lucide-react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
 import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
 import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
@@ -36,7 +36,7 @@ import ImprintFooter from "./widgets/ImprintFooter";
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
   onResetCardLayout, onSetCardLayout, onResetMenu, onOpenAdmin, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
-  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount }) {
+  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
@@ -234,13 +234,26 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
           <h2>{t("Einstellungen")}</h2>
         </header>
 
-        <button type="button" className="pf-reset-all" disabled={busy} onClick={resetDefaults}>
-          <RotateCcw size={18} />
-          <span className="pf-reset-all-text">
-            <strong>{t("Alle Einstellungen zurücksetzen")}</strong>
-            <small>{t("Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste")}</small>
-          </span>
-        </button>
+        {/* Oben, gut sichtbar (443.2, Nutzer: in den Einstellungen wird vieles geaendert, das das Aussehen betrifft):
+            "So sehen dich andere" als hervorgehobener Knopf, daneben (am Handy darunter) das Zuruecksetzen */}
+        <div className="pf-top-actions">
+          {onPreview && (
+            <button type="button" className="pf-reset-all pf-preview" onClick={onPreview}>
+              <Eye size={20} />
+              <span className="pf-reset-all-text">
+                <strong>{t("So sehen dich andere")}</strong>
+                <small>{t("Dein Profil mit allen Änderungen, wie Mitspieler es sehen")}</small>
+              </span>
+            </button>
+          )}
+          <button type="button" className="pf-reset-all" disabled={busy} onClick={resetDefaults}>
+            <RotateCcw size={18} />
+            <span className="pf-reset-all-text">
+              <strong>{t("Alle Einstellungen zurücksetzen")}</strong>
+              <small>{t("Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste")}</small>
+            </span>
+          </button>
+        </div>
 
         {/* Der Update-Knopf (mit Versionsanzeige) wohnt seit 411.10 im Menue (AppDrawer). */}
 
@@ -306,7 +319,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                   </InfoButton>
                 </div>
               )}
-              {msgOn && phoneState.phone && phonePublic && (
+              {msgOn && phoneState.phone && (
                 <>
                   <div className="field-label">
                     <span>{t("Erreichbar über")}</span>
@@ -314,12 +327,15 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                       {t("Wähle, über welche Dienste dich Mitspieler anschreiben dürfen. Auf deinem Profil erscheint dann je Dienst ein Knopf, der den Chat mit deiner Nummer öffnet. Ohne Ländervorwahl gilt deine Nummer als österreichisch (+43). Bei Telegram klappt das nur, wenn du dort erlaubst, über deine Nummer gefunden zu werden.")}
                     </InfoButton>
                   </div>
-                  <div className="msg-pick">
+                  {/* Immer sichtbar, sobald eine Nummer gespeichert ist (443.2): ohne "Fuer Mitspieler sichtbar" ausgegraut mit Hinweis,
+                      sonst uebersieht man die Auswahl leicht */}
+                  {!phonePublic && <p className="rank-meta msg-pick-hint">{t("Erst wählbar, wenn „Für Mitspieler sichtbar“ an ist.")}</p>}
+                  <div className={"msg-pick" + (phonePublic ? "" : " off")}>
                     {MESSENGERS.map((k) => {
                       const on = (phoneState.messengers || []).includes(k);
                       return (
                         <button key={k} type="button" className={"msg-btn " + k + (on ? " on" : "")} aria-pressed={on}
-                          onClick={() => toggleMessenger(k)}>
+                          disabled={!phonePublic} onClick={() => toggleMessenger(k)}>
                           <MessengerIcon kind={k} /> <span>{MESSENGER_NAME[k]}</span>
                         </button>
                       );
