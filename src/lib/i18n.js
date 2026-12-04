@@ -2079,7 +2079,7 @@ const TRANSLATIONS = {
     "Wer länger als 30 Tage kein Match spielt, verliert langsam Rating-Punkte über 500. Diese Punkte verschwinden nicht, sie kommen in den Jackpot.": "Anyone who plays no match for more than 30 days slowly loses rating points above 500. These points don't disappear, they go into the jackpot.",
     "Es gibt einen Jackpot für alle. Dein Anteil zählt voll für dein Gesamt-Rating und wird gleichmäßig auf die Disziplinen aufgeteilt, in denen du im Monat gespielt hast. Die Beträge in der Liste sind der Stand jetzt; der Jackpot kann bis zum Monatsende noch wachsen.": "There is one jackpot for everyone. Your share counts in full for your overall rating and is split evenly across the disciplines you played that month. The amounts in the list are as of now; the jackpot can still grow until the end of the month.",
     "Verfall": "Decay",
-    "Fleißige": "Active players",
+    "Aktive Spieler": "Active players",
     "Punkte im Jackpot": "points in the jackpot",
     "Verteilt am {day}": "Paid out on {day}",
     "Du bist dabei: Stand jetzt {pts} Punkte für dich.": "You're in: {pts} points for you as of now.",

@@ -143,7 +143,7 @@ export default function BonusPotCard({ players, matches, rangliste, me, colorOf,
         <ArrowRight size={14} className="bp-flow-arrow" />
         <span className="bp-flow-step on"><PiggyBank size={16} /><span>{t("Jackpot")}</span></span>
         <ArrowRight size={14} className="bp-flow-arrow" />
-        <span className="bp-flow-step"><Users size={16} /><span>{t("Fleißige")}</span></span>
+        <span className="bp-flow-step"><Users size={16} /><span>{t("Aktive Spieler")}</span></span>
       </div>
 
       <div className="bp-hero">
