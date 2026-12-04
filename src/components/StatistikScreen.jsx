@@ -857,10 +857,12 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
-  const segOf = (id) => (id === "wochenAuszeichnungen" || id === "fleissTopf" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
+  const segOf = (id) => (id === "fleissTopf" ? "jackpot" : id === "wochenAuszeichnungen" ? "woche" : id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "rekordeClub" ? "rekorde" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
-  if (visibleOrder.includes("wochenAuszeichnungen") || visibleOrder.includes("fleissTopf")) segments.push({ id: "woche", label: t("Woche") });
+  // Jackpot hat seit 442.9 ein eigenes Kapitel (Nutzer: Tab auch "Jackpot" nennen), vorher lag er unter "Woche"
+  if (visibleOrder.includes("fleissTopf")) segments.push({ id: "jackpot", label: t("Jackpot") });
+  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
   if (visibleOrder.some((id) => segOf(id) === "rekorde")) segments.push({ id: "rekorde", label: t("Rekorde") });
@@ -1004,7 +1006,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       )}
 
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
-      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche")) && (
+      {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche" && activeSeg !== "jackpot")) && (
         <StatFilterBar disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode} nearbyChips={nearbyChips}
           pinned={!chaptersMode} barRef={chaptersMode ? undefined : setBarEl} />
       )}

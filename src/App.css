@@ -2843,7 +2843,8 @@ button.break-slot { cursor: pointer; }
 .stat-split[data-seg="matches"] .sortable-card:not([data-seg="matches"]),
 .stat-split[data-seg="listen"] .sortable-card:not([data-seg="listen"]),
 .stat-split[data-seg="rekorde"] .sortable-card:not([data-seg="rekorde"]),
-.stat-split[data-seg="woche"] .sortable-card:not([data-seg="woche"]) { display: none; }
+.stat-split[data-seg="woche"] .sortable-card:not([data-seg="woche"]),
+.stat-split[data-seg="jackpot"] .sortable-card:not([data-seg="jackpot"]) { display: none; }
 .seg-slot:empty { display: none; }
 .seg-slot .seg-bar { margin-bottom: 0; }
 
