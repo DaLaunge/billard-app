@@ -4372,11 +4372,6 @@ span.ws-b-av { cursor: default; }
 .wa-row .rt-info { flex: 0 0 auto; }
 
 /* Fleisstopf (BonusPotCard, 442.1) */
-.bp-flow { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; }
-.bp-flow-step { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: var(--surface-btn);
-  font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
-.bp-flow-step.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.bp-flow-arrow { color: var(--ivory-dim); flex: 0 0 auto; }
 .bp-hero { display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin: 0 0 10px; border-radius: 12px;
   background: var(--accent-soft); border: 1px solid var(--accent-line); }
 .bp-amount { font-size: calc(38px * var(--fs, 1)); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }

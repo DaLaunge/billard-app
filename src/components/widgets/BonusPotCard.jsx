@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { PiggyBank, Hourglass, Users, ArrowRight, ChevronDown, CalendarCheck, Shuffle, Gift, TrendingUp, Moon, AlertTriangle } from "lucide-react";
+import { PiggyBank, ChevronDown, CalendarCheck, Shuffle, Gift, TrendingUp, Moon, AlertTriangle } from "lucide-react";
 import { t, getLang } from "../../lib/i18n";
 import { initials, fmtRating } from "../../lib/format";
 import { useRevealOnScroll } from "../../lib/useRevealOnScroll";
@@ -136,14 +136,6 @@ export default function BonusPotCard({ players, matches, rangliste, me, colorOf,
             {" "}{t("Es gibt einen Jackpot für alle. Dein Anteil zählt voll für dein Gesamt-Rating und wird gleichmäßig auf die Disziplinen aufgeteilt, in denen du im Monat gespielt hast. Die Beträge in der Liste sind der Stand jetzt; der Jackpot kann bis zum Monatsende noch wachsen.")}
           </InfoButton>
         </div>
-      </div>
-
-      <div className="bp-flow" aria-hidden="true">
-        <span className="bp-flow-step"><Hourglass size={16} /><span>{t("Verfall")}</span></span>
-        <ArrowRight size={14} className="bp-flow-arrow" />
-        <span className="bp-flow-step on"><PiggyBank size={16} /><span>{t("Jackpot")}</span></span>
-        <ArrowRight size={14} className="bp-flow-arrow" />
-        <span className="bp-flow-step"><Users size={16} /><span>{t("Aktive Spieler")}</span></span>
       </div>
 
       <div className="bp-hero">
