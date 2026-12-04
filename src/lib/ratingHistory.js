@@ -19,6 +19,8 @@ import { getBonusLedger, monthStartMs } from "./activityBonus";
 const K = 4, KNEW = 8, NEWG = 10, GRACE = 30, HALF = 400;   // HALF 400 seit 441.1 (bis 440: 200)
 const DAY = 86400000;
 
+// Wie die Engine seit 442.2 (supabase/2026-12-05c): jeder Stand auf 3 Nachkommastellen gerundet
+const r3 = (x) => Math.round(x * 1000) / 1000;
 const decayed = (r, lastAny, at) =>
   (r > 500 && lastAny != null) ? 500 + (r - 500) * Math.pow(0.5, Math.max(0, (at - lastAny) / DAY - GRACE) / HALF) : r;
 
@@ -49,7 +51,7 @@ export function computeMatchRatings(matches, players, bonus = getBonusLedger()) 
       const b = bonusEv[bi++];
       const key = `${ledgerSlot(b.discipline)}|${b.player_id}`;
       const s = st.get(key);
-      if (s) st.set(key, { ...s, r: s.r + b.amount });
+      if (s) st.set(key, { ...s, r: r3(s.r + b.amount) });
     }
     const dbl = !!m.player1b_id;
     const sh = Math.max(0, -Math.min(m.score1, m.score2));
@@ -67,7 +69,7 @@ export function computeMatchRatings(matches, players, bonus = getBonusLedger()) 
       if (L == null || (at - L) / DAY <= GRACE) return;
       (slotsOf.get(pid) || []).forEach((slot) => {
         const s = get(slot, pid);
-        st.set(`${slot}|${pid}`, { ...s, r: decayed(s.r, L, at) });
+        st.set(`${slot}|${pid}`, { ...s, r: r3(decayed(s.r, L, at)) });
       });
     });
 
@@ -83,14 +85,15 @@ export function computeMatchRatings(matches, players, bonus = getBonusLedger()) 
       const apply = (side, sign) => side.forEach((pid) => {
         const c = cur.get(pid);
         const k = c.g < NEWG ? KNEW : K;
-        const change = sign * k * delta;
-        st.set(`${slot}|${pid}`, { r: c.r + change, g: c.g + 1, t: at });
+        const after = r3(c.r + sign * k * delta);
+        const change = after - c.r;
+        st.set(`${slot}|${pid}`, { r: after, g: c.g + 1, t: at });
         if (!slotsOf.has(pid)) slotsOf.set(pid, new Set());
         slotsOf.get(pid).add(slot);
         if (slot !== "G") {
           const mineSide = sign > 0;
           out.set(`${m.id}:${pid}`, {
-            change, before: c.r, after: c.r + change, k, games: c.g, nf, weight, margin,
+            change, before: c.r, after, k, games: c.g, nf, weight, margin,
             share: (mineSide ? a1 : a2) / n, ea: mineSide ? ea : 1 - ea,
             own: mineSide ? m.score1 : m.score2, opp: mineSide ? m.score2 : m.score1,
             teamOwn: mineSide ? avg(sideA) : avg(sideB), teamOpp: mineSide ? avg(sideB) : avg(sideA),

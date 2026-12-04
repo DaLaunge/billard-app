@@ -19,6 +19,9 @@ const DISC_ORDER = ["8 Ball", "9 Ball", "10 Ball", "14/1 Endlos", "Heyball", "On
 const shownSlot = (d) => !d.includes(":");
 const slotRank = (d) => (d === "Gesamt" ? 0 : d === "Einzel" ? 1 : d === "Doppel" ? 2 : 3 + (DISC_ORDER.indexOf(d) + 1 || 99));
 
+// Anteile unter 0,05 wuerden als "+0,0" erscheinen - dann lieber "< 0,1"
+const plus = (v) => (v > 0 && v < 0.05 ? "< " + fmtRating(0.1) : "+" + fmtRating(v));
+
 const monthName = (monthStr) => new Date(monthStartMs(monthStr) + 12 * 3600000)
   .toLocaleDateString(getLang() === "en" ? "en-US" : "de-AT", { month: "long", timeZone: "Europe/Vienna" });
 const dayName = (ms) => new Date(ms + 12 * 3600000)
@@ -123,7 +126,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
       {view && (
         <p className={"bp-mine" + (mine?.ok ? " in" : "")}>
           {mine?.ok
-            ? t("Du bist dabei: Stand jetzt {pts} Punkte für dich.", { pts: "+" + fmtRating(mine.amount) })
+            ? t("Du bist dabei: Stand jetzt {pts} Punkte für dich.", { pts: plus(mine.amount) })
             : mine
               ? (BONUS_MIN - mine.weight === 1 ? t("Noch 1 Match, dann bist du dabei.") : t("Noch {n} Matches, dann bist du dabei.", { n: BONUS_MIN - mine.weight }))
               : t("Spiel in diesem Monat {n} Matches, dann bist du dabei.", { n: BONUS_MIN })}
@@ -145,7 +148,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
                 <div className="bp-bar" aria-hidden="true"><span style={{ width: `${Math.round((p.weight / BONUS_WEIGHT_CAP) * 100)}%` }} /></div>
               </div>
               <span className="bp-weight">{p.weight === 1 ? t("1 Match") : t("{n} Matches", { n: p.weight })}</span>
-              <span className="wa-val bp-val">{pool > 0 ? "+" + fmtRating(p.amount) : "–"}</span>
+              <span className="wa-val bp-val">{pool > 0 ? plus(p.amount) : "–"}</span>
             </li>
           ))}
         </ul>
@@ -171,7 +174,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
                   <li key={"prev" + p.id} className={"wa-row" + (p.id === me?.id ? " mine" : "")}>
                     <div className="wa-main"><div className="wa-people">{person(p)}</div></div>
                     <span className="bp-weight">{t("{n} Matches", { n: p.weight })}</span>
-                    <span className="wa-val bp-val">+{fmtRating(p.amount)}</span>
+                    <span className="wa-val bp-val">{plus(p.amount)}</span>
                   </li>
                 ))}
               </ul>
