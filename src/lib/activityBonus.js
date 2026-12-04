@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { supabase, DB_REF } from "../supabase";
 import { fetchAllRows } from "./data";
 
-/* Fleisstopf (supabase/2026-12-05b_fleisstopf.sql): Punkte aus dem Verfall gehen am Monatsersten an die,
+/* Jackpot (supabase/2026-12-05b_fleisstopf.sql, seit 2026-12-05d EIN Topf fuer alle): Punkte aus dem Verfall gehen am Monatsersten an die,
    die im Monat fleissig gespielt haben. Die Datenbank rechnet alles (rebuild_elo() schreibt
    activity_bonus und activity_bonus_pool), hier wird nur gelesen:
 
@@ -56,7 +56,7 @@ export function loadBonusPot({ maxAgeMs = 60000 } = {}) {
 }
 
 // ---------- Ledger (fuer ratingHistory.js) ----------
-const LEDGER_VERSION = 1;
+const LEDGER_VERSION = 2;   // 2: ein Jackpot fuer alle, Anteile je Wertung neu (2026-12-05d)
 const LEDGER_KEY = `activityBonus:${DB_REF}`;
 const FULL_DAYS = 7;
 let ledger = [];          // [{ month, discipline, player_id, amount }] nach Monat sortiert

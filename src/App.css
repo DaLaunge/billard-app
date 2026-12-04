@@ -4376,9 +4376,6 @@ span.ws-b-av { cursor: default; }
   font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
 .bp-flow-step.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .bp-flow-arrow { color: var(--ivory-dim); flex: 0 0 auto; }
-.bp-slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.bp-slot { display: inline-flex; align-items: center; gap: 6px; }
-.bp-slot-val { font-weight: 700; font-variant-numeric: tabular-nums; }
 .bp-hero { display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin: 0 0 10px; border-radius: 12px;
   background: var(--accent-soft); border: 1px solid var(--accent-line); }
 .bp-amount { font-size: calc(38px * var(--fs, 1)); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
