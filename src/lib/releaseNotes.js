@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "442.17", icon: "↕️",
+    items: ["Neu: Karten lassen sich jetzt in allen Menüs verschieben – Live, Meine Identität, Clubs, Einstellungen und Verwaltung, wie schon in der Statistik: Karte kurz gedrückt halten und ziehen. Die Standard-Reihenfolge holst du unter Einstellungen → Allgemein → Kartenreihenfolge zurück."],
+    en: ["New: cards can now be rearranged in every menu – Live, My identity, Clubs, Settings and Admin, just like in the statistics: press and hold a card, then drag it. You can restore the default order under Settings → General → Card order."] },
   { version: "442.16", icon: "📞",
     items: ["Neu: Unter Einstellungen → Profil kannst du freiwillig deine Telefonnummer hinterlegen. Du entscheidest selbst, ob deine Mitspieler sie auf deinem Profil sehen und dich direkt anrufen können."],
     en: ["New: under Settings → Profile you can optionally add your phone number. You decide whether other players can see it on your profile and call you directly."] },

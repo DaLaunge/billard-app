@@ -13,7 +13,9 @@ import { rpcRetry } from "../lib/rpcRetry";
 import { EmojiText } from "./Emoji";
 import ClubTag from "./widgets/ClubTag";
 import { useClubData, reloadClubs } from "../lib/clubStore";
-import { useChapters, ChapterBar, Chap } from "../lib/useChapters";
+import { useChapters, ChapterBar } from "../lib/useChapters";
+import { useCardLayout } from "../lib/useCardLayout";
+import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
 import ImprintFooter from "./widgets/ImprintFooter";
 import AdminLocations from "./widgets/AdminLocations";
 import AdminMatchEditor from "./widgets/AdminMatchEditor";
@@ -22,18 +24,27 @@ import InfoButton from "./widgets/InfoButton";
 import { useLocations } from "../lib/locationStore";
 
 
-export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches }) {
+// Kapitel je Karte der Verwaltung (Katalog-ids siehe cardLayout.js "verwaltung")
+const ADMIN_CHAP = {
+  offeneMatches: "matches", matchNachtragen: "matches", matchBearbeiten: "matches", feedback: "feedback",
+  mitglieder: "mitglieder", gaeste: "mitglieder", neuerNutzer: "mitglieder", clubs: "clubs", standorte: "standorte",
+  statistikErfolge: "system", smtp: "system", diagnose: "system",
+};
+
+export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
   const clubData = useClubData();
   const locData = useLocations();
   // Kapitel der Verwaltung (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  const adminChap = useChapters("admin", [
+  // Karten per Ziehen sortierbar (442.17, widgets/SortableCards.jsx); die Kapitel-Leiste folgt der Reihenfolge der Karten
+  const cards = useCardLayout("verwaltung", me?.card_layout, onSetCardLayout, toast);
+  const adminChap = useChapters("admin", chaptersInOrder([
     { id: "matches", label: t("Matches") },
     { id: "feedback", label: t("Feedback") },
     { id: "mitglieder", label: t("Mitglieder") },
     ...(clubData.loaded ? [{ id: "clubs", label: t("Clubs") }] : []),
     ...(locData.available ? [{ id: "standorte", label: t("Standorte") }] : []),
     { id: "system", label: t("System") },
-  ]);
+  ], cards.order, (id) => ADMIN_CHAP[id]));
   // Gaeste: Name, Matches, zuletzt gespielt, angelegt - plus Loeschen. Nur Anzeige und Aufraeumen; Gaeste zaehlen nicht fuers Rating.
   const guestRows = (() => {
     const stat = {};
@@ -383,7 +394,8 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
 
       <ChapterBar c={adminChap} label={t("Kapitel")} />
       <div className="admin-grid">
-      <Chap id="matches" c={adminChap}><section className="stat-block">
+      <SortableCards layout={cards} chapters={adminChap} undoToast={toast}>
+      <CardItem id="offeneMatches" chap="matches"><section className="stat-block">
         <div className="stat-block-head"><h3><Check size={17} /> {t("Offene Matches")} ({allPending.length})</h3></div>
         {allPending.length === 0 && <p className="hint">{t("Alles erledigt - keine offenen Matches.")}</p>}
         {allPending.map((m) => (
@@ -396,9 +408,9 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             </div>
           </div>
         ))}
-      </section></Chap>
+      </section></CardItem>
 
-      <Chap id="feedback" c={adminChap}><section className="stat-block">
+      <CardItem id="feedback" chap="feedback"><section className="stat-block">
         <div className="stat-block-head"><h3><MessageCircle size={17} /> {t("Feedback")} ({feedback ? feedback.filter((f) => f.status === "open").length : 0})</h3></div>
         {feedback == null ? (
           <p className="hint">{t("Lade ...")}</p>
@@ -440,9 +452,9 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             </div>
           ))
         )}
-      </section></Chap>
+      </section></CardItem>
 
-      <Chap id="matches" c={adminChap}><AdminFold id="addmatch" icon={<Plus size={17} />} title={t("Match nachtragen")}
+      <CardItem id="matchNachtragen" chap="matches"><AdminFold id="addmatch" icon={<Plus size={17} />} title={t("Match nachtragen")}
         info={t("Als Admin ein bereits gespieltes Match eintragen – gilt sofort als bestätigt.")}>
         <div className="add-match">
           <PlayerPicker players={players} matches={matches} me={me} getKey={(p) => p.id}
@@ -466,15 +478,15 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             {busyAdd ? t("Speichere ...") : <>{t("Match nachtragen")} <Check size={16} /></>}
           </button>
         </div>
-      </AdminFold></Chap>
+      </AdminFold></CardItem>
 
       {me?.role === "admin" && (
-        <Chap id="matches" c={adminChap}>
+        <CardItem id="matchBearbeiten" chap="matches">
           <AdminMatchEditor matches={matches} toast={toast} onReload={onReload} />
-        </Chap>
+        </CardItem>
       )}
 
-      <Chap id="system" c={adminChap}><section className="stat-block">
+      <CardItem id="statistikErfolge" chap="system"><section className="stat-block">
         <div className="stat-block-head">
           <h3><RotateCcw size={17} /> {t("Statistik & Erfolge")}</h3>
           <InfoButton title={t("Statistik & Erfolge")}>{t("Rechnet Ratings, Verlauf und Erfolge sofort neu – nützlich nach nachträglich eingetragenen Matches. Kann ein paar Sekunden dauern.")}</InfoButton>
@@ -487,9 +499,9 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             {busyBadges ? "Rechne neu …" : <><Award size={15} /> {t("Nur Erfolge neu berechnen")}</>}
           </button>
         </div>
-      </section></Chap>
+      </section></CardItem>
 
-      <Chap id="system" c={adminChap}><AdminFold id="smtp" icon={<Send size={17} />} title={t("SMTP-Testmail")}
+      <CardItem id="smtp" chap="system"><AdminFold id="smtp" icon={<Send size={17} />} title={t("SMTP-Testmail")}
         info={t("Verschickt eine einzelne Mail direkt über das konfigurierte SMTP-Konto (unabhängig von den Supabase-Auth-Mails) – zum gezielten Testen von Zustellung und Sendekapazität. Betreff/Text leer lassen für automatische Werte.")}>
         <div className="pw-box">
           <input type="email" placeholder={t("Empfänger-Adresse")} value={testMailTo} autoComplete="off"
@@ -512,9 +524,9 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             ))}
           </div>
         )}
-      </AdminFold></Chap>
+      </AdminFold></CardItem>
 
-      <Chap id="mitglieder" c={adminChap}><AdminFold id="members" defaultOpen icon={<User size={17} />} title={t("Mitglieder")} count={logins ? memberLogins.length : players.length - guestIds.size}
+      <CardItem id="mitglieder" chap="mitglieder"><AdminFold id="members" defaultOpen icon={<User size={17} />} title={t("Mitglieder")} count={logins ? memberLogins.length : players.length - guestIds.size}
         info={t("Neue Mitglieder registrieren sich selbst: einfach den App-Link teilen.")}
         actions={logins && memberLogins.length > 0 ? <button className="csv-btn" onClick={downloadCsv}><Download size={14} /> CSV</button> : null}>
         {logins && memberLogins.length > 0 && (
@@ -670,10 +682,10 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
           </p>
         )}
         {logins && memberLogins.length > 0 && visibleLogins.length === 0 && <p className="hint">{t("Keine Treffer.")}</p>}
-      </AdminFold></Chap>
+      </AdminFold></CardItem>
 
       {clubData.loaded && (
-        <Chap id="clubs" c={adminChap}><section className="stat-block">
+        <CardItem id="clubs" chap="clubs"><section className="stat-block">
           <div className="stat-block-head">
             <h3><Users size={17} /> {t("Clubs")} ({clubData.clubs.length})</h3>
             <InfoButton title={t("Clubs")}>{t("Moderation: Clubs gründet jeder selbst (Profil bearbeiten → Clubs). Hier lassen sich Clubs bei Missbrauch löschen.")}</InfoButton>
@@ -691,17 +703,17 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
               </div>
             );
           })}
-        </section></Chap>
+        </section></CardItem>
       )}
 
       {locData.available && (
-        <Chap id="standorte" c={adminChap}><section className="stat-block">
+        <CardItem id="standorte" chap="standorte"><section className="stat-block">
           <div className="stat-block-head"><h3><MapPin size={17} /> {t("Standorte")} ({locData.list.length})</h3></div>
           <AdminLocations players={players} toast={toast} />
-        </section></Chap>
+        </section></CardItem>
       )}
 
-      <Chap id="mitglieder" c={adminChap}><AdminFold id="guests" icon={<User size={17} />} title={t("Gäste")} count={guestRows.length}
+      <CardItem id="gaeste" chap="mitglieder"><AdminFold id="guests" icon={<User size={17} />} title={t("Gäste")} count={guestRows.length}
         info={t("Gäste sind Platzhalter ohne Login, werden im Match immer von Hand eingetippt und zählen nicht fürs Rating.")}>
         {guestRows.length === 0 && <p className="hint">{t("Noch keine Gäste.")}</p>}
         {guestRows.length > 0 && (
@@ -721,9 +733,9 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             </label>
           ))}
         </div>
-      </AdminFold></Chap>
+      </AdminFold></CardItem>
 
-      <Chap id="mitglieder" c={adminChap}><AdminFold id="newuser" icon={<User size={17} />} title={t("Neuen Nutzer anlegen")}
+      <CardItem id="neuerNutzer" chap="mitglieder"><AdminFold id="newuser" icon={<User size={17} />} title={t("Neuen Nutzer anlegen")}
         info={t("Legt einen Login mit E-Mail, Passwort und Spielername an – sofort nutzbar, ohne dass eine Mail verschickt wird. Muss beim ersten Login das Passwort ändern.")}>
         <div className="pw-box">
           <input type="email" placeholder="E-Mail" value={nu.email} autoComplete="off"
@@ -736,15 +748,16 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
             {busyUser ? t("Lege an …") : t("Nutzer anlegen")}
           </button>
         </div>
-      </AdminFold></Chap>
+      </AdminFold></CardItem>
 
-      <Chap id="system" c={adminChap}><section className="stat-block">
+      <CardItem id="diagnose" chap="system"><section className="stat-block">
         <div className="stat-block-head">
           <h3><Shield size={17} /> {t("Diagnose")}</h3>
           <InfoButton title={t("Diagnose")}>{t("Diese Kennung muss sich zwischen Test und Produktion unterscheiden. Ist sie gleich, greifen beide auf dieselbe Datenbank zu.")}</InfoButton>
         </div>
         <div className="diag-row"><span>{t("Datenbank")}</span><code>{DB_REF}</code></div>
-      </section></Chap>
+      </section></CardItem>
+      </SortableCards>
       </div>
 
       <ImprintFooter />

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { loadLocations } from "./lib/locationStore";
+import { saveLocalCardLayout, clearLocalCardLayout } from "./lib/cardLayout";
 import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
@@ -1534,9 +1535,13 @@ export default function App() {
   // Aufrufer setzt die Reihenfolge lokal schon optimistisch, bevor die Antwort
   // da ist, und muss bei einem Fehler wissen, ob er das wieder rueckgaengig
   // machen muss.
+  // Kennt set_card_layout den Bildschirm noch nicht (supabase/2026-12-05f_card_layout_screens.sql fehlt), bleibt die Reihenfolge
+  // ohne Fehlermeldung auf diesem Geraet (lib/cardLayout.js saveLocalCardLayout); mit der Migration geht sie wieder ans Profil.
   const setCardLayout = async (screen, layout) => {
     const { data, error } = await supabase.rpc("set_card_layout", { p_screen: screen, p_layout: layout });
+    if (error && /Unbekannte Ansicht/.test(error.message || "")) { saveLocalCardLayout(screen, layout); return true; }
     if (error) { toast(t("Fehler: ") + error.message); return false; }
+    clearLocalCardLayout(screen);
     setPlayer(data);
     return true;
   };
@@ -2042,6 +2047,7 @@ export default function App() {
                 <IdentityScreen nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                  onSetCardLayout={setCardLayout} toast={toast}
                   onOpenSettings={() => navPush({ tab: "einstellungen" })} onPreview={() => navPush({ tab: "profilvorschau" })}
                   onOpenAchievements={() => navPush({ tab: "erfolge" })} onOpenNumbers={() => navPush({ tab: "zahlen" })}
                   onOpenClubs={() => navPush({ tab: "clubs" })} onInvite={() => navPush({ tab: "invite" })} onOpenProfile={openProfile} />
@@ -2095,9 +2101,9 @@ export default function App() {
               {tab === "admin" && player.role === "admin" && (
                 <AdminScreen allPending={unconfirmed} players={players} onConfirm={confirmMatch}
                   me={player} onBack={() => window.history.back()} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                  toast={toast} onReload={loadData} matches={matches} />
+                  toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
               )}
-              {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} players={players} toast={toast} />}
+              {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
               {tab === "invite" && (
                 <InviteScreen me={player} onBack={() => window.history.back()} toast={toast} />

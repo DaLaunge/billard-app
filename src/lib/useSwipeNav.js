@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isCardDragging } from "./cardDrag";
 
 /* Wischgesten (Nutzer-Feedback 2026-10-01: "Lass zu, dass Wischgesten
    funktionieren").
@@ -57,6 +58,8 @@ export function useSwipeNav(el, { enabled, onBack, onPrev, onNext }) {
       if (!st) return;
       const s = st;
       st = null;
+      // Ein Karten-Zug (lib/cardDrag.js) ist kein Wischen
+      if (isCardDragging()) return;
       const p = e.changedTouches[0];
       const dx = p.clientX - s.x;
       const dy = p.clientY - s.y;

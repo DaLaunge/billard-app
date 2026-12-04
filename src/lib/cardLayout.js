@@ -133,8 +133,66 @@ export const CARD_SCREENS = [
     // stehen deshalb in derselben Standard-Spalte - sonst haengt ihr Platz
     // davon ab, welcher Teil gerade der erste sichtbare ist.
     decks: [],
+    // Seit 442.16 sind alle Karten unter Ping, Suche und Schnellaktionen verschiebbar (die drei oben bleiben fest: sie sind der Kopf
+    // des Bildschirms). "lokalPruefung" = LocationReview (nur sichtbar, wenn es etwas zu bestaetigen gibt).
     cards: [
       { id: "duelle", label: "Duelle", col: "middle" },
+      { id: "liveJetzt", label: "Jetzt live", col: "middle" },
+      { id: "planungen", label: "Planungen", col: "middle" },
+      { id: "orte", label: "Orte", col: "middle" },
+      { id: "lokalPruefung", label: "Neue Lokale", col: "middle" },
+    ],
+  },
+  // Ab hier: Bildschirme, deren Karten seit 442.16 per Ziehen sortierbar sind. set_card_layout kennt sie erst mit
+  // supabase/2026-12-05f_card_layout_screens.sql - bis dahin speichert App.jsx die Reihenfolge nur auf dem Geraet (siehe
+  // saveLocalCardLayout). Fest bleiben die Identitaetskarte (Kopf von "Meine Identitaet") und der Installations-Hinweis.
+  {
+    screen: "identitaet",
+    label: "Meine Identität",
+    decks: [],
+    cards: [
+      { id: "highlights", label: "Auf einen Blick", col: "middle" },
+      { id: "bereiche", label: "Bereiche", col: "middle" },
+    ],
+  },
+  {
+    screen: "clubs",
+    label: "Clubs",
+    decks: [],
+    cards: [
+      { id: "clubPost", label: "Club-Post", col: "middle" },
+      { id: "clubVerwaltung", label: "Clubs", col: "middle" },
+    ],
+  },
+  {
+    screen: "einstellungen",
+    label: "Einstellungen",
+    decks: [],
+    cards: [
+      { id: "profil", label: "Profil", col: "middle" },
+      { id: "aussehen", label: "Aussehen", col: "middle" },
+      { id: "allgemein", label: "Allgemein", col: "middle" },
+      { id: "geraet", label: "App-Verhalten", col: "middle" },
+      { id: "konto", label: "Konto & Hilfe", col: "middle" },
+    ],
+  },
+  {
+    screen: "verwaltung",
+    label: "Verwaltung",
+    decks: [],
+    cards: [
+      { id: "offeneMatches", label: "Offene Matches", col: "middle" },
+      { id: "feedback", label: "Feedback", col: "middle" },
+      { id: "matchNachtragen", label: "Match nachtragen", col: "middle" },
+      { id: "matchBearbeiten", label: "Matches ändern / löschen", col: "middle" },
+      { id: "statistikErfolge", label: "Statistik & Erfolge", col: "middle" },
+      { id: "smtp", label: "SMTP-Testmail", col: "middle" },
+      { id: "mitglieder", label: "Mitglieder", col: "middle" },
+      { id: "clubs", label: "Clubs", col: "middle" },
+      { id: "standorte", label: "Standorte", col: "middle" },
+      { id: "gaeste", label: "Gäste", col: "middle" },
+      { id: "neuerNutzer", label: "Neuen Nutzer anlegen", col: "middle" },
+      { id: "diagnose", label: "Diagnose", col: "middle" },
     ],
   },
   {
@@ -437,4 +495,31 @@ export function normalizeHiddenCards(saved, screen) {
 export function mergeCardLayout(saved, patch) {
   const base = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
   return { ...base, ...patch };
+}
+
+// ---------------------------------------------------------------------------
+// Bildschirme, deren Reihenfolge sich verschieben laesst (442.16) - fuer das Zuruecksetzen je Bildschirm in den Einstellungen. "profil"
+// fehlt bewusst: dort gibt es nur noch die Reiter von "Meine Zahlen", die nicht verschoben werden.
+export const SORTABLE_SCREENS = ["stats", "live", "identitaet", "clubs", "einstellungen", "verwaltung"];
+
+// Lokaler Ersatz fuer players.card_layout, solange set_card_layout einen Bildschirm noch nicht kennt (Migration
+// 2026-12-05f_card_layout_screens.sql noch nicht eingespielt): App.jsx legt die Reihenfolge dann hier ab statt eine Fehlermeldung zu
+// zeigen, useCardLayout liest sie, wenn am Profil nichts steht. Ein spaeterer Serverstand hat Vorrang.
+const LOCAL_KEY = "cardLayoutLocal";
+const readLocal = () => {
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}") || {}; } catch { return {}; }
+};
+export function localCardLayout(screen) {
+  return readLocal()[screen] || null;
+}
+export function saveLocalCardLayout(screen, layout) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...readLocal(), [screen]: layout })); } catch { /* Privatmodus */ }
+}
+export function clearLocalCardLayout(screen = null) {
+  try {
+    if (!screen) { localStorage.removeItem(LOCAL_KEY); return; }
+    const all = readLocal();
+    delete all[screen];
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(all));
+  } catch { /* Privatmodus */ }
 }

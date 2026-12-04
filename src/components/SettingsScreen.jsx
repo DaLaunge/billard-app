@@ -23,7 +23,10 @@ import FontScaleSlider from "./widgets/FontScaleSlider";
 import { getFontScale, clearFontScale } from "../lib/uiPrefs";
 import StartPagePicker from "./widgets/StartPagePicker";
 import { appConfirm } from "../lib/confirmDialog";
-import { useChapters, ChapterBar, Chap } from "../lib/useChapters";
+import { useChapters, ChapterBar } from "../lib/useChapters";
+import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
+import CardOrderReset from "./widgets/CardOrderReset";
+import { clearLocalCardLayout } from "../lib/cardLayout";
 import { useCardLayout } from "../lib/useCardLayout";
 import { START_TABS } from "../lib/menuPrefs";
 import ImprintFooter from "./widgets/ImprintFooter";
@@ -33,11 +36,24 @@ import ImprintFooter from "./widgets/ImprintFooter";
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
   onResetCardLayout, onSetCardLayout, onResetMenu, onOpenAdmin, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
   hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount }) {
-  // Karten-Anordnung aller Bildschirme: nur fuer "Alle Einstellungen zuruecksetzen" (clearLocal haelt den lokalen Stand synchron)
+  // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
+  // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
     stats: useCardLayout("stats", meRow?.card_layout, onSetCardLayout, toast),
     live: useCardLayout("live", meRow?.card_layout, onSetCardLayout, toast),
     profil: useCardLayout("profil", meRow?.card_layout, onSetCardLayout, toast),
+    identitaet: useCardLayout("identitaet", meRow?.card_layout, onSetCardLayout, toast),
+    clubs: useCardLayout("clubs", meRow?.card_layout, onSetCardLayout, toast),
+    einstellungen: useCardLayout("einstellungen", meRow?.card_layout, onSetCardLayout, toast),
+    verwaltung: useCardLayout("verwaltung", meRow?.card_layout, onSetCardLayout, toast),
+  };
+  // Eine Reihenfolge auf den Standard zuruecksetzen: am Profil (reset_card_layout kennt jeden Namen) und im lokalen Ersatz
+  const resetScreenOrder = async (screen) => {
+    clearLocalCardLayout(screen);
+    const ok = await onResetCardLayout(screen);
+    if (!ok) return;
+    layoutByScreen[screen].clearLocal();
+    toast(t("Standard-Reihenfolge wiederhergestellt."));
   };
   const [nick, setNick] = useState(nickname);
   const [color, setColor] = useState(meRow?.avatar_color || null);
@@ -76,13 +92,14 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   };
   const [fontScale, setFontScale] = useState(getFontScale);
   // Kapitel der Einstellungen (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  const editChap = useChapters("settings", [
+  // Die Leiste folgt der Reihenfolge der Karten (per Ziehen sortierbar, 442.17)
+  const editChap = useChapters("settings", chaptersInOrder([
     { id: "profil", label: t("Profil") },
     { id: "aussehen", label: t("Aussehen") },
     { id: "allgemein", label: t("Allgemein") },
     { id: "geraet", label: t("App-Verhalten") },
     { id: "konto", label: t("Konto & Hilfe") },
-  ]);
+  ], layoutByScreen.einstellungen.order, (id) => id));
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackCat, setFeedbackCat] = useState("bug");
   const [feedbackMsg, setFeedbackMsg] = useState("");
@@ -183,6 +200,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     // geloescht, also Reihenfolge, Spalte UND ausgeblendete Karten - der
     // lokale Stand der drei Haken muss daher mitziehen, sonst zeigt die
     // Liste darueber bis zum naechsten Neuaufbau noch den alten Stand.
+    clearLocalCardLayout();
     Object.values(layoutByScreen).forEach((api) => api.clearLocal());
     setColor(null);
     setThemeKey("green");
@@ -216,8 +234,8 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             die Karten-Sektion erst unterhalb der hoechsten Spalte der
             ersten Grid-Zeile an (siehe "CSS Grid cross-column height
             coupling" in CLAUDE.md). */}
-        <div className="pf-edit-main">
-        <Chap id="profil" c={editChap}>
+        <SortableCards layout={layoutByScreen.einstellungen} chapters={editChap} undoToast={toast}>
+        <CardItem id="profil" chap="profil">
         <section className="stat-block">
           <div className="stat-block-head"><h3><User size={17} /> {t("Profil")}</h3></div>
           <label className="field-label" htmlFor="pnick">{t("Nickname")}</label>
@@ -274,7 +292,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             </>
           )}
         </section>
-        </Chap>
+        </CardItem>
 
         {/* Clubs (Tag im Profil): erscheint nur, wenn die Club-Tabellen existieren; ohne Club ist der Normalfall */}
 
@@ -283,7 +301,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             Auswahl fuer 'Meine Kugel' und 'Skin'"). Vorher stand die Kugelfarbe
             links bei den Profilangaben und das Design ganz rechts in der
             Seitenspalte, dazwischen Sprache, Karten usw. */}
-        <Chap id="aussehen" c={editChap}>
+        <CardItem id="aussehen" chap="aussehen">
         <section className="stat-block">
           <div className="stat-block-head">
             <h3><Palette size={17} /> {t("Aussehen")}</h3>
@@ -358,11 +376,8 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
           )}
           <FontScaleSlider value={fontScale} onChange={setFontScale} />
         </section>
-        </Chap>
+        </CardItem>
 
-        </div>
-
-        <div className="pf-edit-side">
           {/* Drei Karten statt acht (Nutzer-Feedback 2026-09-30: "pruefe ob
               sich die anderen Karten zusammenfassen lassen"): was das KONTO
               betrifft (Sprache, Startseite), was nur DIESES GERAET betrifft
@@ -370,7 +385,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               Konto & Hilfe (Anmeldung, Feedback, Tickets, Abmelden). Alle
               Erklaertexte stehen hinter Info-Knoepfen, breite Textknoepfe sind
               runde Symbolknoepfe mit Namen in title/aria-label. */}
-          <Chap id="allgemein" c={editChap}>
+          <CardItem id="allgemein" chap="allgemein">
           <section className="stat-block">
             <div className="stat-block-head"><h3><SlidersHorizontal size={17} /> {t("Allgemein")}</h3></div>
             <div className="lang-row compact">
@@ -398,10 +413,11 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 {t("Statt einer festen Startseite öffnet die App die Seite, auf der du zuletzt warst.")}
               </InfoButton>
             </div>
+            <CardOrderReset layouts={layoutByScreen} onReset={resetScreenOrder} />
           </section>
-          </Chap>
+          </CardItem>
 
-          <Chap id="geraet" c={editChap}>
+          <CardItem id="geraet" chap="geraet">
           <section className="stat-block">
             <div className="stat-block-head"><h3><Smartphone size={17} /> {t("App-Verhalten")}</h3></div>
             {/* Standard ist an - waehrend eines Matches liegt das Handy meist
@@ -503,7 +519,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               );
             })()}
           </section>
-          </Chap>
+          </CardItem>
 
           {/* Konto und Support. Bis 2026-09-25 waren "Anmeldung & Sicherheit",
               "Feedback" und "Meine Tickets" frei anordenbare Karten auf dem
@@ -511,7 +527,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               Zeilen EINER Karte - mit "Verwaltung"/"Abmelden" als runden
               Symbolknoepfen darunter (aus den Einstellungen herausfuehrende
               Aktionen stehen am Ende). */}
-          <Chap id="konto" c={editChap}>
+          <CardItem id="konto" chap="konto">
           <section className="stat-block">
             <div className="stat-block-head"><h3><UserCog size={17} /> {t("Konto & Hilfe")}</h3></div>
             <PasswordSection toast={toast} />
@@ -587,13 +603,12 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 aria-label={t("Abmelden")} title={t("Abmelden")}><LogOut size={18} /></button>
             </div>
           </section>
-          </Chap>
-        </div>
+          </CardItem>
+        </SortableCards>
         </div>
 
-      {/* Die Karten-Liste (Reihenfolge, Spalte, Sichtbarkeit) ist entfallen: mit Segment-Leiste und breiteren Karten
-          braucht es sie nicht mehr. Ausgeblendet wird weiter direkt an der Karte (Kartenmenue), zurueckgeholt
-          ueber "Alle Karten einblenden" ganz unten auf dem Bildschirm. */}
+      {/* Die Karten-Liste (Reihenfolge, Spalte, Sichtbarkeit) ist entfallen. Seit 442.17 wird auf jedem Bildschirm direkt an der Karte
+          verschoben (Ziehen, widgets/SortableCards.jsx); den Standard holt "Kartenreihenfolge" unter Allgemein zurueck. */}
 
         {/* Fussleiste: "Zurücksetzen" als Symbolknopf (die Erklaerung, was
             genau zurueckgesetzt wird, im Info-Knopf) und die Kontoloeschung als

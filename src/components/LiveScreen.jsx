@@ -6,9 +6,9 @@ import { useLocations } from "../lib/locationStore";
 import ChallengeCard from "./ChallengeCard";
 import ImprintFooter from "./widgets/ImprintFooter";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
-import CardSlot from "./widgets/CardSlot";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
 import CardMenuButton from "./widgets/CardMenuButton";
-import VenueList, { VenueProvider, PingBlock, VenueSearch, VenueQuick } from "./widgets/VenueList";
+import VenuePlacesCard, { VenueProvider, PingBlock, VenueSearch, VenueQuick, VenueLiveCard, VenuePlanCard, VenueEmptyHint } from "./widgets/VenueList";
 import LocationReview from "./widgets/LocationReview";
 import { useCardLayout } from "../lib/useCardLayout";
 
@@ -52,7 +52,7 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
     return () => { clearTimeout(id); save(); };
   });
 
-  // Sichtbarkeit der Duell-Karte (Einstellungen -> Karten, oder im Kartenmenue hier)
+  // Reihenfolge der Karten unter Ping/Suche/Schnellaktionen (per Ziehen, widgets/SortableCards.jsx) und Sichtbarkeit der Duell-Karte
   const cards = useCardLayout("live", me.card_layout, onSetCardLayout, toast);
 
   // Ortsvorschlaege der Duelle (eigene Abfrage, damit ein Fehlen der Migration 2026-10-28b nichts anderes stoert)
@@ -108,8 +108,10 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
         <VenueSearch />
         <VenueQuick />
 
+        <VenueEmptyHint />
+        <SortableCards layout={cards} undoToast={toast}>
         {showDuelle && (
-          <CardSlot order={10}>
+          <CardItem id="duelle">
             <section className="stat-block duel-card">
               <div className="stat-block-head">
                 <button type="button" className="duel-toggle as-btn" onClick={() => setDuelOpen((v) => !v)} aria-expanded={duelOpen}
@@ -130,11 +132,13 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
                 <div className="collapsible-inner">{duelleBody}</div>
               </div>
             </section>
-          </CardSlot>
+          </CardItem>
         )}
-
-        <VenueList />
-        <LocationReview me={me} players={players} toast={toast} />
+        <CardItem id="liveJetzt"><VenueLiveCard /></CardItem>
+        <CardItem id="planungen"><VenuePlanCard /></CardItem>
+        <CardItem id="orte"><VenuePlacesCard /></CardItem>
+        <CardItem id="lokalPruefung"><LocationReview me={me} players={players} toast={toast} /></CardItem>
+        </SortableCards>
         <ShowAllCardsButton hiddenCount={cards.hiddenCount} onShowAll={cards.showAll} />
         <ImprintFooter />
       </div>

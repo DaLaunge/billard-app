@@ -4516,3 +4516,14 @@ span.ws-b-av { cursor: default; }
   font-size: calc(14px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
 .pf-phone svg { color: var(--accent); }
 .pf-phone:hover { color: var(--accent); }
+
+/* Verschiebbare Karten auf allen Bildschirmen (442.17, widgets/SortableCards.jsx): EINE Flex-Liste, der Gap ist der einzige Abstand.
+   Leere Huellen (Karte rendert nichts, z.B. Club-Post ohne offene Post) und Karten eines nicht gezeigten Kapitels nehmen keinen Platz
+   und keinen Gap. Eingabefelder bleiben trotz user-select:none der Huelle markierbar (iOS liess sonst nicht hineintippen). */
+.card-list { display: flex; flex-direction: column; gap: var(--card-gap); min-width: 0; }
+.card-list > .sortable-card > * { margin-top: 0; margin-bottom: 0; }
+.card-list > .sortable-card:empty, .sortable-card.off { display: none; }
+.sortable-card input, .sortable-card textarea, .sortable-card [contenteditable="true"] { user-select: text; -webkit-user-select: text; }
+.screen > .card-list { margin-top: var(--card-gap); }
+.screen-stack > .card-list, .pf-edit-layout > .card-list, .clubs-screen > .card-list { margin-top: 0; }
+.admin-grid > .card-list .stat-block { margin-bottom: 0; }

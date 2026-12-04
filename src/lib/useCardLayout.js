@@ -3,6 +3,7 @@ import { t } from "./i18n";
 import {
   normalizeCardOrder, normalizeCardColumns, normalizeHiddenCards,
   mergeCardLayout, moveInOrder, screenCards, screenColumns, splitCardColumns, groupOrder, screenUnits, deckColumn,
+  defaultCardOrder, localCardLayout,
 } from "./cardLayout";
 
 /* Karten-Anordnung + Sichtbarkeit EINES Bildschirms - der gemeinsame
@@ -42,7 +43,8 @@ import {
    den Einstellungen liegt der Schalter zum Zurueckschalten ohnehin direkt
    unter dem Finger. */
 export function useCardLayout(screen, cardLayout, onSetCardLayout, toast) {
-  const saved = cardLayout?.[screen];
+  // Ohne Eintrag am Profil gilt ein lokal gemerkter Stand (Bildschirm, den set_card_layout noch nicht kennt - siehe cardLayout.js)
+  const saved = cardLayout?.[screen] ?? localCardLayout(screen);
   const [order, setOrder] = useState(() => normalizeCardOrder(saved, screen));
   const [columns, setColumns] = useState(() => normalizeCardColumns(saved, normalizeCardOrder(saved, screen), screen));
   // Ausblenden entfaellt seit 411.9: gespeicherte Ausblendungen werden ignoriert, alle Karten sind sichtbar.
@@ -108,6 +110,8 @@ export function useCardLayout(screen, cardLayout, onSetCardLayout, toast) {
     orderIndex: (id) => visibleOrder.indexOf(id),
     isHidden: (id) => hidden.has(id),
     hiddenCount: hidden.size,
+    // true, solange die Reihenfolge der Standard ist (Zuruecksetzen-Knopf je Bildschirm in den Einstellungen)
+    isDefault: order.join("|") === defaultCardOrder(screen).join("|"),
     canUndo: !!undoSnapshot,
     // Anordnung: einen Platz nach oben/unten (Einstellungen) bzw. eine
     // ganze neue Reihenfolge (Drag & Drop auf der Statistik).

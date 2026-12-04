@@ -10,11 +10,15 @@ import { useProfileExtras } from "../lib/useProfileExtras";
 import IdentityCard from "./widgets/IdentityCard";
 import ProfileHighlights from "./widgets/ProfileHighlights";
 import ImprintFooter from "./widgets/ImprintFooter";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
+import { useCardLayout } from "../lib/useCardLayout";
 
 /* MEINE IDENTITAET als eigener Bildschirm (Tab "profil", 417.5; vorher ein Modus von ProfilScreen): Kopfkarte, "Auf einen Blick" und
    die Kacheln zu den uebrigen Bereichen (Erfolge, Vorschau, Clubs, Einladen, Einstellungen). Die Einstellungen sind ein eigener Bildschirm. */
 export default function IdentityScreen({ nickname, matches, rangliste, players, challenges, achievementCounters, catalog, earnedBadges, meRow,
-  colorOf, badgeOf, photoOf, onOpenSettings, onPreview, onOpenAchievements, onOpenNumbers, onOpenClubs, onInvite, onOpenProfile }) {
+  colorOf, badgeOf, photoOf, onOpenSettings, onPreview, onOpenAchievements, onOpenNumbers, onOpenClubs, onInvite, onOpenProfile, onSetCardLayout, toast }) {
+  // "Auf einen Blick" und "Bereiche" lassen sich per Ziehen tauschen (442.17); die Identitaetskarte bleibt fest oben
+  const cards = useCardLayout("identitaet", meRow?.card_layout, onSetCardLayout, toast);
   const clubData = useClubData();
   const installPrompt = useInstallPrompt();
   const { liveExtras, playerObj } = useProfileExtras(nickname, matches, players, challenges, achievementCounters);
@@ -34,8 +38,12 @@ export default function IdentityScreen({ nickname, matches, rangliste, players, 
         <IdentityCard nickname={nickname} playerId={playerObj?.id} ownProfile best={bestDiscipline(myRows)} gesamt={gesamt}
           motto={playerObj?.motto} since={playerObj?.created_at} stats={stats} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
           onHeadClick={onOpenSettings} />
+        <SortableCards layout={cards} undoToast={toast}>
+        <CardItem id="highlights">
         <ProfileHighlights nickname={nickname} matches={matches} extras={liveExtras} catalog={catalog} earnedBadges={earnedBadges}
           onOpenNumbers={onOpenNumbers} onOpenProfile={onOpenProfile} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+        </CardItem>
+        <CardItem id="bereiche">
         <section className="stat-block pf-more">
           <div className="stat-block-head"><h3><User size={17} /> {t("Bereiche")}</h3></div>
           <div className="pf-identity-extra">
@@ -58,6 +66,8 @@ export default function IdentityScreen({ nickname, matches, rangliste, players, 
             </button>
           </div>
         </section>
+        </CardItem>
+        </SortableCards>
       </div>
       <ImprintFooter />
       {installPrompt.canShow && (
