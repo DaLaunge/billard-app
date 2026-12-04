@@ -1231,8 +1231,6 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .update-bar > span { display: block; height: 100%; width: 40%; background: var(--accent-ink); opacity: 0.8; }
 .update-bar.full > span { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .bp-amount { animation: bp-pop .35s ease-out; }
-  @keyframes bp-pop { 0% { transform: scale(.85); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
   .bp-pip.on { animation: ball-pop .3s ease-out; }
   .update-bar:not(.full) > span { animation: update-run 1.1s ease-in-out infinite; }
   .update-bar.full > span { animation: update-fill .5s ease-out; }
@@ -4369,12 +4367,24 @@ span.ws-b-av { cursor: default; }
 .wa-row .rt-info { flex: 0 0 auto; }
 
 /* Fleisstopf (BonusPotCard, 442.1) */
-.bp-hero { display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin: 0 0 10px; border-radius: 12px;
-  background: var(--accent-soft); border: 1px solid var(--accent-line); }
-.bp-amount { font-size: calc(38px * var(--fs, 1)); font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
-.bp-hero-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-.bp-hero-text b { font-size: calc(14px * var(--fs, 1)); }
-.bp-hero-text span { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.jp-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 14px 6px 6px; border-radius: 14px; border: 1.5px solid var(--accent-line);
+  background: var(--accent-soft); color: var(--ivory); font: inherit; text-align: left; cursor: pointer; position: relative; }
+.jp-btn.open { margin-bottom: 10px; }
+.jp-svg { flex: 0 0 auto; width: 88px; height: auto; overflow: visible; position: relative; z-index: 3; }
+.jp-fly { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.jp-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.15; }
+.jp-amount { font-size: calc(38px * var(--fs, 1)); font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.jp-sub { font-size: calc(13px * var(--fs, 1)); font-weight: 700; color: var(--ivory-dim); }
+.jp-chev { flex: 0 0 auto; color: var(--accent); transition: transform .25s ease; }
+.jp-chev.open { transform: rotate(180deg); }
+.bp-payday { margin: 0 0 10px; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+@media (prefers-reduced-motion: no-preference) {
+  .jp-btn:not(.burst):not(.open) .jp-rest.wobble { animation: jp-wobble 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+  .jp-btn.burst .jp-amount { animation: bb-pop .5s ease-out .2s both; }
+  .jp-btn.burst .jp-svg { animation: jp-shake .35s ease-out; }
+}
+@keyframes jp-wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-9deg); } 86% { transform: rotate(6deg); } 93% { transform: rotate(-3deg); } }
+@keyframes jp-shake { 0% { transform: translateY(0); } 30% { transform: translateY(3px); } 60% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
 .bp-how { margin: 0 0 10px; }
 .bp-how-title { font-size: calc(14px * var(--fs, 1)); font-weight: 700; color: var(--accent); margin: 0 0 6px; }
 .bp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }

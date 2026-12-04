@@ -105,7 +105,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | Z-01 | Netzwerk: keine Antworten ≠ 2xx in allen obigen Abläufen | ✅ |
 | Z-02 | Konsole: keine Fehler außer 12.1 | ✅ |
 | Z-03 | Seitenübergänge | ⚠️ nicht prüfbar, Pane spielt keine Animationen |
-| Z-05 | Sprache: `node scripts/checkI18n.mjs` sauber, geprüfte Abläufe auch auf Englisch angesehen | ✅ 442.3 (Jackpot-Karte, Info, Tutorial, Neuigkeiten; vorher 9 fehlende Übersetzungen und 11 doppelte Schlüssel behoben) |
+| Z-05 | Sprache: `node scripts/checkI18n.mjs` sauber, geprüfte Abläufe auch auf Englisch angesehen | ✅ 442.14 (Jackpot zugeklappt/aufgeklappt DE+EN); 442.3 (Jackpot-Karte, Info, Tutorial, Neuigkeiten; vorher 9 fehlende Übersetzungen und 11 doppelte Schlüssel behoben) |
 | Z-04 | Update-Mechanik, Service Worker, Push, Wake Lock | ⏭️ Produktionsbuild/Gerät nötig |
 
 ## 12. Gefundene Fehler

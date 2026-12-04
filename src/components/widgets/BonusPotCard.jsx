@@ -7,6 +7,7 @@ import { loadBonusPot, monthOf, monthStartMs, BONUS_CAP, BONUS_MIN, BONUS_PER_OP
 import Ball from "../Ball";
 import CardMenuButton from "./CardMenuButton";
 import InfoButton from "./InfoButton";
+import JackpotButton from "./JackpotButton";
 import NickClubTag from "./NickClubTag";
 
 // Wie viele Spieler die Liste zeigt, bevor sie "+ n weitere" sagt
@@ -35,6 +36,7 @@ const dayName = (ms) => new Date(ms + 12 * 3600000)
 export default function BonusPotCard({ players, matches, rangliste, me, colorOf, badgeOf, photoOf, onOpenProfile, onHide }) {
   const [data, setData] = useState(undefined);   // undefined = laedt, null = Tabellen fehlen
   const [showPrev, setShowPrev] = useState(false);
+  const [open, setOpen] = useState(false);   // Details erst nach dem Antippen (442.14)
   const nMatches = matches?.length || 0;
   useEffect(() => {
     let alive = true;
@@ -138,13 +140,11 @@ export default function BonusPotCard({ players, matches, rangliste, me, colorOf,
         </div>
       </div>
 
-      <div className="bp-hero">
-        <div className="bp-amount" key={pool.toFixed(1)}>{view ? fmtRating(pool) : "…"}</div>
-        <div className="bp-hero-text">
-          <b>{t("Punkte im Jackpot")}</b>
-          <span>{t("Verteilt am {day}", { day: dayName(payDay) })}{daysLeft > 0 ? " · " + (daysLeft === 1 ? t("letzter Tag") : t("noch {n} Tage", { n: daysLeft })) : ""}</span>
-        </div>
-      </div>
+      <JackpotButton amount={view ? pool : null} label={(v) => fmtRating(v)} open={open} onToggle={setOpen} />
+
+      <div className={"collapsible" + (open ? " open" : "")} inert={open ? undefined : ""}>
+      <div className="collapsible-inner bp-details">
+      <p className="bp-payday">{t("Verteilt am {day}", { day: dayName(payDay) })}{daysLeft > 0 ? " · " + (daysLeft === 1 ? t("letzter Tag") : t("noch {n} Tage", { n: daysLeft })) : ""}</p>
 
       <div className="bp-how">
         <div className="bp-how-title">{t("So holst du dir Punkte")}</div>
@@ -258,6 +258,8 @@ export default function BonusPotCard({ players, matches, rangliste, me, colorOf,
           </div>
         </>
       )}
+      </div>
+      </div>
     </section>
   );
 }
