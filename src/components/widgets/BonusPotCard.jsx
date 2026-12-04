@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { PiggyBank, Hourglass, Users, ArrowRight, ChevronDown, CalendarCheck, Shuffle, Gift, TrendingUp } from "lucide-react";
+import { PiggyBank, Hourglass, Users, ArrowRight, ChevronDown, CalendarCheck, Shuffle, Gift, TrendingUp, Moon, AlertTriangle } from "lucide-react";
 import { t, getLang } from "../../lib/i18n";
 import { initials, fmtRating } from "../../lib/format";
 import { useRevealOnScroll } from "../../lib/useRevealOnScroll";
@@ -14,8 +14,14 @@ const SHOW = 10;
 // Ein Jackpot fuer alle (442.5): Topf und Vorschau stehen unter der Wertung "Gesamt"
 const slot = "Gesamt";
 
+// Verfall wie in der Engine (GRACE 30 Tage, Halbwertszeit 400 Tage, nur ueber 500)
+const GRACE_DAYS = 30, HALF_DAYS = 400, DAY = 86400000;
+const decayF = (days) => Math.pow(0.5, Math.max(0, days - GRACE_DAYS) / HALF_DAYS);
+const INACTIVE_SHOW = 5;
+
 // Kleine Anteile (der Topf ist am Monatsanfang klein) mit zwei Stellen, sonst stuende "+0,0" da
 const fmt2 = (v) => v.toLocaleString(getLang() === "en" ? "en-US" : "de-AT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const minus = (v) => (v > 0 && v < 0.005 ? "< −" + fmt2(0.01) : v < 0.1 ? "−" + fmt2(v) : "−" + fmtRating(v));
 const plus = (v) => (v > 0 && v < 0.005 ? "< +" + fmt2(0.01) : v > 0 && v < 0.1 ? "+" + fmt2(v) : "+" + fmtRating(v));
 
 const monthName = (monthStr) => new Date(monthStartMs(monthStr) + 12 * 3600000)
@@ -26,7 +32,7 @@ const dayName = (ms) => new Date(ms + 12 * 3600000)
 /* Jackpot (Statistik, Kapitel "Woche"): wie gross der Topf dieses Monats ist und wer am Ersten wie viel
    bekommen wuerde. Alles rechnet die Datenbank (supabase/2026-12-05d_jackpot_einer.sql, lib/activityBonus.js);
    die Zahlen hier sind der Stand der letzten Neuberechnung (jedes Match und jede Nacht). */
-export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, photoOf, onOpenProfile, onHide }) {
+export default function BonusPotCard({ players, matches, rangliste, me, colorOf, badgeOf, photoOf, onOpenProfile, onHide }) {
   const [data, setData] = useState(undefined);   // undefined = laedt, null = Tabellen fehlen
   const [showPrev, setShowPrev] = useState(false);
   const nMatches = matches?.length || 0;
@@ -72,6 +78,26 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
     return [...cnt].filter(([, n]) => n >= BONUS_PER_OPP)
       .map(([k]) => k.split("+").map((id) => nickOf.get(id)).filter(Boolean).join(" & ")).filter(Boolean);
   }, [matches, me?.id, cur, nickOf]);
+
+  // Wer gerade in den Jackpot einzahlt: Gesamt-Rating ueber 500 und seit mehr als 30 Tagen kein Match.
+  // rangliste.rating enthaelt den Verfall bis jetzt; daraus rueckwaerts der Stand am Monatsersten (bzw. am Tag,
+  // an dem der Verfall begann) - die Differenz ist, was dieser Spieler diesen Monat schon eingezahlt hat.
+  const decayInfo = useMemo(() => {
+    const now = Date.now(), ms = monthStartMs(cur);
+    const rows = (rangliste || []).filter((r) => r.discipline === "Gesamt" && r.letzte_partie);
+    const payers = [];
+    let meRow = null;
+    for (const r of rows) {
+      const L = Date.parse(r.letzte_partie), days = (now - L) / DAY, rating = Number(r.rating);
+      if (r.nickname === me?.nickname) meRow = { days: Math.floor(days), rating };
+      if (!(rating > 500) || days <= GRACE_DAYS) continue;
+      const anchor = 500 + (rating - 500) / decayF(days);
+      const start = 500 + (anchor - 500) * decayF((Math.max(ms, L) - L) / DAY);
+      payers.push({ nick: r.nickname, days: Math.floor(days), paid: Math.max(0, start - rating) });
+    }
+    payers.sort((a, b) => (b.paid - a.paid) || a.nick.localeCompare(b.nick));
+    return { payers, meRow };
+  }, [rangliste, cur, me?.nickname]);
 
   const listRef = useRevealOnScroll([view?.people.length || 0]);
   if (data === null) return null;   // Migration fehlt
@@ -189,6 +215,34 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
           {inPot.length > SHOW && waiting.length > 0 ? " · " : ""}
           {waiting.length > 0 ? (waiting.length === 1 ? t("1 Spieler knapp davor") : t("{n} Spieler knapp davor", { n: waiting.length })) : ""}
         </p>
+      )}
+
+      {decayInfo.meRow && decayInfo.meRow.rating > 500 && decayInfo.meRow.days >= GRACE_DAYS - 10 && (
+        <p className="bp-warn">
+          <AlertTriangle size={16} />
+          <span>{decayInfo.meRow.days > GRACE_DAYS
+            ? t("Dein letztes Match ist {n} Tage her: du zahlst gerade selbst in den Jackpot ein. Ein Match stoppt das sofort.", { n: decayInfo.meRow.days })
+            : t("Dein letztes Match ist {n} Tage her. Ab {grace} Tagen ohne Match zahlst du in den Jackpot ein.", { n: decayInfo.meRow.days, grace: GRACE_DAYS })}</span>
+        </p>
+      )}
+
+      {decayInfo.payers.length > 0 && (
+        <div className="bp-payers">
+          <div className="bp-how-title"><Moon size={15} /> {t("Wer gerade einzahlt")}</div>
+          <p className="bp-payers-note">{t("Wer über {grace} Tage kein Match spielt, verliert Punkte über 500 – sie landen im Jackpot.", { grace: GRACE_DAYS })}</p>
+          <ul className="wa-list bp-list">
+            {decayInfo.payers.slice(0, INACTIVE_SHOW).map((p) => (
+              <li key={"pay" + p.nick} className="wa-row">
+                <div className="wa-main"><div className="wa-people">{person(p)}</div></div>
+                <span className="bp-weight">{t("{n} Tage inaktiv", { n: p.days })}</span>
+                <span className="wa-val bp-val bp-minus">{minus(p.paid)}</span>
+              </li>
+            ))}
+          </ul>
+          {decayInfo.payers.length > INACTIVE_SHOW && (
+            <p className="bp-more">{t("+ {n} weitere inaktive Spieler", { n: decayInfo.payers.length - INACTIVE_SHOW })}</p>
+          )}
+        </div>
       )}
 
       {view?.prevPool && prevTotal > 0 && (

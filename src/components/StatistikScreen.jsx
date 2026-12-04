@@ -795,7 +795,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const { parts: deckParts, anchor: deckAnchor } = foldedDeck(cards.visibleOrder, LEADERBOARD_IDS);
   const cardsById = {
     fleissTopf: (
-      <BonusPotCard players={players} matches={matches} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+      <BonusPotCard players={players} matches={matches} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
         onOpenProfile={onOpenProfile} {...cardHide("fleissTopf")} />
     ),
     wochenAuszeichnungen: (

@@ -4399,6 +4399,13 @@ span.ws-b-av { cursor: default; }
 .bp-me-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; font-size: calc(13px * var(--fs, 1)); }
 .bp-me-text b { font-size: calc(14px * var(--fs, 1)); }
 .bp-next { color: var(--accent); font-weight: 700; }
+.bp-warn { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; padding: 8px 10px; border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ivory); font-size: calc(13px * var(--fs, 1)); line-height: 1.35; }
+.bp-warn svg { flex: 0 0 auto; color: var(--warn); margin-top: 1px; }
+.bp-payers { margin-top: 12px; }
+.bp-payers .bp-how-title { display: flex; align-items: center; gap: 6px; }
+.bp-payers-note { margin: 0 0 4px; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.bp-minus { color: var(--ivory-dim); }
 .bp-capped { color: var(--ivory-dim); font-size: calc(12px * var(--fs, 1)); }
 .bp-weight { flex: 0 0 auto; min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); white-space: nowrap; }
 .bp-val { min-width: 48px; text-align: right; color: var(--accent); }
