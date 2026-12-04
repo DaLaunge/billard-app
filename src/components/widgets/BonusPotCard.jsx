@@ -105,7 +105,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
           <CardMenuButton onHide={onHide} />
           <InfoButton title={t("Jackpot")}>
             {t("Wer länger als 30 Tage kein Match spielt, verliert langsam Rating-Punkte über 500. Diese Punkte verschwinden nicht, sie kommen in den Jackpot.")}
-            {" "}{t("Am 1. jedes Monats wird der Jackpot an alle verteilt, die im Monat davor fleißig gespielt haben: nach der Zahl der Matches, höchstens {opp} gegen denselben Gegner und höchstens {cap} insgesamt. Dabei ist, wer mindestens {min} Matches hat. Jeder bekommt höchstens {max} Punkte; was übrig bleibt, wandert in den nächsten Monat.",
+            {" "}{t("An jedem Monatsersten wird der Jackpot an alle verteilt, die im Monat davor mindestens {min} Matches gespielt haben. Wer mehr spielt, bekommt mehr: es zählen bis zu {cap} Matches im Monat, davon höchstens {opp} gegen denselben Gegner. Jeder bekommt höchstens {max} Punkte; was übrig bleibt, wandert in den nächsten Monat.",
               { opp: BONUS_PER_OPP, cap: BONUS_WEIGHT_CAP, min: BONUS_MIN, max: BONUS_CAP })}
             {" "}{t("Es gibt einen Jackpot für alle. Dein Anteil zählt voll für dein Gesamt-Rating und wird gleichmäßig auf die Disziplinen aufgeteilt, in denen du im Monat gespielt hast. Die Beträge in der Liste sind der Stand jetzt; der Jackpot kann bis zum Monatsende noch wachsen.")}
           </InfoButton>
@@ -132,9 +132,9 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
         <div className="bp-how-title">{t("So holst du dir Punkte")}</div>
         <ol className="bp-steps">
           <li><CalendarCheck size={18} /><span>{t("Spiel mindestens {n} Matches im Monat.", { n: BONUS_MIN })}</span></li>
-          <li><TrendingUp size={18} /><span>{t("Jedes weitere Match vergrößert deinen Anteil – bis {cap} Matches.", { cap: BONUS_WEIGHT_CAP })}</span></li>
-          <li><Shuffle size={18} /><span>{t("Wechsle die Gegner: gegen denselben zählen höchstens {opp}.", { opp: BONUS_PER_OPP })}</span></li>
-          <li><Gift size={18} /><span>{t("Am 1. kommen bis zu {max} Punkte auf dein Rating.", { max: BONUS_CAP })}</span></li>
+          <li><TrendingUp size={18} /><span>{t("Je mehr Matches du spielst, desto größer dein Anteil. Bis zu {cap} Matches im Monat zählen.", { cap: BONUS_WEIGHT_CAP })}</span></li>
+          <li><Shuffle size={18} /><span>{t("Spiel gegen verschiedene Gegner: pro Gegner zählen höchstens {opp} Matches im Monat.", { opp: BONUS_PER_OPP })}</span></li>
+          <li><Gift size={18} /><span>{t("An jedem Monatsersten kommt dein Anteil auf dein Rating – bis zu {max} Punkte.", { max: BONUS_CAP })}</span></li>
         </ol>
       </div>
 
@@ -156,7 +156,9 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
               ? <span className="bp-next">{t("Maximum erreicht – mehr geht diesen Monat nicht.")}</span>
               : toGo > 0 && shareFor(BONUS_MIN) > 0
                 ? <span className="bp-next">{t("Mit {n} Matches wären es jetzt schon ca. {pts}.", { n: BONUS_MIN, pts: plus(shareFor(BONUS_MIN)) })}</span>
-                : pool > 0 && nextGain > 0 && <span className="bp-next">{t("Dein nächstes Match bringt dir ca. {pts}.", { pts: plus(nextGain) })}</span>}
+                : pool > 0 && nextGain >= 0.005
+                  ? <span className="bp-next">{t("Dein nächstes Match bringt dir ca. {pts}.", { pts: plus(nextGain) })}</span>
+                  : <span className="bp-next">{t("Jedes weitere Match vergrößert deinen Anteil.")}</span>}
             {capped.length > 0 && myW < BONUS_WEIGHT_CAP && (
               <span className="bp-capped">{t("Gegen {names} zählt diesen Monat nichts mehr – neue Gegner bringen mehr.", { names: capped.join(", ") })}</span>
             )}
