@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { PiggyBank, Hourglass, Users, ArrowRight, ChevronDown } from "lucide-react";
+import { PiggyBank, Hourglass, Users, ArrowRight, ChevronDown, CalendarCheck, Shuffle, Gift, TrendingUp } from "lucide-react";
 import { t, getLang } from "../../lib/i18n";
 import { initials, fmtRating } from "../../lib/format";
 import { useRevealOnScroll } from "../../lib/useRevealOnScroll";
@@ -14,8 +14,9 @@ const SHOW = 10;
 // Ein Jackpot fuer alle (442.5): Topf und Vorschau stehen unter der Wertung "Gesamt"
 const slot = "Gesamt";
 
-// Anteile unter 0,05 wuerden als "+0,0" erscheinen - dann lieber "< 0,1"
-const plus = (v) => (v > 0 && v < 0.05 ? "< " + fmtRating(0.1) : "+" + fmtRating(v));
+// Kleine Anteile (der Topf ist am Monatsanfang klein) mit zwei Stellen, sonst stuende "+0,0" da
+const fmt2 = (v) => v.toLocaleString(getLang() === "en" ? "en-US" : "de-AT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plus = (v) => (v > 0 && v < 0.005 ? "< +" + fmt2(0.01) : v > 0 && v < 0.1 ? "+" + fmt2(v) : "+" + fmtRating(v));
 
 const monthName = (monthStr) => new Date(monthStartMs(monthStr) + 12 * 3600000)
   .toLocaleDateString(getLang() === "en" ? "en-US" : "de-AT", { month: "long", timeZone: "Europe/Vienna" });
@@ -55,6 +56,23 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
     return { pool, people, prevPool, prevPaid, computedAt };
   }, [data, cur, prev, nickOf]);
 
+  // Gegner, gegen die diesen Monat nichts mehr zaehlt (wie die Datenbank: je Gegner bzw. Gegnerpaar hoechstens 3)
+  const capped = useMemo(() => {
+    if (!me?.id || !matches?.length) return [];
+    const from = monthStartMs(cur), cnt = new Map();
+    for (const m of matches) {
+      if (!m.confirmed || m.walkover || Date.parse(m.played_at) < from) continue;
+      if (m.score1 === m.score2 && !m.winner_stays_session_id) continue;
+      const a = [m.player1_id, m.player1b_id].filter(Boolean), b = [m.player2_id, m.player2b_id].filter(Boolean);
+      const opp = a.includes(me.id) ? b : b.includes(me.id) ? a : null;
+      if (!opp) continue;
+      const key = [...opp].sort().join("+");
+      cnt.set(key, (cnt.get(key) || 0) + 1);
+    }
+    return [...cnt].filter(([, n]) => n >= BONUS_PER_OPP)
+      .map(([k]) => k.split("+").map((id) => nickOf.get(id)).filter(Boolean).join(" & ")).filter(Boolean);
+  }, [matches, me?.id, cur, nickOf]);
+
   const listRef = useRevealOnScroll([view?.people.length || 0]);
   if (data === null) return null;   // Migration fehlt
 
@@ -65,6 +83,12 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
   const payDay = monthStartMs(cur, 1);
   const daysLeft = Math.max(0, Math.ceil((payDay - Date.now()) / 86400000));
   const prevTotal = view?.prevPaid.reduce((s, p) => s + p.amount, 0) || 0;
+  // Was ein weiteres Match dir jetzt bringen wuerde (Stand jetzt; der Topf waechst noch)
+  const myW = mine?.weight || 0;
+  const othersW = inPot.filter((p) => p.id !== me?.id).reduce((s, p) => s + p.weight, 0);
+  const shareFor = (w) => (w >= BONUS_MIN && pool > 0 ? Math.min(BONUS_CAP, (pool * w) / (othersW + w)) : 0);
+  const nextGain = myW < BONUS_WEIGHT_CAP ? shareFor(myW + 1) - shareFor(myW) : 0;
+  const toGo = Math.max(0, BONUS_MIN - myW);
 
   const person = (p) => (
     <button type="button" className="rt-holder-btn wa-person" onClick={() => onOpenProfile(p.nick)}>
@@ -104,14 +128,40 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
         </div>
       </div>
 
-      {view && (
-        <p className={"bp-mine" + (mine?.ok ? " in" : "")}>
-          {mine?.ok
-            ? t("Du bist dabei: Stand jetzt {pts} Punkte für dich.", { pts: plus(mine.amount) })
-            : mine
-              ? (BONUS_MIN - mine.weight === 1 ? t("Noch 1 Match, dann bist du dabei.") : t("Noch {n} Matches, dann bist du dabei.", { n: BONUS_MIN - mine.weight }))
-              : t("Spiel in diesem Monat {n} Matches, dann bist du dabei.", { n: BONUS_MIN })}
-        </p>
+      <div className="bp-how">
+        <div className="bp-how-title">{t("So holst du dir Punkte")}</div>
+        <ol className="bp-steps">
+          <li><CalendarCheck size={18} /><span>{t("Spiel mindestens {n} Matches im Monat.", { n: BONUS_MIN })}</span></li>
+          <li><TrendingUp size={18} /><span>{t("Jedes weitere Match vergrößert deinen Anteil – bis {cap} Matches.", { cap: BONUS_WEIGHT_CAP })}</span></li>
+          <li><Shuffle size={18} /><span>{t("Wechsle die Gegner: gegen denselben zählen höchstens {opp}.", { opp: BONUS_PER_OPP })}</span></li>
+          <li><Gift size={18} /><span>{t("Am 1. kommen bis zu {max} Punkte auf dein Rating.", { max: BONUS_CAP })}</span></li>
+        </ol>
+      </div>
+
+      {view && me && (
+        <div className={"bp-me" + (myW >= BONUS_MIN ? " in" : "")}>
+          <div className="bp-pips" role="img" aria-label={t("{n} von {cap} Matches gezählt", { n: myW, cap: BONUS_WEIGHT_CAP })}>
+            {Array.from({ length: BONUS_WEIGHT_CAP }, (_, i) => (
+              <span key={i} className={"bp-pip" + (i < myW ? " on" : "") + (i === BONUS_MIN - 1 ? " goal" : "")} />
+            ))}
+          </div>
+          <div className="bp-me-text">
+            <b>{t("{n} von {cap} Matches gezählt", { n: myW, cap: BONUS_WEIGHT_CAP })}</b>
+            <span>
+              {toGo > 0
+                ? (toGo === 1 ? t("Noch 1 Match, dann bist du dabei.") : t("Noch {n} Matches, dann bist du dabei.", { n: toGo }))
+                : t("Du bist dabei: Stand jetzt {pts} Punkte für dich.", { pts: plus(mine.amount) })}
+            </span>
+            {myW >= BONUS_WEIGHT_CAP
+              ? <span className="bp-next">{t("Maximum erreicht – mehr geht diesen Monat nicht.")}</span>
+              : toGo > 0 && shareFor(BONUS_MIN) > 0
+                ? <span className="bp-next">{t("Mit {n} Matches wären es jetzt schon ca. {pts}.", { n: BONUS_MIN, pts: plus(shareFor(BONUS_MIN)) })}</span>
+                : pool > 0 && nextGain > 0 && <span className="bp-next">{t("Dein nächstes Match bringt dir ca. {pts}.", { pts: plus(nextGain) })}</span>}
+            {capped.length > 0 && myW < BONUS_WEIGHT_CAP && (
+              <span className="bp-capped">{t("Gegen {names} zählt diesen Monat nichts mehr – neue Gegner bringen mehr.", { names: capped.join(", ") })}</span>
+            )}
+          </div>
+        </div>
       )}
 
       {view && pool <= 0 && inPot.length > 0 && (
@@ -124,10 +174,7 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
         <ul className="wa-list bp-list" ref={listRef}>
           {inPot.slice(0, SHOW).map((p) => (
             <li key={p.id} className={"wa-row reveal" + (p.id === me?.id ? " mine" : "")}>
-              <div className="wa-main">
-                <div className="wa-people">{person(p)}</div>
-                <div className="bp-bar" aria-hidden="true"><span style={{ width: `${Math.round((p.weight / BONUS_WEIGHT_CAP) * 100)}%` }} /></div>
-              </div>
+              <div className="wa-main"><div className="wa-people">{person(p)}</div></div>
               <span className="bp-weight">{p.weight === 1 ? t("1 Match") : t("{n} Matches", { n: p.weight })}</span>
               <span className="wa-val bp-val">{pool > 0 ? plus(p.amount) : "–"}</span>
             </li>
