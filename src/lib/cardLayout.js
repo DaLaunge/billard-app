@@ -112,7 +112,7 @@ export const CARD_SCREENS = [
       // die Karte von normalizeCardOrder() hinten angehaengt.
       // Fleisstopf (442.1, Nutzer: "prominent anzeigen"): ganz oben, und dank front: true auch in bestehenden
       // Layouts oben eingefuegt statt hinten angehaengt (normalizeCardOrder).
-      { id: "fleissTopf", label: "Fleißtopf", col: "middle", front: true },
+      { id: "fleissTopf", label: "Jackpot", col: "middle", front: true },
       { id: "wochenAuszeichnungen", label: "Auszeichnungen der Woche", col: "middle" },
       { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
       { id: "letzteMatches", label: "Letzte Matches", col: "middle" },

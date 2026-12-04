@@ -84,11 +84,11 @@ export default function BonusPotCard({ players, matches, me, colorOf, badgeOf, p
   return (
     <section className="stat-block bp-card" data-tour="bonus-pot">
       <div className="stat-block-head">
-        <h3><PiggyBank size={17} /> <span className="stat-block-title-text">{t("Fleißtopf")}</span></h3>
+        <h3><PiggyBank size={17} /> <span className="stat-block-title-text">{t("Jackpot")}</span></h3>
         <div className="stat-block-head-actions">
           <CardMenuButton onHide={onHide} />
-          <InfoButton title={t("Fleißtopf")}>
-            {t("Wer länger als 30 Tage kein Match spielt, verliert langsam Rating-Punkte über 500. Diese Punkte verschwinden nicht, sie kommen in den Fleißtopf.")}
+          <InfoButton title={t("Jackpot")}>
+            {t("Wer länger als 30 Tage kein Match spielt, verliert langsam Rating-Punkte über 500. Diese Punkte verschwinden nicht, sie kommen in den Jackpot.")}
             {" "}{t("Am 1. jedes Monats wird der Topf an alle verteilt, die im Monat davor fleißig gespielt haben: nach der Zahl der Matches, höchstens {opp} gegen denselben Gegner und höchstens {cap} insgesamt. Dabei ist, wer mindestens {min} Matches hat. Jeder bekommt höchstens {max} Punkte; was übrig bleibt, wandert in den nächsten Monat.",
               { opp: BONUS_PER_OPP, cap: BONUS_WEIGHT_CAP, min: BONUS_MIN, max: BONUS_CAP })}
             {" "}{t("Jede Wertung (Gesamt, Einzel, Doppel, jede Disziplin) hat ihren eigenen Topf. Die Beträge in der Liste sind der Stand jetzt; der Topf kann bis zum Monatsende noch wachsen.")}

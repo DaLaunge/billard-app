@@ -93,7 +93,7 @@ export const TUTORIAL_STEPS = [
   },
   {
     id: "fleisstopf", icon: "stats", tab: "stats", target: '[data-tour="bonus-pot"]',
-    title: "Fleißtopf",
-    body: "Punkte, die durch Pausen verfallen, landen im Fleißtopf. Am Monatsersten wird er an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr. Hier siehst du, wie voll der Topf ist und wer gerade dabei ist.",
+    title: "Jackpot",
+    body: "Punkte, die durch Pausen verfallen, landen im Jackpot. Am Monatsersten wird er an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr. Hier siehst du, wie voll der Topf ist und wer gerade dabei ist.",
   },
 ];

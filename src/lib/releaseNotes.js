@@ -23,9 +23,9 @@ const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
   { version: "442.1", icon: "🐷",
-    items: ["Neu: der Fleißtopf. Punkte, die durch Pausen verfallen, verschwinden nicht mehr, sondern werden am Monatsersten an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr (höchstens 5 Punkte im Monat). Ganz oben in der Statistik siehst du, wie voll der Topf ist und wer gerade dabei ist.",
+    items: ["Neu: der Jackpot. Punkte, die durch Pausen verfallen, verschwinden nicht mehr, sondern werden am Monatsersten an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr (höchstens 5 Punkte im Monat). Ganz oben in der Statistik siehst du, wie voll der Topf ist und wer gerade dabei ist.",
       "Dafür wurden alle Ratings und der Verlauf neu berechnet; die Zahlen können sich deshalb leicht verändern."],
-    en: ["New: the activity pot. Points lost through breaks no longer disappear; on the 1st of each month they are shared among everyone who played at least 3 matches that month – the more you play, the more you get (at most 5 points a month). At the top of the statistics you can see how full the pot is and who is in right now.",
+    en: ["New: the jackpot. Points lost through breaks no longer disappear; on the 1st of each month they are shared among everyone who played at least 3 matches that month – the more you play, the more you get (at most 5 points a month). At the top of the statistics you can see how full the pot is and who is in right now.",
       "All ratings and the history were recalculated for this, so your numbers may shift slightly."] },
   { version: "441.1", icon: "⚠️", important: true,
     items: ["Wichtig: Die Rangliste hat sich geändert! Die Rating-Punkte werden nach einer neuen Methode gezählt: Jeder Sieg bringt Punkte, jede Niederlage kostet welche, und jedes Rating zählt ab dem ersten Spiel voll. Der Punkteverfall bleibt, ist aber nur noch halb so schnell (erst nach 30 Tagen ohne Match, nur über 500). Alle Ratings und der gesamte Verlauf wurden neu berechnet – deine Punkte und dein Platz können deshalb anders sein als vorher."],
