@@ -1,9 +1,10 @@
 /* ============================================================
-   AUSZEICHNUNGEN DER WOCHE (Idee 2026-12-02)
-   Jede Woche (Montag bis Sonntag, Wiener Kalendertag wie bei den
-   Aktivitaets-Erfolgen) werden aus den bestaetigten Matches ein paar
-   Auszeichnungen vergeben - am Montag beginnt alles von vorn, so hat auch
-   ein schwaecherer Spieler regelmaessig eine Chance, irgendwo oben zu stehen.
+   AUSZEICHNUNGEN DES MONATS (Idee 2026-12-02, bis 444.0 je Woche - Nutzer:
+   eine Woche ist zu kurz)
+   Jeden Kalendermonat (Wiener Kalendertag wie bei den Aktivitaets-Erfolgen)
+   werden aus den bestaetigten Matches ein paar Auszeichnungen vergeben - am
+   Monatsersten beginnt alles von vorn, so hat auch ein schwaecherer Spieler
+   regelmaessig eine Chance, irgendwo oben zu stehen.
    Rein clientseitig aus bereits geladenen Daten (matches, snapshots,
    rangliste), keine Abfrage, nichts wird gespeichert.
    Regeln: nur Matches ohne Gast/Ghost; Einzel UND Doppel zaehlen (ein Doppel
@@ -30,6 +31,14 @@ export const mondayOf = (day) => {
   const wd = new Date(day + "T12:00:00Z").getUTCDay(); // 0 = So
   return addDays(day, -((wd + 6) % 7));
 };
+/** Kalendermonat relativ zu heute: offset 0 = dieser Monat, -1 = letzter Monat ... */
+export function monthRange(offset = 0, now = Date.now()) {
+  const [y, m] = dayOf(now).split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + offset, 1, 12));
+  const last = new Date(Date.UTC(y, m + offset, 0, 12));
+  return { start: first.toISOString().slice(0, 10), end: last.toISOString().slice(0, 10) };
+}
+
 /** Woche relativ zu heute: offset 0 = diese Woche, -1 = letzte Woche ... */
 export function weekRange(offset = 0, now = Date.now()) {
   const start = addDays(mondayOf(dayOf(now)), 7 * offset);
@@ -39,7 +48,7 @@ export function weekRange(offset = 0, now = Date.now()) {
 // Namen der Auszeichnungen (deutsche i18n-Schluessel; Anzeige mit t()). Geteilt von WeeklyAwardsCard und BeamerView.
 export const AWARD_LABEL = {
   wins: "Siegeskönig", jump: "Größter Sprung", giant: "Riesentöter", streak: "Heißeste Serie",
-  shutout: "Zu-Null-König", games: "Dauerbrenner", social: "Geselligster", thriller: "Krimi der Woche",
+  shutout: "Zu-Null-König", games: "Dauerbrenner", social: "Geselligster", thriller: "Krimi des Monats",
 };
 
 const okPlayer = (p) => p && !p.is_guest && !p.is_ghost;
@@ -84,7 +93,7 @@ function top(map, minValue = 1) {
  */
 export function computeWeeklyAwards({ matches, snapshots, rangliste, players, members = null, offset = 0, now = Date.now() }) {
   const isIn = (n) => !members || members.has(n);
-  const { start, end } = weekRange(offset, now);
+  const { start, end } = monthRange(offset, now);
   const week = (matches || [])
     .filter((m) => { const d = dayOf(m.played_at); return d >= start && d <= end; })
     .filter((m) => [m.p1, m.p2, ...(m.player1b_id ? [m.p1b, m.p2b] : [])].every(okPlayer))
@@ -121,8 +130,8 @@ export function computeWeeklyAwards({ matches, snapshots, rangliste, players, me
   const oppCount = new Map();
   opps.forEach((set, n) => oppCount.set(n, set.size));
 
-  // Groesster Sprung: Gesamt-Rating am Ende der Woche (diese Woche: aktueller Stand) minus Stand vor dem Montag.
-  // Nur wer in der Woche gespielt hat - Verfall allein ist kein Sprung.
+  // Groesster Sprung: Gesamt-Rating am Monatsende (dieser Monat: aktueller Stand) minus Stand vor dem Monatsersten.
+  // Nur wer im Monat gespielt hat - Verfall allein ist kein Sprung.
   const ratingOn = snapshotIndex(snapshots);
   const idByNick = new Map((players || []).map((p) => [p.nickname, p.id]));
   const nowRating = new Map((rangliste || []).filter((r) => r.discipline === "Gesamt").map((r) => [r.nickname, Number(r.rating)]));
@@ -151,7 +160,7 @@ export function computeWeeklyAwards({ matches, snapshots, rangliste, players, me
     if (!giant || gap > giant.value) giant = { names: [w.nickname], value: gap, beaten: l.nickname, match: m };
   });
 
-  // Krimi der Woche: knappster Einzel-Sieg (1 Punkt/Rack Abstand) mit dem laengsten Rennen; 14/1 nur mit 1 Punkt Abstand.
+  // Krimi des Monats: knappster Einzel-Sieg (1 Punkt/Rack Abstand) mit dem laengsten Rennen; 14/1 nur mit 1 Punkt Abstand.
   let thriller = null;
   week.forEach((m) => {
     if (m.player1b_id) return;

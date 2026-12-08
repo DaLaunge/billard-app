@@ -83,13 +83,13 @@ export const TUTORIAL_STEPS = [
   },
   {
     id: "weekly-awards", icon: "achievements", tab: "stats", target: '[data-tour="weekly-awards"]',
-    title: "Auszeichnungen der Woche",
-    body: "Jede Woche gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi der Woche und mehr. Am Montag beginnt alles von vorn – jeder hat jede Woche eine neue Chance.",
+    title: "Auszeichnungen des Monats",
+    body: "Jeden Monat gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi des Monats und mehr. Am Monatsersten beginnt alles von vorn – jeder hat jeden Monat eine neue Chance.",
   },
   {
     id: "beamer", icon: "stats", tab: "stats", target: '[data-tour="beamer"]',
     title: "Rangliste auf dem Beamer",
-    body: "Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV im Lokal – mit Wochenveränderung, Auszeichnungen der Woche und Club-Auswahl. Sie aktualisiert sich von selbst.",
+    body: "Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV im Lokal – mit Wochenveränderung, Auszeichnungen des Monats und Club-Auswahl. Sie aktualisiert sich von selbst.",
   },
   {
     id: "fleisstopf", icon: "stats", tab: "stats", target: '[data-tour="bonus-pot"]',

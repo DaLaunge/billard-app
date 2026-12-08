@@ -111,7 +111,7 @@ export default function BeamerView({ rangliste, snapshots, players, matches, me,
         </ol>
         {awards.length > 0 && (
           <aside className="beamer-awards">
-            <h2><Emoji e="🏅" /> {t("Auszeichnungen der Woche")}</h2>
+            <h2><Emoji e="🏅" /> {t("Auszeichnungen des Monats")}</h2>
             {awards.slice(0, 6).map((a) => (
               <div key={a.key} className="beamer-award">
                 <span className="beamer-award-emoji"><Emoji e={a.emoji} /></span>

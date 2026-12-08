@@ -834,7 +834,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const segments = [];
   // Jackpot hat seit 442.9 ein eigenes Kapitel (Nutzer: Tab auch "Jackpot" nennen), vorher lag er unter "Woche"
   if (visibleOrder.includes("fleissTopf")) segments.push({ id: "jackpot", label: t("Jackpot") });
-  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Woche") });
+  if (visibleOrder.includes("wochenAuszeichnungen")) segments.push({ id: "woche", label: t("Monat") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOf(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
   if (visibleOrder.some((id) => segOf(id) === "rekorde")) segments.push({ id: "rekorde", label: t("Rekorde") });
