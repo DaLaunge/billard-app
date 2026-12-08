@@ -72,11 +72,11 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 ## 4. Statistik
 | ID | Test | Ergebnis |
 |---|---|---|
-| S-01 | Alle Reiter: Verlauf, Matches, Siege, Tempo, Rating, Aufsteiger, Rekorde | ✅ |
+| S-01 | Alle Kapitel (seit 445.1 fünf): Rating (Jackpot oben, Spalte „30 Tage“ sortierbar), Siege, Tempo, Verlauf, Matches; Leiste passt auf 375 px in eine Zeile, auch auf Englisch | ✅ 445.1 |
 | S-02 | Filter Alle/8/9/10/14-1/Heyball × Einzel/Doppel | ✅ keine Fehler |
 | S-03 | Spielerprofil aus der Rangliste öffnen (Erfolge, Zahlen, Angstgegner) | ✅ |
 | S-04 | Hinweis „4 gemeldete Matches warten auf Bestätigung“ | ✅ |
-| S-05 | Auszeichnungen der Woche: Kapitel „Woche“, Pfeile zurück/vor, Werte plausibel gegen Rating-Verlauf, Einzahl „1 Sieg“ (438.1) | ✅ |
+| S-05 | Auszeichnungen des Monats (seit 445.1 im Menü „Rekorde“): Pfeile zurück/vor, Werte plausibel gegen Rating-Verlauf, Einzahl „1 Sieg“ (438.1) | ✅ |
 | S-06 | Rating-Verlauf vollständig: `snapCache` hat so viele Zeilen wie `rating_snapshots`, jüngster Tag = heute, keine Duplikate (438.1) | ✅ |
 | S-07 | Rating-Reiter: Schwerter-Icon bei jedem anderen Spieler, nicht in der eigenen Zeile; Tipp → Rückfrage (438.2) | ✅ |
 | S-08 | Beamer-Ansicht: Fernseher-Icon öffnet Vollbild-Rangliste, 2 Spalten ab 13 Zeilen, kein waagrechtes Scrollen, Club-Auswahl (438.2) | ✅ |
@@ -86,6 +86,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | ID | Test | Ergebnis |
 |---|---|---|
 | X-01 | Meine Zahlen: Ratings, Rekorde, Gegner, Historie, Fun | ✅ |
+| X-01b | Menü „Rekorde“: Allzeit-Rekorde, Fun-Rekorde (nur mit Zähler-Daten), Auszeichnungen des Monats; Burger-Knopf sichtbar, Karten ziehbar, als Startseite wählbar (braucht `2026-12-08_records_menu.sql`) | ✅ 445.1 (ohne Startseite) |
 | X-02 | Meine Erfolge: 10 Kategorien (inkl. Disziplinen, Ghost, Regelkunde) | ✅ |
 | X-03 | Einstellungen: 5 Kapitel, Sprache DE↔EN und zurück | ✅ |
 | X-04 | Verwaltung: Matches, Feedback, Mitglieder, Clubs, Standorte, System | ✅ |
@@ -105,7 +106,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | Z-01 | Netzwerk: keine Antworten ≠ 2xx in allen obigen Abläufen | ✅ |
 | Z-02 | Konsole: keine Fehler außer 12.1 | ✅ |
 | Z-03 | Seitenübergänge | ⚠️ nicht prüfbar, Pane spielt keine Animationen |
-| Z-05 | Sprache: `node scripts/checkI18n.mjs` sauber, geprüfte Abläufe auch auf Englisch angesehen | ✅ 443.3 (Statistik-Filterpillen + Spieler/Club-Filter DE+EN); 442.15 (Jackpot mit Balken DE+EN, „Telegram-Kanal“ im Impressum übersetzt); 442.14 (Jackpot zugeklappt/aufgeklappt DE+EN); 442.3 (Jackpot-Karte, Info, Tutorial, Neuigkeiten; vorher 9 fehlende Übersetzungen und 11 doppelte Schlüssel behoben) |
+| Z-05 | Sprache: `node scripts/checkI18n.mjs` sauber, geprüfte Abläufe auch auf Englisch angesehen | ✅ 445.1 (Menü Rekorde, Statistik-Kapitel, Spalte 30 Tage DE+EN); 443.3 (Statistik-Filterpillen + Spieler/Club-Filter DE+EN); 442.15 (Jackpot mit Balken DE+EN, „Telegram-Kanal“ im Impressum übersetzt); 442.14 (Jackpot zugeklappt/aufgeklappt DE+EN); 442.3 (Jackpot-Karte, Info, Tutorial, Neuigkeiten; vorher 9 fehlende Übersetzungen und 11 doppelte Schlüssel behoben) |
 | Z-04 | Update-Mechanik, Service Worker, Push, Wake Lock | ⏭️ Produktionsbuild/Gerät nötig |
 
 ## 12. Gefundene Fehler

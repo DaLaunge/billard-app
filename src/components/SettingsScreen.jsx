@@ -41,6 +41,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
     stats: useCardLayout("stats", meRow?.card_layout, onSetCardLayout, toast),
+    rekorde: useCardLayout("rekorde", meRow?.card_layout, onSetCardLayout, toast),
     live: useCardLayout("live", meRow?.card_layout, onSetCardLayout, toast),
     profil: useCardLayout("profil", meRow?.card_layout, onSetCardLayout, toast),
     identitaet: useCardLayout("identitaet", meRow?.card_layout, onSetCardLayout, toast),

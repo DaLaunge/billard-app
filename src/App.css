@@ -3322,7 +3322,8 @@ button.club-tag-btn:disabled { opacity: .6; cursor: default; }
 .chap.off { display: none; }
 .seg-bar.scroll { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
 .seg-bar.scroll::-webkit-scrollbar { display: none; }
-.seg-bar.scroll .seg-bar-item { flex: 0 0 auto; padding-inline: 14px; }
+.seg-bar.scroll .seg-bar-item { flex: 1 0 auto; padding-inline: 10px; }
+/* 445.1: flex-grow 1 - passen die Eintraege doch in eine Zeile (Statistik: 5 kurze Kapitel), fuellen sie die Leiste wie ohne .scroll; sonst scrollt sie. */
 .pf-edit-layout .stat-block { margin-bottom: 0; } /* Abstand macht allein der Gap der Flex-Spalte */
 
 /* Doomscroller im CardDeck: Abschnittskoepfe haengen direkt unter dem Kartenkopf (wie .badge-cat-head auf den Erfolgen). */
@@ -3523,7 +3524,7 @@ html[data-sticky-heads="off"] .deck-sub-head { position: static; }
   .stat-colhead { gap: 4px; }
   .stat-row:has(.stat-col) { gap: 4px; }
   .stat-row:has(.stat-col) .stat-name { min-width: 58px; flex: 1 1 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stat-colbtn { font-size: calc(11px * var(--fs, 1)); padding-inline: 2px; }
+  .stat-colbtn { font-size: calc(11px * var(--fs, 1)); padding-inline: 0; white-space: nowrap; letter-spacing: -.02em; }
 }
 
 /* Entwicklung: Spieler-Legende unter dem Graphen */

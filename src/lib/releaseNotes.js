@@ -22,6 +22,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.1", icon: "🏅",
+    items: ["Neues Menü „Rekorde“: Allzeit-Rekorde, Fun-Rekorde und die Auszeichnungen des Monats an einem Ort.",
+      "Die Statistik ist aufgeräumt: nur noch Rating, Siege, Tempo, Verlauf und Matches. Der Jackpot steht über der Rangliste, und die Spalte „30 Tage“ zeigt die Aufsteiger – zum Sortieren antippen."],
+    en: ["New “Records” menu: all-time records, fun records and the awards of the month in one place.",
+      "Statistics are tidier: just rating, wins, pace, history and matches. The jackpot sits above the ranking, and the “30 days” column shows the climbers – tap it to sort."] },
   { version: "444.1", icon: "🏅",
     items: ["Aus den Auszeichnungen der Woche werden Auszeichnungen des Monats: Siegeskönig, größter Sprung, Krimi des Monats und alle anderen laufen jetzt einen ganzen Monat lang. Am Monatsersten beginnt alles von vorn."],
     en: ["The awards of the week are now awards of the month: win leader, biggest jump, thriller of the month and all the others now run for a whole month. Everything starts over on the first of the month."] },

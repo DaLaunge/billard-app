@@ -82,7 +82,7 @@ export const TUTORIAL_STEPS = [
     body: "Gründe deinen eigenen Club mit Kürzel und Farbe – er erscheint als Tag in deinem Profil. Als Leiter lädst du Spieler ein, nimmst Anfragen an und kannst die Leitung weitergeben. Du kannst auch einem Club beitreten oder anfragen. Spieler ohne Club sind ganz normal.",
   },
   {
-    id: "weekly-awards", icon: "achievements", tab: "stats", target: '[data-tour="weekly-awards"]',
+    id: "weekly-awards", icon: "achievements", tab: "stats",
     title: "Auszeichnungen des Monats",
     body: "Jeden Monat gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi des Monats und mehr. Am Monatsersten beginnt alles von vorn – jeder hat jeden Monat eine neue Chance.",
   },
@@ -95,5 +95,10 @@ export const TUTORIAL_STEPS = [
     id: "fleisstopf", icon: "stats", tab: "stats", target: '[data-tour="bonus-pot"]',
     title: "Jackpot",
     body: "Punkte, die durch Pausen verfallen, landen im Jackpot. Am Monatsersten wird er an alle verteilt, die im Monat mindestens 3 Matches gespielt haben – wer mehr spielt, bekommt mehr. Hier siehst du, wie voll der Jackpot ist und wer gerade dabei ist.",
+  },
+  {
+    id: "records-menu", icon: "achievements", tab: "stats", target: '[data-tour="burger"]',
+    title: "Rekorde",
+    body: "Im Menü gibt es jetzt den Punkt „Rekorde“: Allzeit-Rekorde, Fun-Rekorde und die Auszeichnungen des Monats an einem Ort. Die Statistik ist dafür schlanker – die Spalte „30 Tage“ in der Rating-Liste zeigt die Aufsteiger, der Jackpot steht über der Rangliste.",
   },
 ];

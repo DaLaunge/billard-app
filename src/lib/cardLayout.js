@@ -105,25 +105,33 @@ export const CARD_SCREENS = [
     // (siehe "decks" unten): jede laesst sich weiter fuer sich ein-/
     // ausblenden und sortieren, nur zeigt sich das als Reiter.
     decks: [
-      { id: "bestenlisten", label: "Bestenlisten", ids: ["rangliste", "meisteSiege", "besteSiegquote", "aktuelleSerien", "schnellstesTempo", "schnellste141", "aufsteiger"] },
+      { id: "bestenlisten", label: "Bestenlisten", ids: ["rangliste", "meisteSiege", "besteSiegquote", "aktuelleSerien", "schnellstesTempo", "schnellste141"] },
     ],
     cards: [
-      // Auszeichnungen der Woche (2026-12-02) stehen fuer neue Nutzer ganz oben; bestehende Layouts bekommen
-      // die Karte von normalizeCardOrder() hinten angehaengt.
+      // Standard seit 445.1 wie die Kapitel: Jackpot, Bestenlisten, Verlauf, Matches (Monats-Auszeichnungen/Rekorde sind im Menue "Rekorde").
       // Fleisstopf (442.1, Nutzer: "prominent anzeigen"): ganz oben, und dank front: true auch in bestehenden
       // Layouts oben eingefuegt statt hinten angehaengt (normalizeCardOrder).
       { id: "fleissTopf", label: "Jackpot", col: "middle", front: true },
-      { id: "wochenAuszeichnungen", label: "Auszeichnungen des Monats", col: "middle" },
-      { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
-      { id: "letzteMatches", label: "Letzte Matches", col: "middle" },
       { id: "rangliste", label: "Rangliste", col: "right" },
       { id: "meisteSiege", label: "Meiste Siege", col: "right" },
       { id: "besteSiegquote", label: "Beste Siegquote", col: "right" },
       { id: "aktuelleSerien", label: "Aktuelle Serien", col: "right" },
       { id: "schnellstesTempo", label: "Schnellstes Tempo", col: "right" },
       { id: "schnellste141", label: "Schnellstes 14/1-Tempo", col: "right" },
-      { id: "aufsteiger", label: "Aufsteiger", col: "right" },
-      { id: "rekordeClub", label: "Rekorde", col: "right" },
+      { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
+      { id: "letzteMatches", label: "Letzte Matches", col: "middle" },
+    ],
+  },
+  // Eigener Menuepunkt seit 445.1: Rekorde und Monats-Auszeichnungen kamen aus der Statistik (Ids unveraendert), "Aufsteiger" wurde
+  // dort eine Spalte der Rating-Liste.
+  {
+    screen: "rekorde",
+    label: "Rekorde",
+    decks: [],
+    cards: [
+      { id: "rekordeClub", label: "Allzeit-Rekorde", col: "middle" },
+      { id: "funRekorde", label: "Fun-Rekorde", col: "middle" },
+      { id: "wochenAuszeichnungen", label: "Auszeichnungen des Monats", col: "middle" },
     ],
   },
   {
@@ -501,7 +509,7 @@ export function mergeCardLayout(saved, patch) {
 // ---------------------------------------------------------------------------
 // Bildschirme, deren Reihenfolge sich verschieben laesst (442.16) - fuer das Zuruecksetzen je Bildschirm in den Einstellungen. "profil"
 // fehlt bewusst: dort gibt es nur noch die Reiter von "Meine Zahlen", die nicht verschoben werden.
-export const SORTABLE_SCREENS = ["stats", "live", "identitaet", "clubs", "einstellungen", "verwaltung"];
+export const SORTABLE_SCREENS = ["stats", "rekorde", "live", "identitaet", "clubs", "einstellungen", "verwaltung"];
 
 // Lokaler Ersatz fuer players.card_layout, solange set_card_layout einen Bildschirm noch nicht kennt (Migration
 // 2026-12-05f_card_layout_screens.sql noch nicht eingespielt): App.jsx legt die Reihenfolge dann hier ab statt eine Fehlermeldung zu
