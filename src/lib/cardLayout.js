@@ -108,17 +108,17 @@ export const CARD_SCREENS = [
       { id: "bestenlisten", label: "Bestenlisten", ids: ["rangliste", "meisteSiege", "besteSiegquote", "aktuelleSerien", "schnellstesTempo", "schnellste141"] },
     ],
     cards: [
-      // Standard seit 445.1 wie die Kapitel: Jackpot, Bestenlisten, Verlauf, Matches (Monats-Auszeichnungen/Rekorde sind im Menue "Rekorde").
+      // Standard seit 445.2 (Nutzer): Jackpot, Entwicklung direkt darunter, Bestenlisten, Matches (Monats-Auszeichnungen/Rekorde sind im Menue "Rekorde").
       // Fleisstopf (442.1, Nutzer: "prominent anzeigen"): ganz oben, und dank front: true auch in bestehenden
       // Layouts oben eingefuegt statt hinten angehaengt (normalizeCardOrder).
       { id: "fleissTopf", label: "Jackpot", col: "middle", front: true },
+      { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
       { id: "rangliste", label: "Rangliste", col: "right" },
       { id: "meisteSiege", label: "Meiste Siege", col: "right" },
       { id: "besteSiegquote", label: "Beste Siegquote", col: "right" },
       { id: "aktuelleSerien", label: "Aktuelle Serien", col: "right" },
       { id: "schnellstesTempo", label: "Schnellstes Tempo", col: "right" },
       { id: "schnellste141", label: "Schnellstes 14/1-Tempo", col: "right" },
-      { id: "entwicklung", label: "Entwicklung über die Zeit", col: "middle" },
       { id: "letzteMatches", label: "Letzte Matches", col: "middle" },
     ],
   },
