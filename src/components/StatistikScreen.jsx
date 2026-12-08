@@ -14,8 +14,7 @@ import { STAT_CARD_SCREEN, deckIds, foldedDeck, withoutFolded } from "../lib/car
 import { useCardLayout } from "../lib/useCardLayout";
 import { useRevealOnScroll } from "../lib/useRevealOnScroll";
 import { useFunnel, FunnelButton, FunnelPanel } from "./widgets/FilterFunnel";
-import DiscBall, { DiscAll, DiscPickRow } from "./widgets/DiscBall";
-import ModePick from "./widgets/ModePick";
+import DiscBall from "./widgets/DiscBall";
 import Ball from "./Ball";
 import EntwicklungBlock from "./EntwicklungBlock";
 import PlayerPicker from "./PlayerPicker";
@@ -26,6 +25,8 @@ import ImprintFooter from "./widgets/ImprintFooter";
 import TournamentFlag from "./TournamentFlag";
 import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
+import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
+import { useClubData } from "../lib/clubStore";
 import { getListMode, getShowTimes, loadStatFilters, saveStatFilters } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
@@ -66,8 +67,10 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // angehaengt statt nur als Text erwaehnt.
 // challengeable(name) / onChallenge(name): Herausfordern direkt aus der Rating-Rangliste (Paket 2, 2026-12-02) - ein Schwerter-Symbol
 // NEBEN der Zeile (die Zeile ist selbst ein Knopf, ein Knopf im Knopf ist ungueltig). Nur wenn die Liste es anbietet (Reiter Rating).
-function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge }) {
+function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge }) {
   const [limit, setLimit] = useState(DEFAULT_LIST_COUNT);
+  // Spieler-Filter der Filterleiste (443.3): nur Mitglieder der gewaehlten Clubs / die gewaehlten Spieler, Plaetze neu durchgezaehlt
+  const rows = allow ? allRows.filter((r) => allow.has(nameOf(r))) : allRows;
   const myIndex = rows.findIndex((r) => nameOf(r) === me?.nickname);
   // Highscore (Top-Liste) oder "Meine Umgebung" (zwei Plaetze davor/dahinter) - Umschalter oben in der Liste.
   const showNearby = nearby && myIndex >= 0;
@@ -125,19 +128,6 @@ function LeaderboardRows({ rows, nameOf, valOf, extra, medals, emptyText, me, co
         </button>
       )}
     </>
-  );
-}
-
-// Gemeinsame Filterleiste fuer Verlauf, Listen und Matches (415.x, Nutzer-Wunsch:
-// "zu verschachtelt"): Disziplin als Kugeln + Einzel/Doppel/Beides in EINER Zeile,
-// immer sichtbar. Sie ersetzt den Trichter an Bestenlisten und Verlauf; die
-// Auswahl selbst bleibt in statGlobalDisc/-Mode (localStorage).
-function StatFilterBar({ disc, disciplines, onDisc, mode, onMode, nearbyChips, pinned, barRef }) {
-  return (
-    <div className={"stat-filterbar" + (pinned ? " pinned" : "")} ref={barRef}>
-      <DiscPickRow all="Gesamt" discs={disciplines.filter((d) => d !== "Doppel")} value={disc} onChange={onDisc}
-        trailing={<><ModePick inline value={mode} onChange={onMode} />{nearbyChips}</>} />
-    </div>
   );
 }
 
@@ -235,7 +225,7 @@ function RecordsBoard({ records, colorOf, badgeOf, photoOf, onOpenProfile, onOpe
 // aus demselben Grund wie LeaderboardDeck/RecordsBoard oben: sonst
 // verliert ihr lokaler Filter-State bei jedem Render der Eltern-
 // Komponente seine Identitaet.
-function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokoll, onHide, discFilter, modeFilter }) {
+function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokoll, onHide, discFilter, modeFilter, allow }) {
   const [filterPlayer, setFilterPlayer] = useState("");
   const [filterResult, setFilterResult] = useState("all"); // all | win | loss
   // Disziplin und Einzel/Doppel kommen aus der gemeinsamen Filterleiste (StatFilterBar).
@@ -262,6 +252,7 @@ function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokol
         }
         // Disziplin und Einzel/Doppel sind zwei unabhaengige Filter - "8 Ball im
         // Doppel" ist eine gueltige Auswahl.
+        if (allow && ![m.p1, m.p1b, m.p2, m.p2b].some((x) => x && allow.has(x.nickname))) return false;
         if (filterMode === "single" && isDoubles(m)) return false;
         if (filterMode === "double" && !isDoubles(m)) return false;
         if (filterDisc !== "all" && m.discipline !== filterDisc) return false;
@@ -271,7 +262,7 @@ function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokol
         return true;
       })
       .sort((a, b) => new Date(b.played_at) - new Date(a.played_at));
-  }, [matches, hideTournament, filterPlayer, filterResult, filterDisc, filterMode, dateFrom, dateTo]);
+  }, [matches, hideTournament, filterPlayer, filterResult, filterDisc, filterMode, dateFrom, dateTo, allow]);
 
   const visibleMatches = matchCount === "all" ? filteredMatches : filteredMatches.slice(0, matchCount);
   const filtersActive = !!(filterPlayer || dateFrom || dateTo || hideTournament);
@@ -698,6 +689,18 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const [leaderboardTab, setLeaderboardTab] = useState(readTabPref);
   const [globalNearby, setGlobalNearby] = useState(() => !!savedFilters?.nearby);
   useEffect(() => { saveStatFilters({ disc: globalDisc, mode: globalMode, nearby: globalNearby }); }, [globalDisc, globalMode, globalNearby]);
+  // Spieler-Filter (443.3, Nutzer: die gewaehlten Spieler sollen immer gleich bleiben): IMMER gespeichert, unabhaengig von "Filter merken"
+  const [playerFilter, setPlayerFilterState] = useState(() => {
+    try { const v = JSON.parse(localStorage.getItem("statPlayerFilter") || "null"); if (v && Array.isArray(v.clubs) && Array.isArray(v.players)) return v; } catch { /* ignore */ }
+    return { clubs: [], players: [] };
+  });
+  const setPlayerFilter = (v) => { setPlayerFilterState(v); try { localStorage.setItem("statPlayerFilter", JSON.stringify(v)); } catch { /* ignore */ } };
+  const clubData = useClubData();
+  const allow = useMemo(() => allowedNicks(playerFilter, clubData, players), [playerFilter, clubData, players]);
+  const [filterOpen, setFilterOpen] = useState(null);
+  const [barEl, setBarEl] = useState(null);
+  // "Spieler waehlen" im Verlauf-Diagramm oeffnet dieselbe Auswahl in der Filterleiste
+  const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
   // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
   const [siegeSort, setSiegeSort] = useState("siege");
   const siegeRows = useMemo(() => {
@@ -772,13 +775,13 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("wochenAuszeichnungen")} />
     ),
     entwicklung: (
-      <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} {...cardHide("entwicklung")} />
+      <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} allow={allow} onPickPlayers={openWhoPanel} {...cardHide("entwicklung")} />
     ),
     rekordeClub: (
       <RecordsBoard records={recordRows} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("rekordeClub")} />
     ),
     letzteMatches: (
-      <MatchHistoryBlock discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
+      <MatchHistoryBlock allow={allow} discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
     ),
   };
   // Ausgeblendete Karten fliegen erst HIER raus, nicht schon aus cards.order:
@@ -839,10 +842,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const listSeg = groupIds.includes(activeSeg);
   // Highscore / Meine Umgebung (Nutzer-Wunsch 422.5: in die Filterleiste) sind nur dann bedienbar, wenn sie etwas aendern:
   // es muss eine Liste zu sehen sein, in der man selbst vorkommt und die laenger ist als die 5 Zeilen der Umgebung.
-  const nearbyRelevant = (g) => { const b = groupTab[g](); const rows = b.rows || []; return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
+  const nearbyRelevant = (g) => { const b = groupTab[g](); const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
   // Doomscroller (Nutzer-Wunsch 424.1): Leiste haftet oben und der Umschalter ist immer bedienbar.
   const nearbyUsable = chaptersMode ? (listSeg && nearbyRelevant(activeSeg)) : true;
-  const [barEl, setBarEl] = useState(null);
   useEffect(() => {
     if (!barEl || chaptersMode) return undefined;
     const screen = barEl.closest(".screen");
@@ -853,23 +855,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     return () => { ro?.disconnect(); screen?.style.removeProperty("--fb-h"); };
   }, [barEl, chaptersMode]);
   const nearbyOn = globalNearby && nearbyUsable;
-  // EIN Umschalter, das Symbol zeigt den aktuellen Zustand: Pokal = Highscore, eigene Kugel = Meine Umgebung.
-  // Der Umschalter ist IMMER antippbar (Nutzer-Feedback 424.42: "das ist nicht immer klickbar"): Symbol und Beschriftung zeigen die gewaehlte
-  // Einstellung; wirksam wird sie nur auf einer Liste, in der man selbst vorkommt. Tippt man ihn in einem anderen Kapitel (Tab-Freak: Verlauf,
-  // Matches, Rekorde), springt die Ansicht zur ersten Liste, damit man die Wirkung gleich sieht.
-  const nearbyPref = globalNearby;
-  const nearbyLabel = nearbyPref ? t("Meine Umgebung") : t("Highscore");
-  const nearbyChips = (
-    <><span className="disc-sep nearby-sep" aria-hidden="true" /><button type="button" className={"disc-pick compact mode-pick" + (nearbyPref ? " sel" : "")} data-no-avatar
-      aria-label={nearbyLabel} title={nearbyLabel + " – " + t("tippen zum Umschalten")}
-      onClick={() => { const next = !globalNearby; setGlobalNearby(next); if (chaptersMode && !listSeg && groupIds[0]) pickSeg(groupIds[0]); }}>
-      {nearbyPref
-        ? <Ball nick={me?.nickname} color={colorOf(me?.nickname)} label={initials(me?.nickname)} badge={badgeOf(me?.nickname)} photo={photoOf(me?.nickname)} size={20} />
-        : <Trophy size={18} />}
-    </button></>
-  );
   if (deckAnchor) {
-    const rowProps = { me, colorOf, badgeOf, photoOf, onOpenProfile, nearby: nearbyOn };
+    const rowProps = { me, colorOf, badgeOf, photoOf, onOpenProfile, nearby: nearbyOn, allow };
     // Herausfordern nur in der Rating-Rangliste: fremde Mitglieder ohne offenes Duell mit mir (in beide Richtungen).
     const openDuel = new Set((challenges || []).filter((c) => c.status === "open" && new Date(c.expires_at) > new Date()
       && (c.challenger_id === me.id || c.challenged_id === me.id)).map((c) => (c.challenger_id === me.id ? c.challenged_id : c.challenger_id)));
@@ -975,8 +962,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
 
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
       {(!chaptersMode || (activeSeg !== "rekorde" && activeSeg !== "woche" && activeSeg !== "jackpot")) && (
-        <StatFilterBar disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode} nearbyChips={nearbyChips}
-          pinned={!chaptersMode} barRef={chaptersMode ? undefined : setBarEl} />
+        <StatFilterPills disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode}
+          pf={playerFilter} onPf={setPlayerFilter} nearby={globalNearby} onNearby={setGlobalNearby} open={filterOpen} onOpen={setFilterOpen}
+          me={me} players={players} matches={matches} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+          pinned={!chaptersMode} barRef={setBarEl} />
       )}
       <div className="stat-split" data-seg={chaptersMode && segments.length > 1 ? (listSeg ? "listen" : activeSeg) : undefined}>
       <SortableCardList layout={cards} ids={visibleOrder} render={(id) => cardsById[id]} segOf={segOf} className="stat-chart-col"

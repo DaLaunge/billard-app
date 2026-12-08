@@ -20,6 +20,7 @@ import ImprintFooter from "./widgets/ImprintFooter";
 import AdminLocations from "./widgets/AdminLocations";
 import AdminMatchEditor from "./widgets/AdminMatchEditor";
 import AdminFold from "./widgets/AdminFold";
+import AdminFeatures from "./widgets/AdminFeatures";
 import InfoButton from "./widgets/InfoButton";
 import { useLocations } from "../lib/locationStore";
 
@@ -28,7 +29,7 @@ import { useLocations } from "../lib/locationStore";
 const ADMIN_CHAP = {
   offeneMatches: "matches", matchNachtragen: "matches", matchBearbeiten: "matches", feedback: "feedback",
   mitglieder: "mitglieder", gaeste: "mitglieder", neuerNutzer: "mitglieder", clubs: "clubs", standorte: "standorte",
-  statistikErfolge: "system", smtp: "system", diagnose: "system",
+  statistikErfolge: "system", funktionen: "system", smtp: "system", diagnose: "system",
 };
 
 export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
@@ -500,6 +501,8 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
           </button>
         </div>
       </section></CardItem>
+
+      <CardItem id="funktionen" chap="system"><AdminFeatures toast={toast} /></CardItem>
 
       <CardItem id="smtp" chap="system"><AdminFold id="smtp" icon={<Send size={17} />} title={t("SMTP-Testmail")}
         info={t("Verschickt eine einzelne Mail direkt über das konfigurierte SMTP-Konto (unabhängig von den Supabase-Auth-Mails) – zum gezielten Testen von Zustellung und Sendekapazität. Betreff/Text leer lassen für automatische Werte.")}>

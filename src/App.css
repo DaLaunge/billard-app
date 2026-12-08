@@ -2925,6 +2925,11 @@ html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .content::-webkit-
 .pf-reset-all-text { display: flex; flex-direction: column; gap: 2px; }
 .pf-reset-all strong { font-size: calc(15px * var(--fs, 1)); font-weight: 700; }
 .pf-reset-all small { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+/* Kopf der Einstellungen (443.2): "So sehen dich andere" hervorgehoben + Zuruecksetzen; nebeneinander, wenn Platz ist */
+.pf-top-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.pf-top-actions .pf-reset-all { flex: 1 1 260px; width: auto; margin: 0; }
+.pf-reset-all.pf-preview { background: var(--accent-soft); border-color: var(--accent); }
+.pf-reset-all.pf-preview strong { color: var(--accent); }
 
 /* Profil in drei Seiten (Identitaet / Zahlen / Erfolge): am Handy zeigt jede nur ihren Teil, am PC bleibt alles auf einer Seite. */
 
@@ -3468,6 +3473,31 @@ html[data-sticky-heads="off"] .deck-sub-head { position: static; }
   .stat-filterbar .disc-picks.compact { justify-content: center; gap: 10px; }
   .stat-filterbar .disc-sep { margin-inline: 8px; }
 }
+/* Filterleiste als drei Pillen (443.3, widgets/StatFilterPills.jsx): eine Zeile, jede Pille klappt ihre Auswahl darunter auf. */
+.stat-filterbar.sf-bar { padding: 6px; }
+.sf-row { display: flex; gap: 6px; }
+.sf-pill { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 8px 0 6px;
+  border-radius: 999px; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory); font: inherit;
+  font-size: calc(13px * var(--fs, 1)); font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s; }
+.sf-pill:hover { border-color: var(--btn-border); }
+.sf-pill.icon-only { flex: 0 0 auto; padding: 0 8px 0 10px; }
+.sf-row .sf-pill:last-child { flex: 1 1 auto; }
+.sf-pill.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.sf-pill.open { border-color: var(--accent); }
+.sf-pill-ico { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--accent); }
+.sf-pill-ico .club-tag { font-size: calc(10px * var(--fs, 1)); }
+.sf-pill-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.sf-chev { flex: 0 0 auto; color: var(--ivory-dim); transition: transform .2s ease; }
+.sf-pill.open .sf-chev { transform: rotate(180deg); }
+.sf-panel { padding: 10px 2px 4px; display: flex; flex-direction: column; gap: 8px; }
+.sf-panel .disc-picks.compact { justify-content: center; flex-wrap: wrap; row-gap: 6px; }
+.sf-choices, .sf-sel { display: flex; flex-wrap: wrap; gap: 6px; }
+.sf-panel.sf-choices { flex-direction: row; justify-content: center; }
+.sf-choice { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.sf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14ch; }
+.sf-search { margin: 0; }
+.sf-hits { display: flex; flex-wrap: wrap; gap: 6px; }
+.dev-chip-more { color: var(--ivory-dim); padding: 3px 10px; font-weight: 700; }
 /* Spaltenkoepfe = Sortier-Knoepfe: Akzent-Umrandung zeigt, dass man darauf tippen kann; der aktive ist gefuellt.
    Gleiche Breite/Mitte wie die Werte darunter (.stat-col), gleicher Abstand wie in .stat-row. */
 .stat-colhead { display: flex; justify-content: flex-end; gap: 10px; margin: 0 0 6px; }
@@ -4516,6 +4546,25 @@ span.ws-b-av { cursor: default; }
   font-size: calc(14px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
 .pf-phone svg { color: var(--accent); }
 .pf-phone:hover { color: var(--accent); }
+/* Kontakt im Fremdprofil: Anruf-Pille, darunter die Messenger-Knoepfe (443.1, nur wenn der Admin sie freigeschaltet hat).
+   Markenfarben nur als kleiner Farbpunkt hinter dem Symbol, die Pille selbst bleibt im App-Look. */
+.pf-contact { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4px; }
+.pf-contact .pf-phone { margin: 0; }
+.msg-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.msg-btn { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px;
+  background: var(--surface-btn); color: var(--ivory); text-decoration: none; font-size: calc(13px * var(--fs, 1)); font-weight: 600; }
+.msg-btn svg { box-sizing: content-box; padding: 5px; border-radius: 50%; color: #fff; }
+.msg-btn.whatsapp svg { background: #25D366; }
+.msg-btn.signal svg { background: #3A76F0; }
+.msg-btn.telegram svg { background: #229ED9; }
+.msg-btn:hover { color: var(--accent); }
+/* Auswahl der Dienste in den Einstellungen */
+.msg-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.msg-pick .msg-btn { border: 1.5px solid transparent; cursor: pointer; font-family: inherit; }
+.msg-pick .msg-btn:not(.on) svg { background: var(--felt-2); color: var(--ivory-dim); }
+.msg-pick .msg-btn.on { border-color: var(--accent); }
+.msg-pick.off .msg-btn { opacity: .45; cursor: default; }
+.msg-pick-hint { margin: 2px 0 0; }
 
 /* Verschiebbare Karten auf allen Bildschirmen (442.17, widgets/SortableCards.jsx): EINE Flex-Liste, der Gap ist der einzige Abstand.
    Leere Huellen (Karte rendert nichts, z.B. Club-Post ohne offene Post) und Karten eines nicht gezeigten Kapitels nehmen keinen Platz

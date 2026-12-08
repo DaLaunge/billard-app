@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone } from "lucide-react";
-import { loadPhone, saveMyPhone, phoneValid, cleanPhone } from "../lib/phone";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
+import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
+import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
 import Emoji from "./Emoji";
 import { hashColor, initials, BALL_PALETTE } from "../lib/format";
@@ -35,7 +36,7 @@ import ImprintFooter from "./widgets/ImprintFooter";
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
   onResetCardLayout, onSetCardLayout, onResetMenu, onOpenAdmin, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
-  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount }) {
+  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
@@ -63,13 +64,16 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   const [phoneState, setPhoneState] = useState(null);
   const [phone, setPhone] = useState("");
   const [phonePublic, setPhonePublic] = useState(false);
+  // Messenger-Auswahl erscheint nur, wenn der Admin die Funktion freigeschaltet hat (443.1, messengerFlag)
+  const [msgOn, setMsgOn] = useState(false);
   useEffect(() => {
     let alive = true;
-    loadPhone(meRow?.id).then((r) => {
+    Promise.all([loadPhone(meRow?.id), messengerFlag(true)]).then(([r, on]) => {
       if (!alive) return;
       setPhoneState(r);
       setPhone(r.phone || "");
       setPhonePublic(r.public);
+      setMsgOn(on);
     });
     return () => { alive = false; };
   }, [meRow?.id]);
@@ -80,7 +84,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     if (v === (phoneState.phone || "") && (pub === phoneState.public || !v)) return;
     try {
       const saved = await saveMyPhone(v, pub);
-      setPhoneState({ phone: saved, public: saved ? pub : false });
+      setPhoneState((st) => ({ ...st, phone: saved, public: saved ? pub : false, messengers: saved ? (st?.messengers || []) : [] }));
       setPhone(saved || "");
       // Geloescht -> eine spaeter neu eingetragene Nummer startet wieder privat
       if (!saved) setPhonePublic(false);
@@ -88,6 +92,19 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     } catch (e) {
       toast(t("Telefonnummer konnte nicht gespeichert werden."));
       console.warn("set_my_phone", e);
+    }
+  };
+  const toggleMessenger = async (k) => {
+    const cur = phoneState?.messengers || [];
+    const next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+    setPhoneState((st) => ({ ...st, messengers: next }));
+    try {
+      const saved = await saveMyMessengers(next);
+      setPhoneState((st) => ({ ...st, messengers: saved }));
+    } catch (e) {
+      setPhoneState((st) => ({ ...st, messengers: cur }));
+      toast(t("Auswahl konnte nicht gespeichert werden."));
+      console.warn("set_my_messengers", e);
     }
   };
   const [fontScale, setFontScale] = useState(getFontScale);
@@ -217,13 +234,26 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
           <h2>{t("Einstellungen")}</h2>
         </header>
 
-        <button type="button" className="pf-reset-all" disabled={busy} onClick={resetDefaults}>
-          <RotateCcw size={18} />
-          <span className="pf-reset-all-text">
-            <strong>{t("Alle Einstellungen zurücksetzen")}</strong>
-            <small>{t("Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste")}</small>
-          </span>
-        </button>
+        {/* Oben, gut sichtbar (443.2, Nutzer: in den Einstellungen wird vieles geaendert, das das Aussehen betrifft):
+            "So sehen dich andere" als hervorgehobener Knopf, daneben (am Handy darunter) das Zuruecksetzen */}
+        <div className="pf-top-actions">
+          {onPreview && (
+            <button type="button" className="pf-reset-all pf-preview" onClick={onPreview}>
+              <Eye size={20} />
+              <span className="pf-reset-all-text">
+                <strong>{t("So sehen dich andere")}</strong>
+                <small>{t("Dein Profil mit allen Änderungen, wie Mitspieler es sehen")}</small>
+              </span>
+            </button>
+          )}
+          <button type="button" className="pf-reset-all" disabled={busy} onClick={resetDefaults}>
+            <RotateCcw size={18} />
+            <span className="pf-reset-all-text">
+              <strong>{t("Alle Einstellungen zurücksetzen")}</strong>
+              <small>{t("Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste")}</small>
+            </span>
+          </button>
+        </div>
 
         {/* Der Update-Knopf (mit Versionsanzeige) wohnt seit 411.10 im Menue (AppDrawer). */}
 
@@ -288,6 +318,31 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                     {t("An: alle angemeldeten Spieler sehen deine Nummer auf deinem Profil und können dich direkt anrufen. Aus: nur du und die Admins.")}
                   </InfoButton>
                 </div>
+              )}
+              {msgOn && phoneState.phone && (
+                <>
+                  <div className="field-label">
+                    <span>{t("Erreichbar über")}</span>
+                    <InfoButton title={t("Erreichbar über")}>
+                      {t("Wähle, über welche Dienste dich Mitspieler anschreiben dürfen. Auf deinem Profil erscheint dann je Dienst ein Knopf, der den Chat mit deiner Nummer öffnet. Ohne Ländervorwahl gilt deine Nummer als österreichisch (+43). Bei Telegram klappt das nur, wenn du dort erlaubst, über deine Nummer gefunden zu werden.")}
+                    </InfoButton>
+                  </div>
+                  {/* Immer sichtbar, sobald eine Nummer gespeichert ist (443.2): ohne "Fuer Mitspieler sichtbar" ausgegraut mit Hinweis,
+                      sonst uebersieht man die Auswahl leicht */}
+                  {!phonePublic && <p className="rank-meta msg-pick-hint">{t("Erst wählbar, wenn „Für Mitspieler sichtbar“ an ist.")}</p>}
+                  <div className={"msg-pick" + (phonePublic ? "" : " off")}>
+                    {MESSENGERS.map((k) => {
+                      const on = (phoneState.messengers || []).includes(k);
+                      return (
+                        <button key={k} type="button" className={"msg-btn " + k + (on ? " on" : "")} aria-pressed={on}
+                          disabled={!phonePublic} onClick={() => toggleMessenger(k)}>
+                          <MessengerIcon kind={k} /> <span>{MESSENGER_NAME[k]}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {!intlDigits(phoneState.phone) && <p className="nick-status err"><X size={14} /> {t("Diese Nummer lässt sich nicht als internationale Nummer lesen – bitte mit Ländervorwahl eingeben, z. B. +43.")}</p>}
+                </>
               )}
             </>
           )}

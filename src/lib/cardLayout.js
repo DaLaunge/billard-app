@@ -186,6 +186,7 @@ export const CARD_SCREENS = [
       { id: "matchNachtragen", label: "Match nachtragen", col: "middle" },
       { id: "matchBearbeiten", label: "Matches ändern / löschen", col: "middle" },
       { id: "statistikErfolge", label: "Statistik & Erfolge", col: "middle" },
+      { id: "funktionen", label: "Funktionen", col: "middle" },
       { id: "smtp", label: "SMTP-Testmail", col: "middle" },
       { id: "mitglieder", label: "Mitglieder", col: "middle" },
       { id: "clubs", label: "Clubs", col: "middle" },
