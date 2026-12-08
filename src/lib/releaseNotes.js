@@ -22,6 +22,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "443.3", icon: "🎛️",
+    items: ["Statistik: Die Filterleiste ist jetzt eine Zeile mit drei Knöpfen – Disziplin, Einzel/Doppel und Spieler. Ein Tipp klappt die Auswahl auf.",
+      "Neuer Spieler-Filter: Wähle deine Clubs, suche andere Clubs oder einzelne Spieler. Er gilt für Bestenlisten, Verlauf und Letzte Matches und bleibt gespeichert."],
+    en: ["Statistics: the filter bar is now one row with three buttons – discipline, singles/doubles and players. A tap opens the choices.",
+      "New player filter: pick your clubs, search for other clubs or individual players. It applies to the leaderboards, history and recent matches and stays saved."] },
   { version: "442.17", icon: "↕️",
     items: ["Neu: Karten lassen sich jetzt in allen Menüs verschieben – Live, Meine Identität, Clubs, Einstellungen und Verwaltung, wie schon in der Statistik: Karte kurz gedrückt halten und ziehen. Die Standard-Reihenfolge holst du unter Einstellungen → Allgemein → Kartenreihenfolge zurück."],
     en: ["New: cards can now be rearranged in every menu – Live, My identity, Clubs, Settings and Admin, just like in the statistics: press and hold a card, then drag it. You can restore the default order under Settings → General → Card order."] },
