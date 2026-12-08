@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "444.1", icon: "🏅",
+    items: ["Aus den Auszeichnungen der Woche werden Auszeichnungen des Monats: Siegeskönig, größter Sprung, Krimi des Monats und alle anderen laufen jetzt einen ganzen Monat lang. Am Monatsersten beginnt alles von vorn."],
+    en: ["The awards of the week are now awards of the month: win leader, biggest jump, thriller of the month and all the others now run for a whole month. Everything starts over on the first of the month."] },
   { version: "443.3", icon: "🎛️",
     items: ["Statistik: Die Filterleiste ist jetzt eine Zeile mit drei Knöpfen – Disziplin, Einzel/Doppel und Spieler. Ein Tipp klappt die Auswahl auf.",
       "Neuer Spieler-Filter: Wähle deine Clubs, suche andere Clubs oder einzelne Spieler. Er gilt für Bestenlisten, Verlauf und Letzte Matches und bleibt gespeichert."],
