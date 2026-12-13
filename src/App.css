@@ -3630,10 +3630,6 @@ button.route-link { background: none; border: 0; padding: 0; font: inherit; curs
 .route-opt:hover { background: var(--accent-soft); color: var(--accent); }
 
 /* Lokale bestaetigen */
-.loc-review-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.loc-review-count { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: calc(12px * var(--fs, 1)); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 9px; }
-.loc-review-done { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fs, 1)); }
-.loc-review .stat-block-head { display: flex; align-items: center; gap: 8px; }
 
 /* Orte-Liste (Live) */
 .venue-list { display: flex; flex-direction: column; gap: 6px; }
@@ -3786,9 +3782,17 @@ button.route-link { background: none; border: 0; padding: 0; font: inherit; curs
 /* Schnellaktionen unter der Suche */
 .quick { display: flex; flex-direction: column; gap: 8px; }
 .quick-row { display: flex; gap: 8px; }
-.quick-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory); font: inherit; font-weight: 600; cursor: pointer; }
+.quick-btn { flex: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory); font: inherit; font-weight: 600; cursor: pointer; }
 .quick-btn.live { background: var(--accent); color: var(--accent-ink); }
 .quick-btn.on { border-color: var(--accent); }
+/* 445.3: Lupe als kleiner dritter Knopf, Suchfeld klappt darunter auf; Duelle als Abschnitt in "Was laeuft" */
+.quick-btn.icon { flex: 0 0 auto; padding-inline: 12px; }
+.quick-search .search-row { margin-top: 0; }
+.quick-search .venue-list { margin-top: 8px; }
+.feed-duel-head { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.feed-duel-head .deck-tab-count { margin-left: 0; }
+.feed-duel-sub { margin-left: auto; font-weight: 500; }
+.feed-duel-head .duel-chev { flex: none; }
 .quick-panel { padding-top: 2px; }
 .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .quick .collapsible { margin-bottom: 0; }

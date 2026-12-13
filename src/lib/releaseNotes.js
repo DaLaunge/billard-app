@@ -22,6 +22,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.3", icon: "📡",
+    items: ["Live ist aufgeräumt: Duelle, wer gerade live ist und die Planungen stehen in einer Karte „Was läuft“, die Suche liegt hinter der Lupe.",
+      "Karten verschieben geht nur noch in Statistik, Live und Rekorde – die übrigen Seiten haben wieder eine feste Reihenfolge."],
+    en: ["Live is tidier: duels, who is live and plans now share one “What’s on” card, and search sits behind the magnifier.",
+      "Cards can now only be moved on Statistics, Live and Records – the other pages have a fixed order again."] },
   { version: "445.1", icon: "🏅",
     items: ["Neues Menü „Rekorde“: Allzeit-Rekorde, Fun-Rekorde und die Auszeichnungen des Monats an einem Ort.",
       "Die Statistik ist aufgeräumt: nur noch Rating, Siege, Tempo, Verlauf und Matches. Der Jackpot steht über der Rangliste, und die Spalte „30 Tage“ zeigt die Aufsteiger – zum Sortieren antippen."],

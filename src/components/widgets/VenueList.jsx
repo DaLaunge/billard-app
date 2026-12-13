@@ -584,26 +584,37 @@ function Fold({ id, icon, title, count, defaultOpen, forceOpen, children }) {
   );
 }
 
-/* Die Karten unter Suche und Schnellaktionen: Live, Planungen (je Tag ein Kapitel) und Orte - alle drei einklappbar. Seit 442.17 drei
-   einzelne Karten (LiveScreen ordnet sie per Ziehen, widgets/SortableCards.jsx); ohne Eintraege rendern Live/Planungen nichts. */
-export function VenueLiveCard() {
-  const { liveItems, entry } = useContext(VenueCtx);
-  if (liveItems.length === 0) return null;
+/* "Was laeuft" (445.3, Nutzer: Bedienung vereinfachen): EINE Karte statt der frueheren drei (Duelle, Jetzt live, Planungen). Oben die
+   Duelle als einklappbarer Abschnitt (offen, sobald dich jemand herausfordert), dann wer gerade live ist, dann die Planungen je Tag.
+   Ohne Eintraege rendert die Karte nichts (VenueEmptyHint sagt dann, was zu tun ist). */
+export function VenueFeedCard({ duelCount = 0, duelSub, duelOpen, onToggleDuels, duels }) {
+  const { liveItems, chapters, planItems, dayLabel, entry } = useContext(VenueCtx);
+  const total = duelCount + liveItems.length + planItems.length;
+  if (total === 0) return null;
   return (
-    <Fold id="live" icon={<Radio size={17} />} title={t("Jetzt live")} count={liveItems.length} defaultOpen>
-      <div className="venue-list">{liveItems.map((x) => entry(x))}</div>
-    </Fold>
-  );
-}
-
-export function VenuePlanCard() {
-  const { chapters, planItems, dayLabel, entry } = useContext(VenueCtx);
-  if (planItems.length === 0) return null;
-  return (
-    <Fold id="plan" icon={<Calendar size={17} />} title={t("Planungen")} count={planItems.length} defaultOpen>
+    <Fold id="feed" icon={<Radio size={17} />} title={t("Was läuft")} count={total} defaultOpen>
+      {duelCount > 0 && (
+        <div className="venue-chap">
+          <button type="button" className="deck-sub-head feed-duel-head as-btn" onClick={onToggleDuels} aria-expanded={duelOpen}
+            title={duelOpen ? t("Zuklappen") : t("Aufklappen")}>
+            <Swords size={14} /> {t("Duelle")}<span className="deck-tab-count">{duelCount}</span>
+            {duelSub && <span className="rank-meta feed-duel-sub">{duelSub}</span>}
+            <ChevronDown size={15} className={"duel-chev" + (duelOpen ? " open" : "")} />
+          </button>
+          <div className={"collapsible" + (duelOpen ? " open" : "")} inert={duelOpen ? undefined : ""}>
+            <div className="collapsible-inner">{duels}</div>
+          </div>
+        </div>
+      )}
+      {liveItems.length > 0 && (
+        <div className="venue-chap">
+          <div className="deck-sub-head"><span className="live-dot" /> {t("Jetzt live")}<span className="deck-tab-count">{liveItems.length}</span></div>
+          <div className="venue-list">{liveItems.map((x) => entry(x))}</div>
+        </div>
+      )}
       {chapters.map((c) => (
         <div key={c.date} className="venue-chap">
-          <div className="deck-sub-head">{dayLabel(c.date)}<span className="deck-tab-count">{c.items.length}</span></div>
+          <div className="deck-sub-head"><Calendar size={14} /> {dayLabel(c.date)}<span className="deck-tab-count">{c.items.length}</span></div>
           <div className="venue-list">{c.items.map((x) => entry(x))}</div>
         </div>
       ))}
@@ -742,18 +753,31 @@ export function VenueSearch() {
   );
 }
 
-/* Zwei Schnellaktionen: "Online gehen" und "Planung erstellen" - beide oeffnen dieselbe Maske (VenueMask) */
+/* Schnellaktionen: "Online gehen" und "Planung erstellen" (beide oeffnen dieselbe Maske, VenueMask) und seit 445.3 die Suche als
+   Lupe daneben - das Suchfeld klappt erst auf Tipp auf (vorher stand es immer offen zwischen Ping und Schnellaktionen). Zuklappen
+   leert die Suche, damit keine unsichtbare Suche die Listen weiter filtert. */
 export function VenueQuick() {
-  const { myPing, onClose, onCreate, onCreatePlanning } = useContext(VenueCtx);
+  const { myPing, onClose, onCreate, onCreatePlanning, q, setQ } = useContext(VenueCtx);
   const [open, setOpen] = useState(null); // null | "live" | "plan"
+  const [search, setSearch] = useState(() => !!q);
   const toggle = (k) => setOpen(open === k ? null : k);
+  const toggleSearch = () => {
+    if (search) setQ("");
+    setSearch(!search);
+    if (!search) setTimeout(() => document.querySelector(".quick-search input")?.focus(), 60);
+  };
   return (
     <div className="quick">
       <div className="quick-row">
         {myPing
           ? <button type="button" className="quick-btn on" onClick={onClose}><X size={16} /> {t("Offline gehen")}</button>
           : <button type="button" className={"quick-btn live" + (open === "live" ? " on" : "")} onClick={() => toggle("live")} aria-expanded={open === "live"}><Radio size={16} /> {t("Online gehen")}</button>}
-        <button type="button" className={"quick-btn" + (open === "plan" ? " on" : "")} onClick={() => toggle("plan")} aria-expanded={open === "plan"}><Calendar size={16} /> {t("Planung erstellen")}</button>
+        <button type="button" className={"quick-btn" + (open === "plan" ? " on" : "")} onClick={() => toggle("plan")} aria-expanded={open === "plan"}><Calendar size={16} /> {t("Planen")}</button>
+        <button type="button" className={"quick-btn icon" + (search ? " on" : "")} onClick={toggleSearch} aria-expanded={search}
+          title={t("Spieler oder Lokal suchen")} aria-label={t("Spieler oder Lokal suchen")}>{search ? <X size={16} /> : <Search size={16} />}</button>
+      </div>
+      <div className={"collapsible quick-search" + (search ? " open" : "")} inert={search ? undefined : ""}>
+        <div className="collapsible-inner"><VenueSearch /></div>
       </div>
       <div className={"collapsible" + (open ? " open" : "")} inert={open ? undefined : ""}>
         <div className="collapsible-inner">

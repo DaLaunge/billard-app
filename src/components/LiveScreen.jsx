@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Swords, ChevronDown } from "lucide-react";
 import { t } from "../lib/i18n";
 import { supabase } from "../supabase";
 import { useLocations } from "../lib/locationStore";
@@ -7,14 +6,13 @@ import ChallengeCard from "./ChallengeCard";
 import ImprintFooter from "./widgets/ImprintFooter";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import SortableCards, { CardItem } from "./widgets/SortableCards";
-import CardMenuButton from "./widgets/CardMenuButton";
-import VenuePlacesCard, { VenueProvider, PingBlock, VenueSearch, VenueQuick, VenueLiveCard, VenuePlanCard, VenueEmptyHint } from "./widgets/VenueList";
-import LocationReview from "./widgets/LocationReview";
+import VenuePlacesCard, { VenueProvider, PingBlock, VenueQuick, VenueFeedCard, VenueEmptyHint } from "./widgets/VenueList";
 import { useCardLayout } from "../lib/useCardLayout";
 
-// Live-Bildschirm (seit 424.31 ohne Reiter-Karte): ganz oben der Ping, direkt darunter die Suche (wer ueber den Ping nicht
-// gefunden wird, wird hier gesucht), dann die zwei Schnellaktionen "Online gehen" / "Planung erstellen", danach die Duelle
-// (nur wenn es welche gibt) und die Liste mit allem, was gerade live oder geplant ist, sowie die Lokale.
+// Live-Bildschirm (seit 445.3 entschlackt, Nutzer: Bedienung vereinfachen): ganz oben der Ping, darunter EINE Aktionszeile
+// ("Online gehen", "Planen", Lupe fuer die Suche), dann EINE Karte "Was laeuft" (Duelle, Jetzt live, Planungen) und die Orte.
+// "Lokale bestaetigen" (LocationReview) ist weg: seit 431.3 sind neue Lokale sofort frei, ein noch offenes laesst sich direkt in
+// der Orte-Liste bestaetigen.
 // Daten und Handler der Orte-Ansicht liegen einmal im VenueProvider (siehe VenueList.jsx).
 export default function LiveScreen({ me, pings, plannings, challenges, players, earnedBadges, onFoundSanta,
   colorOf, badgeOf, photoOf, onCreate, onClose, onReply, onUnreply,
@@ -75,7 +73,8 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
       onSetPlace: locs.available ? setPlace : null, toast, me,
     };
   };
-  const [duelOpen, setDuelOpen] = useState(false); // Duelle sind standardmaessig eingeklappt, der Zaehler im Kopf zeigt, wie viele es sind
+  // Duelle sind eingeklappt, ausser dich fordert jemand heraus - dann sieht man es sofort
+  const [duelOpen, setDuelOpen] = useState(() => challengesToMe.length > 0);
 
   const duelleBody = (
     <>
@@ -91,8 +90,10 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
       ))}
     </>
   );
-  // Ohne Duelle gibt es die Karte samt Ueberschrift gar nicht
-  const showDuelle = openChallenges.length > 0 && cards.visibleOrder.includes("duelle");
+  const duelSub = [
+    challengesToMe.length > 0 ? t("{n} an dich", { n: challengesToMe.length }) : null,
+    challengesFromMe.length > 0 ? t("{n} von dir", { n: challengesFromMe.length }) : null,
+  ].filter(Boolean).join(" · ");
 
   return (
     <VenueProvider me={me} players={players} toast={toast} santaKnown={earnedBadges?.has?.("easter_santa")} onFoundSanta={onFoundSanta} pings={pings} plannings={plannings} challengesFromMe={challengesFromMe} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
@@ -105,39 +106,15 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
         </header>
 
         <PingBlock />
-        <VenueSearch />
         <VenueQuick />
 
         <VenueEmptyHint />
         <SortableCards layout={cards} undoToast={toast}>
-        {showDuelle && (
-          <CardItem id="duelle">
-            <section className="stat-block duel-card">
-              <div className="stat-block-head">
-                <button type="button" className="duel-toggle as-btn" onClick={() => setDuelOpen((v) => !v)} aria-expanded={duelOpen}
-                  title={duelOpen ? t("Zuklappen") : t("Aufklappen")}>
-                  <h3><Swords size={17} /> <span className="stat-block-title-text">{t("Duelle")}</span>
-                    <span className="deck-tab-count duel-count">{openChallenges.length}</span>
-                  </h3>
-                  <span className="rank-meta duel-sub">
-                    {challengesToMe.length > 0 && t("{n} an dich", { n: challengesToMe.length })}
-                    {challengesToMe.length > 0 && challengesFromMe.length > 0 && " · "}
-                    {challengesFromMe.length > 0 && t("{n} von dir", { n: challengesFromMe.length })}
-                  </span>
-                  <ChevronDown size={16} className={"duel-chev" + (duelOpen ? " open" : "")} />
-                </button>
-                <div className="stat-block-head-actions"><CardMenuButton onHide={() => cards.hideCard("duelle")} /></div>
-              </div>
-              <div className={"collapsible" + (duelOpen ? " open" : "")} inert={duelOpen ? undefined : ""}>
-                <div className="collapsible-inner">{duelleBody}</div>
-              </div>
-            </section>
+          <CardItem id="feed">
+            <VenueFeedCard duelCount={openChallenges.length} duelSub={duelSub} duelOpen={duelOpen}
+              onToggleDuels={() => setDuelOpen((v) => !v)} duels={duelleBody} />
           </CardItem>
-        )}
-        <CardItem id="liveJetzt"><VenueLiveCard /></CardItem>
-        <CardItem id="planungen"><VenuePlanCard /></CardItem>
-        <CardItem id="orte"><VenuePlacesCard /></CardItem>
-        <CardItem id="lokalPruefung"><LocationReview me={me} players={players} toast={toast} /></CardItem>
+          <CardItem id="orte"><VenuePlacesCard /></CardItem>
         </SortableCards>
         <ShowAllCardsButton hiddenCount={cards.hiddenCount} onShowAll={cards.showAll} />
         <ImprintFooter />

@@ -90,6 +90,7 @@ Menüs: Statistik, Turniere, Live, Identität, Meine Erfolge, Meine Zahlen, Eins
 | X-02 | Meine Erfolge: 10 Kategorien (inkl. Disziplinen, Ghost, Regelkunde) | ✅ |
 | X-03 | Einstellungen: 5 Kapitel, Sprache DE↔EN und zurück | ✅ |
 | X-04 | Verwaltung: Matches, Feedback, Mitglieder, Clubs, Standorte, System | ✅ |
+| X-05b | Live (445.3): Ping, EINE Zeile „Online gehen · Planen · Lupe“ (375 px einzeilig), Lupe klappt Suche auf und leert sie beim Zuklappen; Karte „Was läuft“ mit Abschnitten Duelle (offen, wenn dich jemand fordert) / Jetzt live / Planungen je Tag; darunter Orte. Identität, Clubs, Einstellungen, Verwaltung: Karten NICHT ziehbar | |
 | X-05 | Live: Ping-Karte, Duelle, Planung sichtbar | ✅ ⚠️ Herausforderung „Duell am 29.10.“ liegt in der Vergangenheit, zeigt „noch ca. 9 Tage“ (Ablauf, kein Fehler) |
 | X-06 | Regelkunde: Suche „Anstoß“, Kapitel | ✅ |
 | X-07 | Tutorial „Ganze Tour“ (11 Schritte) | ✅ |

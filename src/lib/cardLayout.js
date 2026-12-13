@@ -141,14 +141,11 @@ export const CARD_SCREENS = [
     // stehen deshalb in derselben Standard-Spalte - sonst haengt ihr Platz
     // davon ab, welcher Teil gerade der erste sichtbare ist.
     decks: [],
-    // Seit 442.16 sind alle Karten unter Ping, Suche und Schnellaktionen verschiebbar (die drei oben bleiben fest: sie sind der Kopf
-    // des Bildschirms). "lokalPruefung" = LocationReview (nur sichtbar, wenn es etwas zu bestaetigen gibt).
+    // Seit 445.3 nur noch zwei Karten unter Ping und Schnellaktionen: "Was laeuft" (Duelle, Jetzt live, Planungen in EINER Karte)
+    // und "Orte". Die frueheren Ids duelle/liveJetzt/planungen/lokalPruefung fallen aus gespeicherten Reihenfolgen von selbst heraus.
     cards: [
-      { id: "duelle", label: "Duelle", col: "middle" },
-      { id: "liveJetzt", label: "Jetzt live", col: "middle" },
-      { id: "planungen", label: "Planungen", col: "middle" },
+      { id: "feed", label: "Was läuft", col: "middle" },
       { id: "orte", label: "Orte", col: "middle" },
-      { id: "lokalPruefung", label: "Neue Lokale", col: "middle" },
     ],
   },
   // Ab hier: Bildschirme, deren Karten seit 442.16 per Ziehen sortierbar sind. set_card_layout kennt sie erst mit
@@ -509,7 +506,10 @@ export function mergeCardLayout(saved, patch) {
 // ---------------------------------------------------------------------------
 // Bildschirme, deren Reihenfolge sich verschieben laesst (442.16) - fuer das Zuruecksetzen je Bildschirm in den Einstellungen. "profil"
 // fehlt bewusst: dort gibt es nur noch die Reiter von "Meine Zahlen", die nicht verschoben werden.
-export const SORTABLE_SCREENS = ["stats", "rekorde", "live", "identitaet", "clubs", "einstellungen", "verwaltung"];
+// Seit 445.3 (Nutzer: Bedienung vereinfachen) nur noch die Hauptseiten; Identitaet, Clubs, Einstellungen und Verwaltung zeigen
+// wieder fest die Katalog-Reihenfolge (FIXED_SCREENS, useCardLayout ignoriert dort gespeicherte Reihenfolgen, SortableCards zieht nicht).
+export const SORTABLE_SCREENS = ["stats", "rekorde", "live"];
+export const FIXED_SCREENS = ["identitaet", "clubs", "einstellungen", "verwaltung"];
 
 // Lokaler Ersatz fuer players.card_layout, solange set_card_layout einen Bildschirm noch nicht kennt (Migration
 // 2026-12-05f_card_layout_screens.sql noch nicht eingespielt): App.jsx legt die Reihenfolge dann hier ab statt eine Fehlermeldung zu

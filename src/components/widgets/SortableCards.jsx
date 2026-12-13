@@ -68,6 +68,16 @@ export default function SortableCards({ layout, chapters, className, undoToast, 
   const known = layout.visibleOrder.filter((id) => byId[id]);
   const ids = [...known, ...Object.keys(byId).filter((id) => !known.includes(id))];
   const isOff = chapters?.chaptered ? (id) => byId[id].chap != null && byId[id].chap !== chapters.active : undefined;
+  // Feste Bildschirme (layout.sortable === false, 445.3): dieselben Huellen (Kapitel-Ausblendung, :empty), aber ohne Ziehen
+  if (layout.sortable === false) {
+    return (
+      <div className={"card-list " + (className || "")}>
+        {ids.map((id) => (
+          <div key={id} className={"sortable-card" + (isOff?.(id) ? " off" : "")}>{byId[id].children}</div>
+        ))}
+      </div>
+    );
+  }
   return (
     <SortableCardList layout={layout} ids={ids} render={(id) => byId[id].children} isOff={isOff} className={className} undoToast={undoToast} />
   );
