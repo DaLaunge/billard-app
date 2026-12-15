@@ -31,6 +31,9 @@ import { clearLocalCardLayout } from "../lib/cardLayout";
 import { useCardLayout } from "../lib/useCardLayout";
 import { START_TABS } from "../lib/menuPrefs";
 import ImprintFooter from "./widgets/ImprintFooter";
+import LayoutPick from "./widgets/LayoutPick";
+import { isNewLayout } from "../lib/uiLayout";
+import { ChevronDown } from "lucide-react";
 
 /* EINSTELLUNGEN als eigener Bildschirm (Tab "einstellungen", 417.5; vorher ein Zustand von ProfilScreen). Kapitel: Profil, Aussehen, Allgemein,
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
@@ -229,6 +232,56 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   };
 
 
+  /* Eine Stufe fuer alle Ereignisse (Herausforderung, Match
+                bestaetigen, du bist dran, Live/Planung/Zusagen). Gilt pro
+                Geraet, weil auch die Push-Erlaubnis am Geraet haengt. Drei
+                Stufen (aus / in der App / Push) als ZWEI Regler wie alle
+                anderen Einstellungen hier (Nutzer-Feedback 2026-09-30: "Regler
+                zeigen intuitiv, dass es sich um Einstellungsoptionen
+                handelt"): der erste schaltet Hinweise ueberhaupt ein, der zweite
+                dazu Push. Jede der drei Stufen hat ihre Erklaerung hinter einem
+                Info-Knopf. Die Umstellung auf "Push" MUSS aus diesem Klick
+                heraus passieren - iOS fragt die Erlaubnis sonst nicht ab. */
+  const notifySwitches = (() => {
+    const setMode = async (v) => {
+      if (v === notifyMode) return;
+      setBusy(true);
+      try { await onSetNotifyMode(v); } finally { setBusy(false); }
+    };
+    return (
+      <>
+        <div className="switch-row">
+          <label className="settings-switch">
+            <input type="checkbox" checked={notifyMode !== "off"} disabled={busy}
+              onChange={(e) => setMode(e.target.checked ? "inapp" : "off")} />
+            <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
+            <span className="settings-switch-label">{t("Benachrichtigungen")}</span>
+          </label>
+          <InfoButton title={t("Benachrichtigungen")}>
+            {t("In der App")}: {t("Hinweise erscheinen nur, solange die App geöffnet ist.")}
+            {" "}{t("Aus")}: {t("Keine Hinweise, auch kein „Du bist dran!“ bei Turnieren und Winner Stays.")}
+          </InfoButton>
+        </div>
+        <div className="switch-row">
+          <label className="settings-switch">
+            <input type="checkbox" checked={notifyMode === "push"} disabled={busy}
+              onChange={(e) => setMode(e.target.checked ? "push" : "inapp")} />
+            <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
+            <span className="settings-switch-label">{t("Push")}</span>
+          </label>
+          <InfoButton title={t("Push")}>
+            {t("Push-Nachrichten kommen auch, wenn die App geschlossen ist. Ist sie offen, erscheint stattdessen ein Hinweis in der App.")}
+            {notifyMode !== "push" && pushAvailability() === "ios-install"
+              ? <> <Emoji e="📲" /> {t("Auf dem iPhone gehen Push-Nachrichten nur, wenn die App auf dem Home-Bildschirm installiert ist.")}</>
+              : ""}
+          </InfoButton>
+        </div>
+      </>
+    );
+  })();
+  const newLayout = isNewLayout();
+  const [advOpen, setAdvOpen] = useState(false);
+
   return (
       <div className="screen">
         <header className="screen-head">
@@ -255,6 +308,9 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             </span>
           </button>
         </div>
+
+        {/* Altes / neues Layout (445.4, Nutzer: "lass den User waehlen"): gut sichtbar ganz oben, gilt pro Geraet */}
+        <LayoutPick />
 
         {/* Der Update-Knopf (mit Versionsanzeige) wohnt seit 411.10 im Menue (AppDrawer). */}
 
@@ -494,6 +550,16 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 von selbst verschwindet, soll niemand ungefragt bekommen. Wer
                 den Platz will, schaltet es hier ein - am Handy sind es rund
                 76px, die sonst dauerhaft ueber dem Inhalt liegen. */}
+            {newLayout && <PlanRemindSetting />}
+            {newLayout && notifySwitches}
+            {newLayout && (
+              <button type="button" className="adv-toggle" aria-expanded={advOpen} onClick={() => setAdvOpen((v) => !v)}>
+                <SlidersHorizontal size={16} /> <span>{t("Erweitert")}</span>
+                <ChevronDown size={16} className={"duel-chev" + (advOpen ? " open" : "")} />
+              </button>
+            )}
+            <div className={newLayout ? "collapsible" + (advOpen ? " open" : "") : "adv-plain"} inert={!newLayout || advOpen ? undefined : ""}>
+            <div className={newLayout ? "collapsible-inner adv-inner" : "adv-plain"}>
             <div className="switch-row">
               <label className="settings-switch">
                 <input type="checkbox" checked={hideTabbar} onChange={(e) => onSetHideTabbar(e.target.checked)} />
@@ -508,7 +574,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             <MatchFlySwitch />
             <ShowTimesSwitch />
             <PendingPopupSwitch on={pendingPopup} onChange={onSetPendingPopup} />
-            <PlanRemindSetting />
+            {!newLayout && <PlanRemindSetting />}
             <FiltersOpenSwitch />
             <RememberFiltersSwitch />
             <ListPrefs />
@@ -527,53 +593,9 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                   : t("Neue Versionen gibt es nur über den Knopf „Nach Updates suchen“ ganz oben.")}
               </InfoButton>
             </div>
-            {/* Eine Stufe fuer alle Ereignisse (Herausforderung, Match
-                bestaetigen, du bist dran, Live/Planung/Zusagen). Gilt pro
-                Geraet, weil auch die Push-Erlaubnis am Geraet haengt. Drei
-                Stufen (aus / in der App / Push) als ZWEI Regler wie alle
-                anderen Einstellungen hier (Nutzer-Feedback 2026-09-30: "Regler
-                zeigen intuitiv, dass es sich um Einstellungsoptionen
-                handelt"): der erste schaltet Hinweise ueberhaupt ein, der zweite
-                dazu Push. Jede der drei Stufen hat ihre Erklaerung hinter einem
-                Info-Knopf. Die Umstellung auf "Push" MUSS aus diesem Klick
-                heraus passieren - iOS fragt die Erlaubnis sonst nicht ab. */}
-            {(() => {
-              const setMode = async (v) => {
-                if (v === notifyMode) return;
-                setBusy(true);
-                try { await onSetNotifyMode(v); } finally { setBusy(false); }
-              };
-              return (
-                <>
-                  <div className="switch-row">
-                    <label className="settings-switch">
-                      <input type="checkbox" checked={notifyMode !== "off"} disabled={busy}
-                        onChange={(e) => setMode(e.target.checked ? "inapp" : "off")} />
-                      <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
-                      <span className="settings-switch-label">{t("Benachrichtigungen")}</span>
-                    </label>
-                    <InfoButton title={t("Benachrichtigungen")}>
-                      {t("In der App")}: {t("Hinweise erscheinen nur, solange die App geöffnet ist.")}
-                      {" "}{t("Aus")}: {t("Keine Hinweise, auch kein „Du bist dran!“ bei Turnieren und Winner Stays.")}
-                    </InfoButton>
-                  </div>
-                  <div className="switch-row">
-                    <label className="settings-switch">
-                      <input type="checkbox" checked={notifyMode === "push"} disabled={busy}
-                        onChange={(e) => setMode(e.target.checked ? "push" : "inapp")} />
-                      <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
-                      <span className="settings-switch-label">{t("Push")}</span>
-                    </label>
-                    <InfoButton title={t("Push")}>
-                      {t("Push-Nachrichten kommen auch, wenn die App geschlossen ist. Ist sie offen, erscheint stattdessen ein Hinweis in der App.")}
-                      {notifyMode !== "push" && pushAvailability() === "ios-install"
-                        ? <> <Emoji e="📲" /> {t("Auf dem iPhone gehen Push-Nachrichten nur, wenn die App auf dem Home-Bildschirm installiert ist.")}</>
-                        : ""}
-                    </InfoButton>
-                  </div>
-                </>
-              );
-            })()}
+            {!newLayout && notifySwitches}
+            </div>
+            </div>
           </section>
           </CardItem>
 

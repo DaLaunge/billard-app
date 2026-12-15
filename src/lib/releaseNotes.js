@@ -22,6 +22,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.4", icon: "✨", important: true,
+    items: ["Neues, aufgeräumtes Layout: „Ich“ bündelt Identität, Zahlen und Erfolge, das Menü ist in Gruppen sortiert, seltene Schalter stehen unter „Erweitert“ und beim Start kommt höchstens ein Popup.",
+      "Lieber alles wie bisher? Oben in den Einstellungen wählst du zwischen „Altes Layout“ und „Neues Layout“."],
+    en: ["New, tidier layout: “Me” combines identity, numbers and achievements, the menu is grouped, rarely used switches sit under “Advanced”, and at most one popup appears at startup.",
+      "Prefer everything as before? Choose between “Old layout” and “New layout” at the top of Settings."] },
   { version: "445.3", icon: "📡",
     items: ["Live ist aufgeräumt: Duelle, wer gerade live ist und die Planungen stehen in einer Karte „Was läuft“, die Suche liegt hinter der Lupe.",
       "Karten verschieben geht nur noch in Statistik, Live und Rekorde – die übrigen Seiten haben wieder eine feste Reihenfolge."],

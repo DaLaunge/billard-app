@@ -1,3 +1,4 @@
+import { isNewLayout } from "./uiLayout";
 /* Menue-Einstellungen dieses Geraets: Reihenfolge der Menuepunkte im Hamburger-Menue und welche davon
    in der Leiste unten angeheftet sind (immer genau MAX_PINNED, links und rechts vom runden "+").
    Wie die uebrigen Geraete-Einstellungen (lib/uiPrefs.js) nur lokal gespeichert. */
@@ -34,3 +35,8 @@ export const START_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", 
 export const START_TABS = Object.values(START_TAB_OF);
 /* Die angehefteten Punkte in der Reihenfolge der Leiste (wie in App.jsx pinnedEntries). */
 export const pinnedOrder = (prefs) => prefs.order.filter((id) => prefs.pinned.includes(id));
+// Im neuen Layout (lib/uiLayout.js) sind "Meine Erfolge" und "Meine Zahlen" Kapitel von "Ich" und keine Menuepunkte; sie bleiben in der
+// gespeicherten Reihenfolge, damit das alte Layout sie unveraendert wiederfindet.
+export const hiddenInLayout = (id) => isNewLayout() && (id === "achievements" || id === "mystats");
+// Die Punkte der Leiste unten (Startseiten-Grafik): die obersten MAX_PINNED sichtbaren, ohne Verwaltung
+export const barOrder = (prefs) => prefs.order.filter((id) => !hiddenInLayout(id) && id !== "admin").slice(0, MAX_PINNED);

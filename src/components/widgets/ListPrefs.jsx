@@ -2,6 +2,7 @@ import { useState } from "react";
 import { t } from "../../lib/i18n";
 import { getListMode, storeListMode, getStickyHeads, storeStickyHeads } from "../../lib/uiPrefs";
 import InfoButton from "./InfoButton";
+import { isNewLayout } from "../../lib/uiLayout";
 import ListModeOption from "./ListModeOption";
 
 /* Einstellungen "Listen und Kapitel" (Profil -> Einstellungen -> App-Verhalten, lib/uiPrefs.js):
@@ -21,6 +22,8 @@ export default function ListPrefs() {
       <InfoButton title={label}>{info}</InfoButton>
     </div>
   );
+  // Neues Layout (lib/uiLayout.js): nur Kapitel-Leisten, also nichts zu waehlen (Kapitelkoepfe gibt es nur im Doomscroller)
+  if (isNewLayout()) return null;
   return (
     <>
       <div className="list-prefs-mode">

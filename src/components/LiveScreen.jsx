@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Swords, ChevronDown } from "lucide-react";
+import { isNewLayout } from "../lib/uiLayout";
+import CardMenuButton from "./widgets/CardMenuButton";
+import LocationReview from "./widgets/LocationReview";
 import { t } from "../lib/i18n";
 import { supabase } from "../supabase";
 import { useLocations } from "../lib/locationStore";
@@ -6,10 +10,11 @@ import ChallengeCard from "./ChallengeCard";
 import ImprintFooter from "./widgets/ImprintFooter";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import SortableCards, { CardItem } from "./widgets/SortableCards";
-import VenuePlacesCard, { VenueProvider, PingBlock, VenueQuick, VenueFeedCard, VenueEmptyHint } from "./widgets/VenueList";
+import VenuePlacesCard, { VenueProvider, PingBlock, VenueQuick, VenueFeedCard, VenueEmptyHint, VenueSearch, VenueLiveCard, VenuePlanCard } from "./widgets/VenueList";
 import { useCardLayout } from "../lib/useCardLayout";
 
-// Live-Bildschirm (seit 445.3 entschlackt, Nutzer: Bedienung vereinfachen): ganz oben der Ping, darunter EINE Aktionszeile
+// ALTES Layout (lib/uiLayout.js): wie bis 445.2 - Ping, Suche, Schnellaktionen, dann die Karten Duelle, Jetzt live, Planungen, Orte, Lokale
+// bestaetigen. NEUES Layout: Live-Bildschirm (seit 445.3 entschlackt, Nutzer: Bedienung vereinfachen): ganz oben der Ping, darunter EINE Aktionszeile
 // ("Online gehen", "Planen", Lupe fuer die Suche), dann EINE Karte "Was laeuft" (Duelle, Jetzt live, Planungen) und die Orte.
 // "Lokale bestaetigen" (LocationReview) ist weg: seit 431.3 sind neue Lokale sofort frei, ein noch offenes laesst sich direkt in
 // der Orte-Liste bestaetigen.
@@ -73,8 +78,9 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
       onSetPlace: locs.available ? setPlace : null, toast, me,
     };
   };
-  // Duelle sind eingeklappt, ausser dich fordert jemand heraus - dann sieht man es sofort
-  const [duelOpen, setDuelOpen] = useState(() => challengesToMe.length > 0);
+  // Duelle sind eingeklappt; im neuen Layout offen, sobald dich jemand herausfordert
+  const newLayout = isNewLayout();
+  const [duelOpen, setDuelOpen] = useState(() => newLayout && challengesToMe.length > 0);
 
   const duelleBody = (
     <>
@@ -105,6 +111,7 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
           <span className="head-note">{t("Wer ist gerade am Tisch oder sucht ein Match?")}</span>
         </header>
 
+        {newLayout ? <>
         <PingBlock />
         <VenueQuick />
 
@@ -116,6 +123,39 @@ export default function LiveScreen({ me, pings, plannings, challenges, players, 
           </CardItem>
           <CardItem id="orte"><VenuePlacesCard /></CardItem>
         </SortableCards>
+        </> : <>
+        <PingBlock />
+        <VenueSearch />
+        <VenueQuick withSearch={false} />
+
+        <VenueEmptyHint />
+        <SortableCards layout={cards} undoToast={toast}>
+        {openChallenges.length > 0 && (
+          <CardItem id="duelle">
+            <section className="stat-block duel-card">
+              <div className="stat-block-head">
+                <button type="button" className="duel-toggle as-btn" onClick={() => setDuelOpen((v) => !v)} aria-expanded={duelOpen}
+                  title={duelOpen ? t("Zuklappen") : t("Aufklappen")}>
+                  <h3><Swords size={17} /> <span className="stat-block-title-text">{t("Duelle")}</span>
+                    <span className="deck-tab-count duel-count">{openChallenges.length}</span>
+                  </h3>
+                  <span className="rank-meta duel-sub">{duelSub}</span>
+                  <ChevronDown size={16} className={"duel-chev" + (duelOpen ? " open" : "")} />
+                </button>
+                <div className="stat-block-head-actions"><CardMenuButton onHide={() => cards.hideCard("duelle")} /></div>
+              </div>
+              <div className={"collapsible" + (duelOpen ? " open" : "")} inert={duelOpen ? undefined : ""}>
+                <div className="collapsible-inner">{duelleBody}</div>
+              </div>
+            </section>
+          </CardItem>
+        )}
+        <CardItem id="liveJetzt"><VenueLiveCard /></CardItem>
+        <CardItem id="planungen"><VenuePlanCard /></CardItem>
+        <CardItem id="orte"><VenuePlacesCard /></CardItem>
+        <CardItem id="lokalPruefung"><LocationReview me={me} players={players} toast={toast} /></CardItem>
+        </SortableCards>
+        </>}
         <ShowAllCardsButton hiddenCount={cards.hiddenCount} onShowAll={cards.showAll} />
         <ImprintFooter />
       </div>

@@ -69,7 +69,12 @@ import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
 import BottomBar from "./components/BottomBar";
-import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS } from "./lib/menuPrefs";
+import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout } from "./lib/menuPrefs";
+import { isNewLayout } from "./lib/uiLayout";
+import SegmentBar from "./components/widgets/SegmentBar";
+
+// Altes/neues Layout (lib/uiLayout.js): gelesen einmal pro Seitenaufruf, ein Wechsel laedt die App neu.
+const NEW_LAYOUT = isNewLayout();
 import ConfirmHost from "./components/ConfirmHost";
 import { rpcRetry } from "./lib/rpcRetry";
 import { EmojiText } from "./components/Emoji";
@@ -1081,7 +1086,9 @@ export default function App() {
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
   const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
-  const swipeIds = menuPrefs.order.filter((id) => menuPrefs.pinned.includes(id) && SWIPE_TAB_OF[id] && (id !== "admin" || player?.role === "admin"));
+  // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
+  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin")).slice(0, MAX_PINNED)
+    .filter((id) => SWIPE_TAB_OF[id]);
   const swipeTabs = swipeIds.map((id) => SWIPE_TAB_OF[id]);
   usePageTransition(contentEl, tab, swipeTabs);
   useStuckHeads(contentEl, tab);
@@ -1439,7 +1446,7 @@ export default function App() {
       tutorialCheckedRef.current = true;
       const hasOwnMatch = matches.some((m) => [m.player1_id, m.player1b_id, m.player2_id, m.player2b_id].includes(player.id));
       const run = initialRun(player.id, hasOwnMatch);
-      if (run.steps.length > 0) setTutorialRun(run);
+      if (run.steps.length > 0) { setTutorialRun(run); setStartPopupShown(true); }
     }, 1200);   // kurz warten, damit die Startseite zuerst zu sehen ist
     return () => clearTimeout(timer);
   }, [tutorialBlocked, tutorialRun, player, matches]);
@@ -1454,6 +1461,15 @@ export default function App() {
   // "Neu in dieser Version" (lib/releaseNotes.js): einmal pro Seitenaufruf nach einem Update, wartet
   // auf Tutorial und andere Popups. Wer gerade die volle Tour bekommt, sieht es nicht.
   const [newsItems, setNewsItems] = useState(null);
+  // Neues Layout: hoechstens EIN Popup beim Start (Tutorial oder Neuigkeiten, danach kein Bestaetigungs-Popup mehr - der Hinweis in
+  // Statistik/Profil bleibt). newsDot = ungelesene Neuigkeiten ohne Popup (Punkt am Menue, verschwindet mit "Was ist neu?").
+  const [startPopupShown, setStartPopupShown] = useState(false);
+  const [newsDot, setNewsDot] = useState(false);
+  useEffect(() => {
+    const off = () => setNewsDot(false);
+    window.addEventListener("release-seen", off);
+    return () => window.removeEventListener("release-seen", off);
+  }, []);
   const newsCheckedRef = useRef(false);
   useEffect(() => {
     if (tutorialRun && !tutorialRun.news && !newsCheckedRef.current) { newsCheckedRef.current = true; markReleaseSeen(); }
@@ -1464,7 +1480,10 @@ export default function App() {
       newsCheckedRef.current = true;
       const items = pendingReleaseItems();
       if (items.length === 0) return;
+      // Neues Layout (445.4): nur Wichtiges kommt als Popup; sonst ein Punkt am Menue/Einstellungen ("Was ist neu?" markiert gesehen)
+      if (NEW_LAYOUT && !items.some((x) => x.important)) { setNewsDot(true); return; }
       setNewsItems(items);
+      setStartPopupShown(true);
     }, 2200);
     return () => clearTimeout(timer);
   }, [tutorialBlocked, tutorialRun, draftOffer]);
@@ -1476,7 +1495,7 @@ export default function App() {
     const id = setTimeout(() => setListChoiceOpen(true), 1500);
     return () => clearTimeout(id);
   }, [listChoiceOpen, tutorialBlocked, tutorialRun, newsItems]);
-  const showPendingPopup = !!player && pendingPopupOn && !newsItems && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
+  const showPendingPopup = !!player && pendingPopupOn && !newsItems && !(NEW_LAYOUT && startPopupShown) && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
     && !celebrate && !tourneyReady && !wsReady && !draftOffer
     && pendingForMe.some((m) => !pendingSeen.includes(m.id));
 
@@ -1702,7 +1721,7 @@ export default function App() {
     stats: { icon: BarChart3, label: "Statistik", tour: "tab-stats", on: tab === "stats" || tab === "fremdprofil", run: () => navPush({ tab: "stats" }), badge: pendingForMe.length },
     turnier: { icon: Trophy, label: "Turniere", tour: "tab-turnier", on: tab === "turnier" || tab === "turnierdetail" || tab === "winnerstays", run: openTurniereMenu, badge: tourneyReadyList.length + wsReadyList.length },
     live: { icon: Radio, label: "Live", tour: "tab-live", on: tab === "live", run: () => navPush({ tab: "live" }), badge: pings.length + openChallengesAll.length + plannings.length },
-    profil: { icon: User, label: "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau", run: () => navPush({ tab: "profil" }) },
+    profil: { icon: User, label: NEW_LAYOUT ? "Ich" : "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau" || (NEW_LAYOUT && (tab === "zahlen" || tab === "erfolge")), run: () => navPush({ tab: "profil" }) },
     achievements: { icon: Award, label: "Meine Erfolge", tour: "tab-erfolge", on: tab === "erfolge", run: () => navPush({ tab: "erfolge" }) },
     mystats: { icon: Activity, label: "Meine Zahlen", tour: "tab-zahlen", on: tab === "zahlen", run: () => navPush({ tab: "zahlen" }) },
     records: { icon: Medal, label: "Rekorde", tour: "tab-rekorde", on: tab === "rekorde", run: () => navPush({ tab: "rekorde" }) },
@@ -1710,11 +1729,17 @@ export default function App() {
     clubs: { icon: Users, label: "Clubs", tour: "clubs-entry", on: tab === "clubs", run: () => navPush({ tab: "clubs" }), badge: clubPostCount },
     regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
     tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
-    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }) },
+    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: newsDot ? t("Neu") : 0 },
     admin: { icon: Shield, label: "Verwaltung", on: tab === "admin", run: () => navPush({ tab: "admin" }), badge: player?.role === "admin" ? unconfirmed.length : 0 },
   };
-  const orderedEntries = menuPrefs.order.filter((id) => (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
+  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
   const pinnedEntries = orderedEntries.slice(0, MAX_PINNED);
+  // Neues Layout: "Ich" = Identitaet, Zahlen und Erfolge als drei Kapitel EINES Bereichs (445.4). Jedes Kapitel bleibt ein eigener Tab
+  // (Deep-Links wie "zahlen"/"erfolge" funktionieren weiter), die Leiste wechselt per navReplace.
+  const ichBar = NEW_LAYOUT ? (
+    <SegmentBar segments={[{ id: "profil", label: t("Überblick") }, { id: "zahlen", label: t("Zahlen§Ich") }, { id: "erfolge", label: t("Erfolge") }]}
+      active={tab} onChange={(id) => { if (id !== tab) navReplace({ tab: id }); }} label={t("Bereich")} />
+  ) : null;
 
   return (
     <div className="stage">
@@ -1966,10 +1991,10 @@ export default function App() {
               <AppDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} player={player}
                 onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                entries={orderedEntries} maxPinned={MAX_PINNED}
+                entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten
-                  const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id))];
+                  const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id) && !hiddenInLayout(id)), ...menuPrefs.order.filter((id) => !ids.includes(id) && hiddenInLayout(id))];
                   updateMenuPrefs({ order, pinned: order.slice(0, MAX_PINNED) });
                 }} />
             )}
@@ -1977,6 +2002,7 @@ export default function App() {
               {(MAIN_TABS.includes(tab) || ["regeln", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
+                  {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
                 </button>
               )}
               {tab === "live" && (
@@ -2046,7 +2072,7 @@ export default function App() {
                 <MatchProtokollScreen match={matches.find((mm) => mm.id === protokollMatch.id) || protokollMatch} me={player} matches={matches} players={players} toast={toast} onReload={loadData} onBack={() => window.history.back()} />
               )}
               {tab === "profil" && (
-                <IdentityScreen nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <IdentityScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                   onSetCardLayout={setCardLayout} toast={toast}
@@ -2055,7 +2081,7 @@ export default function App() {
                   onOpenClubs={() => navPush({ tab: "clubs" })} onInvite={() => navPush({ tab: "invite" })} onOpenProfile={openProfile} />
               )}
               {tab === "erfolge" && (
-                <AchievementsScreen nickname={player.nickname} matches={matches} players={players} challenges={challenges}
+                <AchievementsScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
               )}
@@ -2065,9 +2091,10 @@ export default function App() {
                   onSetCardLayout={setCardLayout} toast={toast} />
               )}
               {tab === "zahlen" && (
-                <NumbersScreen nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <NumbersScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                  onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast} />
+                  onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast}
+                  onOpenStats={NEW_LAYOUT ? () => navPush({ tab: "stats" }) : undefined} />
               )}
               {tab === "einstellungen" && (
                 <SettingsScreen nickname={player.nickname} players={players} meRow={player} photoOf={photoOf} toast={toast}

@@ -9,6 +9,7 @@ import RecordsBoard from "./widgets/RecordsBoard";
 import WeeklyAwardsCard from "./widgets/WeeklyAwardsCard";
 import SortableCards, { CardItem } from "./widgets/SortableCards";
 import ImprintFooter from "./widgets/ImprintFooter";
+import InfoButton from "./widgets/InfoButton";
 
 /* Eigener Menuepunkt "Rekorde" (445.1, Nutzer: die Statistik war mit 9 Kapiteln unuebersichtlich). Hier steht, wer welchen Titel haelt,
    unabhaengig vom Statistik-Filter: Allzeit-Rekorde, Fun-Rekorde (nur sobald jemand die Zusatzzaehler benutzt hat) und die
@@ -27,7 +28,10 @@ export default function RecordsScreen({ matches, players, challenges, snapshots,
       <header className="screen-head">
         <div>
           <h2>{t("Rekorde")}</h2>
-          <span className="head-note">{t("Wer hält welchen Titel?")}</span>
+          <span className="head-note">{t("Wer hält welchen Titel?")}
+            {/* Punkt 9 der Vereinfachung (445.4): der Unterschied zu den Erfolgen in EINEM Satz, hinter dem Info-Knopf */}
+            <InfoButton title={t("Rekorde")}>{t("Rekorde und Auszeichnungen hält immer nur einer – bis ihn jemand überbietet. Erfolge unter „Ich“ sammelst du selbst, und sie bleiben für immer.")}</InfoButton>
+          </span>
         </div>
       </header>
       <div className="screen-stack">

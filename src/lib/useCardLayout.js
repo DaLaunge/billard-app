@@ -5,6 +5,7 @@ import {
   mergeCardLayout, moveInOrder, screenCards, screenColumns, splitCardColumns, groupOrder, screenUnits, deckColumn,
   defaultCardOrder, localCardLayout, FIXED_SCREENS,
 } from "./cardLayout";
+import { isNewLayout } from "./uiLayout";
 
 /* Karten-Anordnung + Sichtbarkeit EINES Bildschirms - der gemeinsame
    Zustand hinter
@@ -45,7 +46,7 @@ import {
 export function useCardLayout(screen, cardLayout, onSetCardLayout, toast) {
   // Ohne Eintrag am Profil gilt ein lokal gemerkter Stand (Bildschirm, den set_card_layout noch nicht kennt - siehe cardLayout.js)
   // Feste Bildschirme (FIXED_SCREENS, 445.3) lesen nie eine gespeicherte Reihenfolge: dort gilt immer der Katalog.
-  const fixed = FIXED_SCREENS.includes(screen);
+  const fixed = isNewLayout() && FIXED_SCREENS.includes(screen);
   const saved = fixed ? null : cardLayout?.[screen] ?? localCardLayout(screen);
   const [order, setOrder] = useState(() => normalizeCardOrder(saved, screen));
   const [columns, setColumns] = useState(() => normalizeCardColumns(saved, normalizeCardOrder(saved, screen), screen));

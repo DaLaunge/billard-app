@@ -7,7 +7,7 @@ import InfoButton from "./InfoButton";
    deren Reihenfolge vom Standard abweicht - ein Chip je Bildschirm; ist ueberall der Standard eingestellt, steht nur ein kurzer Hinweis da.
    Die Verwaltung erscheint nur, wenn ihr Layout ueberhaupt von jemandem geaendert wurde (also bei Admins). */
 export default function CardOrderReset({ layouts, onReset }) {
-  const changed = SORTABLE_SCREENS.filter((s) => layouts[s] && !layouts[s].isDefault);
+  const changed = SORTABLE_SCREENS.filter((s) => layouts[s] && layouts[s].sortable !== false && !layouts[s].isDefault);
   return (
     <>
       <div className="field-label">

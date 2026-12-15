@@ -3780,6 +3780,11 @@ button.route-link { background: none; border: 0; padding: 0; font: inherit; curs
 .venue-place b { font-weight: 600; }
 
 /* Schnellaktionen unter der Suche */
+/* Lokale bestaetigen (nur altes Layout, widgets/LocationReview.jsx) */
+.loc-review-row { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.loc-review-count { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: calc(12px * var(--fs, 1)); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 9px; }
+.loc-review-done { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fs, 1)); }
+.loc-review .stat-block-head { display: flex; align-items: center; gap: 8px; }
 .quick { display: flex; flex-direction: column; gap: 8px; }
 .quick-row { display: flex; gap: 8px; }
 .quick-btn { flex: 1; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory); font: inherit; font-weight: 600; cursor: pointer; }
@@ -4581,3 +4586,22 @@ span.ws-b-av { cursor: default; }
 .screen > .card-list { margin-top: var(--card-gap); }
 .screen-stack > .card-list, .pf-edit-layout > .card-list, .clubs-screen > .card-list { margin-top: 0; }
 .admin-grid > .card-list .stat-block { margin-bottom: 0; }
+
+/* Layout-Wahl oben in den Einstellungen (445.4, widgets/LayoutPick.jsx) und "Erweitert" in App-Verhalten (nur neues Layout) */
+.layout-pick { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
+.layout-pick-opts { display: flex; gap: 8px; }
+.layout-pick-opts .layout-opt { flex: 1 1 0; min-width: 0; }
+.layout-opt-ico { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 12px;
+  background: var(--surface-btn); color: var(--accent); }
+.layout-opt.active .layout-opt-ico { background: var(--accent); color: var(--accent-ink); }
+.adv-plain { display: contents; }
+.adv-toggle { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 10px 2px 6px; border: 0; border-top: 1px solid var(--line);
+  background: none; color: var(--accent); font: inherit; font-weight: 700; font-size: calc(14px * var(--fs, 1)); cursor: pointer; text-align: left; }
+.adv-toggle .duel-chev { margin-left: auto; }
+.adv-inner { display: flex; flex-direction: column; }
+/* Ungelesene Neuigkeiten im neuen Layout (statt Popup): Punkt am Menueknopf, "Neu" an "Was ist neu?" */
+.burger-dot { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--felt); }
+.news-new-tag { font-style: normal; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-size: calc(11px * var(--fs, 1)); font-weight: 700; vertical-align: 1px; }
+.nums-to-stats { display: block; margin: 10px 0 2px auto; padding: 4px 0; border: 0; background: none; color: var(--accent);
+  font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
