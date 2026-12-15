@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.11", icon: "🧠",
+    items: ["Neu im Menü: das Regel-Quiz. Wähle die Disziplinen, in denen du gefragt werden willst, sieh dir die Spielsituation an und entscheide – danach gibt es die Auflösung mit der Regel. Dein Bestwert wird gemerkt."],
+    en: ["New in the menu: the rules quiz. Pick the disciplines you want to be asked about, watch the situation and make your call – then you get the answer with the rule. Your best score is saved."] },
   { version: "445.10", icon: "🖱️",
     items: ["Am PC folgen Schnee, Herzen, Laub, Blüten und Funken jetzt deiner Maus: sie sammeln sich um den Zeiger, kreisen um ihn und lassen sich mitziehen."],
     en: ["On a computer, snow, hearts, leaves, blossoms and sparks now follow your mouse: they gather around the pointer, swirl around it and can be dragged along."] },

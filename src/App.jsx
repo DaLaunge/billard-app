@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { loadLocations } from "./lib/locationStore";
 import { saveLocalCardLayout, clearLocalCardLayout } from "./lib/cardLayout";
 import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users, Medal } from "lucide-react";
+import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -68,6 +68,8 @@ import NumbersScreen from "./components/NumbersScreen";
 import RecordsScreen from "./components/RecordsScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
+// Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
+const QuizScreen = lazy(() => import("./components/QuizScreen"));
 import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
@@ -1089,7 +1091,7 @@ export default function App() {
   // Wischreihenfolge = die in der Leiste unten angehefteten Menuepunkte in ihrer Reihenfolge (nicht mehr fest Statistik <
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
-  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
+  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
   // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
   const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin")).slice(0, MAX_PINNED)
     .filter((id) => SWIPE_TAB_OF[id]);
@@ -1782,6 +1784,7 @@ export default function App() {
     invite: { icon: UserPlus, label: "Spieler einladen", on: tab === "invite", run: () => navPush({ tab: "invite" }) },
     clubs: { icon: Users, label: "Clubs", tour: "clubs-entry", on: tab === "clubs", run: () => navPush({ tab: "clubs" }), badge: clubPostCount },
     regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
+    quiz: { icon: BrainCircuit, label: "Quiz", tour: "tab-quiz", on: tab === "quiz", run: () => navPush({ tab: "quiz" }) },
     tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
     settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: newsDot ? t("Neu") : 0 },
     admin: { icon: Shield, label: "Verwaltung", on: tab === "admin", run: () => navPush({ tab: "admin" }), badge: player?.role === "admin" ? unconfirmed.length : 0 },
@@ -2057,7 +2060,7 @@ export default function App() {
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || ["regeln", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
+              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2197,6 +2200,11 @@ export default function App() {
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
+              {tab === "quiz" && (
+                <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
+                  <QuizScreen isAdmin={player?.role === "admin"} />
+                </Suspense>
+              )}
               {tab === "invite" && (
                 <InviteScreen me={player} onBack={() => window.history.back()} toast={toast} />
               )}

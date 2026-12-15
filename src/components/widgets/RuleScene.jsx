@@ -131,7 +131,12 @@ function Clock({ s, limit = 5 }) {
   );
 }
 
-export default function RuleScene({ scene, onEnd, heyball = false }) {
+/* quiz (Quiz-Rubrik): Urteil, Siegel und den Text des letzten Schritts verbergen - der letzte Schritt zeigt dann nur die Bewegung
+   und die Frage; eine Sprechblase, die das Urteil verraet ("Foul!", "Ball in Hand" ...), entfaellt dort ebenso. Wechselt quiz von
+   true auf false (Antwort gegeben), springt die Szene auf den letzten Schritt und zeigt alles. autoPlay: beim Einhaengen abspielen.
+   noLabel: ohne "Fall A/B" (im Quiz bedeutungslos). */
+const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
+export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
   const last = scene.steps.length - 1;
   const [idx, setIdx] = useState(0);
@@ -168,6 +173,20 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
   const step = scene.steps[idx];
   const tl = idx > 0 ? timeline(step, stateAt(scene, idx - 1).pos) : {};
   const done = idx === last;
+  const hideSay = quiz && done && step.say && SAY_GIVES_AWAY.test(step.say);
+  const caption = quiz && done ? t("Wie entscheidest du?") : t(step.text);
+
+  // Antwort gegeben: auf das Urteil springen
+  const wasQuiz = useRef(quiz);
+  useEffect(() => {
+    if (wasQuiz.current && !quiz) { setPlaying(false); setIdx(last); }
+    wasQuiz.current = quiz;
+  }, [quiz, last]);
+  useEffect(() => {
+    if (!autoPlay) return undefined;
+    const id = setTimeout(() => setPlaying(true), 350);
+    return () => clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bewegung: von der Position des vorigen Schritts zur neuen.
   useLayoutEffect(() => {
@@ -234,7 +253,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
   return (
     <div className="rs-player" ref={rootRef}>
       <div className="rs-head">
-        <span className="rs-label">{t(scene.label)}</span>
+        {!noLabel && <span className="rs-label">{t(scene.label)}</span>}
         {scene.tag && <span className="rs-tagchip">{t(scene.tag)}</span>}
       </div>
       {(step.shot || step.count) && (
@@ -252,7 +271,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
       )}
       {scene.steps.some((x) => x.stance) && <div className="rs-stancebox">{step.stance && <Stance mode={step.stance} />}</div>}
       {withClock && <Clock s={clockShown} limit={scene.clockLimit || 5} />}
-      <svg className={"rs-table" + (heyball ? " hb" : "")} viewBox="0 0 220 120" role="button" tabIndex={0} aria-label={t(step.text)}
+      <svg className={"rs-table" + (heyball ? " hb" : "")} viewBox="0 0 220 120" role="button" tabIndex={0} aria-label={caption}
         onClick={togglePlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlay(); } }}>
         <defs>
           {stripes.map((n) => (
@@ -290,7 +309,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
 
         {(step.figs || []).map((f, i) => <Figure key={"fig" + idx + "-" + i} f={f} tl={tl} />)}
 
-        {step.say && (() => {
+        {step.say && !hideSay && (() => {
           const w = bubbleWidth(t(step.say), step.sayIcon);
           const spot = bubbleSpot(scene, idx, w);
           return (
@@ -302,7 +321,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
           );
         })()}
 
-        {step.mark && (
+        {step.mark && !quiz && (
           <g key={"mark" + idx} className={"rs-mark " + step.mark.kind}
             style={{ transform: tr(step.mark.at), animationDelay: `${markDelay}ms` }}>
             <g className="rs-mark-in" style={{ animationDelay: `${markDelay}ms` }}>
@@ -318,8 +337,8 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
         )}
       </svg>
 
-      <p className="rs-caption" aria-live="polite">{t(step.text)}</p>
-      {done && (
+      <p className={"rs-caption" + (quiz && done ? " rs-ask" : "")} aria-live="polite">{caption}</p>
+      {done && !quiz && (
         <p className={"rs-verdict " + scene.verdict}>
           {scene.verdict === "foul" ? <X size={15} /> : <Check size={15} />}
           <b>{scene.verdictLabel ? t(scene.verdictLabel) : scene.verdict === "foul" ? t("Foul") : t("Kein Foul")}</b>

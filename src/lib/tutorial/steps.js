@@ -101,4 +101,9 @@ export const TUTORIAL_STEPS = [
     title: "Rekorde",
     body: "Im Menü gibt es jetzt den Punkt „Rekorde“: Allzeit-Rekorde, Fun-Rekorde und die Auszeichnungen des Monats an einem Ort. Die Statistik ist dafür schlanker – die Spalte „30 Tage“ in der Rating-Liste zeigt die Aufsteiger, der Jackpot steht über der Rangliste.",
   },
+  {
+    id: "quiz", icon: "rules", tab: "stats", target: '[data-tour="burger"]',
+    title: "Quiz",
+    body: "Neu im Menü: das Regel-Quiz. Wähle die Disziplinen, sieh dir die Spielsituation an und entscheide, was gilt – danach gibt es die Auflösung mit der Regel dazu.",
+  },
 ];

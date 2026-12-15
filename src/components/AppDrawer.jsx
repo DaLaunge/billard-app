@@ -44,7 +44,7 @@ function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
 /* Neues Layout (lib/uiLayout.js, 445.4): "Weitere Menues" in drei Gruppen statt einer langen Liste. Die Gruppe haengt am Punkt, nicht
    an seiner Position; innerhalb einer Gruppe gilt die gespeicherte Reihenfolge. */
 const MENU_GROUPS = [
-  { key: "play", label: "Spielen", ids: ["stats", "turnier", "live", "records", "regeln"] },
+  { key: "play", label: "Spielen", ids: ["stats", "turnier", "live", "records", "regeln", "quiz"] },
   { key: "community", label: "Gemeinschaft", ids: ["clubs", "invite"] },
   { key: "app", label: "App", ids: [] },   // alles Uebrige: Ich, Einstellungen, Tutorial, Verwaltung
 ];
