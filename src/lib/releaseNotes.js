@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.5", icon: "⛄",
+    items: ["Saison-Designs: im Advent der Schneemann, zu Silvester, Valentinstag, Ostern und Halloween eigene Farben – und alle sehen das Symbol auf deiner Kugel. Es gibt sie nur zur passenden Zeit, danach kommt dein bisheriges Design von selbst zurück (Einstellungen → Aussehen)."],
+    en: ["Seasonal designs: a snowman during Advent, plus New Year’s Eve, Valentine’s Day, Easter and Halloween with their own colors – and everyone sees the symbol on your ball. They are only available at the right time; afterwards your previous design returns by itself (Settings → Appearance)."] },
   { version: "445.4", icon: "✨", important: true,
     items: ["Neues, aufgeräumtes Layout: „Ich“ bündelt Identität, Zahlen und Erfolge, das Menü ist in Gruppen sortiert, seltene Schalter stehen unter „Erweitert“ und beim Start kommt höchstens ein Popup.",
       "Lieber alles wie bisher? Oben in den Einstellungen wählst du zwischen „Altes Layout“ und „Neues Layout“."],

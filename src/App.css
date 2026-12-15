@@ -4605,3 +4605,14 @@ span.ws-b-av { cursor: default; }
   font-size: calc(11px * var(--fs, 1)); font-weight: 700; vertical-align: 1px; }
 .nums-to-stats { display: block; margin: 10px 0 2px auto; padding: 4px 0; border: 0; background: none; color: var(--accent);
   font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 600; cursor: pointer; }
+
+/* Saison-Designs (445.5, lib/seasonSkins.js): eigene Zeile ueber den festen Designs, nur im passenden Zeitraum */
+.season-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.season-row .season-swatch { flex: 1 1 130px; max-width: 200px; position: relative; }
+.season-emoji { font-size: calc(26px * var(--fs, 1)); line-height: 1; }
+.season-name { font-weight: 700; }
+.season-swatch small { font-size: calc(11.5px * var(--fs, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .season-swatch .season-emoji { display: inline-block; animation: season-bob 2.4s ease-in-out infinite; }
+  @keyframes season-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-6deg); } }
+}

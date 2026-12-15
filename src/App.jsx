@@ -26,6 +26,7 @@ import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERS
 import Emoji from "./components/Emoji";
 import "./lib/disciplineBadgesI18n";
 import { applyTheme } from "./lib/themes";
+import { isSeasonActive, seasonBadgeKey, registerSeasonBadges } from "./lib/seasonSkins";
 import { useWakeLock, getKeepAwake, storeKeepAwake } from "./lib/wakeLock";
 import { getHideTabbar, storeHideTabbar } from "./lib/uiPrefs";
 import { useHideTabbar } from "./lib/useHideTabbar";
@@ -893,7 +894,7 @@ export default function App() {
     const [rang, m, pl, pi, bg, mc, ch, pn, ac] = await Promise.all([
       supabase.from("rangliste").select("*"),
       loadMatches(),
-      supabase.from("players").select("id, nickname, role, auth_user_id, avatar_color, avatar_photo_at, motto, selected_badge, is_ghost, is_guest, blocked, invited_by, created_at"),
+      supabase.from("players").select("id, nickname, role, auth_user_id, avatar_color, avatar_photo_at, motto, selected_badge, theme_key, is_ghost, is_guest, blocked, invited_by, created_at"),
       supabase.from("pings")
         .select("id, location, message, created_at, expires_at, player_id, player:players!pings_player_id_fkey(nickname), replies:ping_replies(id, message, created_at, player_id, player:players!ping_replies_player_id_fkey(nickname))")
         .gt("expires_at", new Date().toISOString())
@@ -933,6 +934,7 @@ export default function App() {
     // modulweite Map füllen, damit auch die Ball-Komponente Emojis kennt (bei einem Ladefehler die alte behalten)
     if (cat.length) Object.keys(BADGE_INFO).forEach((k) => delete BADGE_INFO[k]);
     cat.forEach((b) => { BADGE_INFO[b.badge_key] = { emoji: b.emoji, name: b.name, description: b.description }; });
+    registerSeasonBadges(BADGE_INFO);   // Saison-Symbole auf der Kugel (lib/seasonSkins.js)
     setConfirmations(mc.data ?? []);
     // Kein harter Fehler, falls die RPC (noch) nicht existiert (Migration nicht
     // eingespielt) oder scheitert - Fortschrittsanzeige faellt dann einfach weg.
@@ -1360,8 +1362,10 @@ export default function App() {
     return p?.avatar_color || hashColor(nick);
   }, [players]);
 
+  // Laufendes Saison-Design (lib/seasonSkins.js) zeigt sein Symbol auf der Kugel - fuer alle, und vor dem gewaehlten Erfolg
   const badgeOf = useCallback((nick) => {
     const p = players.find((x) => x.nickname === nick);
+    if (p?.theme_key && isSeasonActive(p.theme_key)) return seasonBadgeKey(p.theme_key);
     return p?.selected_badge || null;
   }, [players]);
 
@@ -1540,8 +1544,13 @@ export default function App() {
 
   const setTheme = async (themeKey, themeCustom) => {
     const { data, error } = await supabase.rpc("set_theme", { p_theme_key: themeKey, p_theme_custom: themeCustom ?? null });
-    if (error) { toast(t("Fehler: ") + error.message); return; }
+    if (error) {
+      // Saison-Design ohne Migration 2026-12-15_season_skins.sql: nur auf diesem Geraet fuer diese Sitzung
+      toast(/Farbthema|theme_key/.test(error.message) ? t("Saison-Designs sind noch nicht freigeschaltet.") : t("Fehler: ") + error.message);
+      return;
+    }
     setPlayer(data);
+    setPlayers((ps) => ps.map((p) => (p.id === data.id ? { ...p, theme_key: data.theme_key } : p)));
   };
 
   const setStartTab = async (startTab) => {

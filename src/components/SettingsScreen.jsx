@@ -6,6 +6,7 @@ import { t } from "../lib/i18n";
 import Emoji from "./Emoji";
 import { hashColor, initials, BALL_PALETTE } from "../lib/format";
 import { THEME_CATALOG, THEME_KEYS, applyTheme } from "../lib/themes";
+import { activeSeasons, isSeasonKey } from "../lib/seasonSkins";
 import { pushAvailability } from "../lib/notifications";
 import Ball from "./Ball";
 import PasswordSection from "./PasswordSection";
@@ -141,6 +142,18 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     applyTheme(key);
     setBusy(true);
     await onSetTheme(key, null);
+    setBusy(false);
+  };
+  // Saison-Design: merkt sich das bisherige Design (back/backCustom), auf das die App nach dem Zeitfenster zurueckfaellt
+  const seasons = activeSeasons();
+  const pickSeason = async (key) => {
+    const prevKey = isSeasonKey(themeKey) ? (meRow?.theme_custom?.back || "green") : themeKey;
+    const prevCustom = isSeasonKey(themeKey) ? meRow?.theme_custom?.backCustom : (themeKey === "custom" ? { bg: customBg, accent: customAccent } : null);
+    const custom = { back: prevKey, backCustom: prevCustom || null };
+    setThemeKey(key);
+    applyTheme(key, custom);
+    setBusy(true);
+    await onSetTheme(key, custom);
     setBusy(false);
   };
   const pickCustomTheme = async (bg, accent) => {
@@ -453,6 +466,22 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             </label>
           </div>
           <label className="field-label">{t("Design")}</label>
+          {/* Saison-Designs gibt es nur im passenden Zeitraum (lib/seasonSkins.js); das Symbol sehen auch die anderen auf deiner Kugel */}
+          {seasons.length > 0 && (
+            <div className="season-row">
+              {seasons.map((s) => (
+                <button key={s.key} type="button" className={"theme-swatch season-swatch" + (themeKey === s.key ? " sel" : "")}
+                  style={{ background: s.theme.felt, borderColor: themeKey === s.key ? s.theme.accent : "transparent", color: s.theme.ivory }}
+                  onClick={() => pickSeason(s.key)} disabled={busy}>
+                  <span className="season-emoji" aria-hidden="true"><Emoji e={s.emoji} /></span>
+                  <span className="season-name" style={{ color: s.theme.accent }}>{t(s.name)}</span>
+                  <small style={{ color: s.theme.ivoryDim }}>{t("bis {d}", { d: s.until.toLocaleDateString(lang === "en" ? "en-US" : "de-AT", { day: "numeric", month: "short" }) })}</small>
+                  {themeKey === s.key && <Check size={14} />}
+                </button>
+              ))}
+              <InfoButton title={t("Saison-Designs")}>{t("Gibt es nur zur passenden Zeit im Jahr. Die App bekommt die Farben der Saison, und auf deiner Kugel sehen alle das Symbol. Danach kommt von selbst dein bisheriges Design zurück.")}</InfoButton>
+            </div>
+          )}
           <div className="theme-grid">
             {THEME_KEYS.map((key) => {
               const th = THEME_CATALOG[key];

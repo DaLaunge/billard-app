@@ -1,3 +1,4 @@
+import { seasonOf, isSeasonActive } from "./seasonSkins";
 /* ============================================================
    FARBTHEMEN
    Alle Werte entsprechen den CSS-Variablen aus App.css (:root).
@@ -123,7 +124,14 @@ export function buildCustomTheme(bgHex, accentHex) {
   };
 }
 
+// Saison-Design (lib/seasonSkins.js): im Zeitfenster sein eigenes Thema, danach das vorher gewaehlte (theme_custom.back/backCustom)
 export function resolveTheme(themeKey, customColors) {
+  const season = seasonOf(themeKey);
+  if (season) {
+    if (isSeasonActive(themeKey)) return { name: season.name, ...season.theme };
+    const back = customColors?.back;
+    return resolveTheme(back && !seasonOf(back) ? back : "green", customColors?.backCustom);
+  }
   if (themeKey === "custom") return buildCustomTheme(customColors?.bg, customColors?.accent);
   return THEME_CATALOG[LEGACY_THEME[themeKey] || themeKey] || THEME_CATALOG.green;
 }
