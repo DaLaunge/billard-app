@@ -7,6 +7,7 @@ import Emoji from "./Emoji";
 import { hashColor, initials, BALL_PALETTE } from "../lib/format";
 import { THEME_CATALOG, THEME_KEYS, applyTheme } from "../lib/themes";
 import { activeSeasons, isSeasonKey } from "../lib/seasonSkins";
+import SeasonFxSwitches from "./widgets/SeasonFxSwitches";
 import { pushAvailability } from "../lib/notifications";
 import Ball from "./Ball";
 import PasswordSection from "./PasswordSection";
@@ -480,6 +481,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 </button>
               ))}
               <InfoButton title={t("Saison-Designs")}>{t("Gibt es nur zur passenden Zeit im Jahr. Die App bekommt die Farben der Saison, und auf deiner Kugel sehen alle das Symbol. Danach kommt von selbst dein bisheriges Design zurück.")}</InfoButton>
+              {isSeasonKey(themeKey) && seasons.some((s) => s.key === themeKey) && <SeasonFxSwitches season={themeKey} />}
             </div>
           )}
           <div className="theme-grid">

@@ -27,6 +27,8 @@ import Emoji from "./components/Emoji";
 import "./lib/disciplineBadgesI18n";
 import { applyTheme } from "./lib/themes";
 import { isSeasonActive, seasonBadgeKey, registerSeasonBadges } from "./lib/seasonSkins";
+import { getSeasonFx, getSeasonTilt } from "./lib/seasonFx";
+import SeasonFx from "./components/SeasonFx";
 import { useWakeLock, getKeepAwake, storeKeepAwake } from "./lib/wakeLock";
 import { getHideTabbar, storeHideTabbar } from "./lib/uiPrefs";
 import { useHideTabbar } from "./lib/useHideTabbar";
@@ -1469,6 +1471,13 @@ export default function App() {
   // Statistik/Profil bleibt). newsDot = ungelesene Neuigkeiten ohne Popup (Punkt am Menue, verschwindet mit "Was ist neu?").
   const [startPopupShown, setStartPopupShown] = useState(false);
   const [newsDot, setNewsDot] = useState(false);
+  // Effekte der Saison-Designs (lib/seasonFx.js): Schalter pro Geraet, die Einstellungen melden Aenderungen per "season-fx"
+  const [fxPrefs, setFxPrefs] = useState(() => ({ on: getSeasonFx(), tilt: getSeasonTilt() }));
+  useEffect(() => {
+    const re = () => setFxPrefs({ on: getSeasonFx(), tilt: getSeasonTilt() });
+    window.addEventListener("season-fx", re);
+    return () => window.removeEventListener("season-fx", re);
+  }, []);
   useEffect(() => {
     const off = () => setNewsDot(false);
     window.addEventListener("release-seen", off);
@@ -1995,6 +2004,10 @@ export default function App() {
               <AvatarSheet player={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} catalog={catalogShown}
                 earned={badgesOfId(player.id)} onSelectBadge={selectBadge} onReload={loadData} toast={toast}
                 onClose={() => setAvatarOpen(false)} onOpenAchievements={() => { setAvatarOpen(false); navPush({ tab: "erfolge" }); }} />
+            )}
+            {/* Schnee, Feuerwerk & Co. des eigenen Saison-Designs - nie waehrend einer Matcheingabe */}
+            {fxPrefs.on && player?.theme_key && isSeasonActive(player.theme_key) && !LIVE_ENTRY_TABS.includes(tab) && (
+              <SeasonFx key={player.theme_key + (fxPrefs.tilt ? ":t" : "")} season={player.theme_key} />
             )}
             {tab !== "match" && (
               <AppDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} player={player}
