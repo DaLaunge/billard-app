@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.13", icon: "🧭",
+    items: ["Quiz und Regelkunde: Die Banden sind mit oben, unten, links und rechts beschriftet, und eine angesagte Tasche wird markiert – so ist „rechts oben“ immer eindeutig."],
+    en: ["Quiz and rules: the rails are labeled top, bottom, left and right, and a called pocket is marked – so “top right” is always clear."] },
   { version: "445.12", icon: "🏆",
     items: ["Quiz: neun neue Erfolge in der Kategorie „Quiz“ und eine Bestenliste für 5, 10 und 20 Fragen."],
     en: ["Quiz: nine new achievements in the “Quiz” category and a leaderboard for 5, 10 and 20 questions."] },

@@ -135,6 +135,12 @@ function Clock({ s, limit = 5 }) {
    und die Frage; eine Sprechblase, die das Urteil verraet ("Foul!", "Ball in Hand" ...), entfaellt dort ebenso. Wechselt quiz von
    true auf false (Antwort gegeben), springt die Szene auf den letzten Schritt und zeigt alles. autoPlay: beim Einhaengen abspielen.
    noLabel: ohne "Fall A/B" (im Quiz bedeutungslos). */
+/* Ausrichtung des Tisches (445.13, Nutzer: "beim Quiz muss fuer links/rechts/oben/unten klar sein, wie der Tisch ausgerichtet ist"):
+   sprechen die Texte eines Falls von Seiten oder Taschen (rechts oben, untere Bande ...), oder laeuft das Quiz, stehen "oben/unten/links/
+   rechts" leise in den Banden. Eine angesagte Tasche ("Ansage: 4 → rechts oben") bekommt im Schritt der Ansage einen Ring. */
+const DIR_WORDS = /(links|rechts|oben|unten|obere|untere|linke|rechte)/i;
+const POCKET_OF = [[/links oben|oben links/i, 0], [/oben mitte|mitte oben/i, 1], [/rechts oben|oben rechts/i, 2], [/links unten|unten links/i, 3], [/unten mitte|mitte unten/i, 4], [/rechts unten|unten rechts/i, 5]];
+const calledPocket = (say) => { if (!say) return -1; const hit = POCKET_OF.find(([re]) => re.test(say)); return hit ? hit[1] : -1; };
 const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
@@ -174,6 +180,8 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   const tl = idx > 0 ? timeline(step, stateAt(scene, idx - 1).pos) : {};
   const done = idx === last;
   const hideSay = quiz && done && step.say && SAY_GIVES_AWAY.test(step.say);
+  const showDirs = quiz || scene.steps.some((x) => DIR_WORDS.test(x.text || "") || DIR_WORDS.test(x.say || "")) || DIR_WORDS.test(scene.reason || "");
+  const called = hideSay ? -1 : calledPocket(step.say);
   const caption = quiz && done ? t("Wie entscheidest du?") : t(step.text);
 
   // Antwort gegeben: auf das Urteil springen
@@ -294,6 +302,15 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
         {scene.table && scene.table.breakBox && <rect className="rs-breakbox" x="14" y="37" width="46" height="46" rx="1.5" aria-hidden="true" />}
         {scene.table && scene.table.triangle && <polygon className="rs-triangle" points="149,60 203.6,28.5 203.6,91.5" />}
         {POCKETS.map((p, i) => <circle key={i} className="rs-pocket" cx={p[0]} cy={p[1]} r={heyball ? 5.9 : 6.5} />)}
+        {showDirs && (
+          <g className="rs-dirs" aria-hidden="true">
+            <text x="60" y="6.6">{t("oben§Tisch")}</text><text x="160" y="6.6">{t("oben§Tisch")}</text>
+            <text x="60" y="117.4">{t("unten§Tisch")}</text><text x="160" y="117.4">{t("unten§Tisch")}</text>
+            <text x="4.7" y="60" transform="rotate(-90 4.7 60)">{t("links§Tisch")}</text>
+            <text x="215.3" y="60" transform="rotate(90 215.3 60)">{t("rechts§Tisch")}</text>
+          </g>
+        )}
+        {called >= 0 && <circle key={"call" + idx} className="rs-called" cx={POCKETS[called][0]} cy={POCKETS[called][1]} r="8.6" />}
 
         {step.aim && (
           <polyline key={"aim" + idx} className="rs-aim" fill="none" points={step.aim.map((p) => p.join(",")).join(" ")} />
