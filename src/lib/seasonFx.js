@@ -141,15 +141,18 @@ export function makeFx(season) {
   let w = 0, h = 0, parts = [], sparks = [], rockets = [], bats = [], nextRocket = 1.2, nextBat = rnd(6, 14);
   // mx/my/mvx/mvy/mOn: Mauszeiger am PC (446.0) - Teilchen in der Naehe werden angezogen, kreisen um ihn und werden von seiner Bewegung mitgerissen
   const env = { gx: 0, gy: 1, wind: 0, mx: 0, my: 0, mvx: 0, mvy: 0, mOn: false };
-  const R = 300;
+  // 445.12 (Nutzer: "die Schneeflocken kleben zu sehr am Mauszeiger"): schwaecher und quadratisch abfallend - die Anziehung bleibt unter
+  // der Fallgeschwindigkeit, die Teilchen biegen zum Zeiger hin ab und fallen weiter, statt dort haengen zu bleiben; nah am Zeiger
+  // ein groesserer Freiraum (55 px), der sie sanft wegdrueckt.
+  const R = 240;
   const follow = (p, dt) => {
     const dx = env.mx - p.x, dy = env.my - p.y, d = Math.hypot(dx, dy);
     if (d > R || d < 0.5) return;
     const f = 1 - d / R, ux = dx / d, uy = dy / d;
-    const pull = d < 26 ? -140 * (1 - d / 26) : 330 * f;   // ganz nah: leicht wegschieben, sonst kleben alle auf einem Punkt
-    const swirl = 170 * f;
-    p.x += (ux * pull - uy * swirl + env.mvx * 0.8 * f) * dt;
-    p.y += (uy * pull + ux * swirl + env.mvy * 0.8 * f) * dt;
+    const pull = d < 55 ? -110 * (1 - d / 55) : 85 * f * f;
+    const swirl = 80 * f * f;
+    p.x += (ux * pull - uy * swirl + env.mvx * 0.45 * f) * dt;
+    p.y += (uy * pull + ux * swirl + env.mvy * 0.45 * f) * dt;
   };
 
   const burst = (x, y, power = 1) => {

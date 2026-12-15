@@ -957,6 +957,14 @@ export default function App() {
   // Regelkunde: ein aufgeklappter Fall zaehlt fuer die Erfolge "Regeln angesehen" (record_rule_view, siehe
   // supabase/2026-10-08_rules_achievements.sql). Jeder Fall wird je Geraet nur einmal gemeldet; fehlt die RPC
   // (Migration nicht eingespielt) oder scheitert sie, passiert nichts weiter - die Regeln lesen geht immer.
+  // Quiz (445.12): beendetes Quiz melden (Erfolge + Bestenliste). Fehlt die Migration, bleibt es still bei einer Warnung.
+  const recordQuizResult = useCallback(async (discs, n, right) => {
+    if (!player) return null;
+    const { data, error } = await supabase.rpc("record_quiz_result", { p_discs: discs, p_n: n, p_right: right });
+    if (error) { console.warn("record_quiz_result:", error.message); return null; }
+    if (data?.awarded > 0) loadData(); // neuer Erfolg: das Popup kommt mit dem Neuladen
+    return data;
+  }, [player, loadData]);
   const recordRuleView = useCallback(async (caseId) => {
     if (!player || !caseId) return;
     const key = "ruleViewsSent:" + player.id;
@@ -2202,7 +2210,8 @@ export default function App() {
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
               {tab === "quiz" && (
                 <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
-                  <QuizScreen isAdmin={player?.role === "admin"} />
+                  <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                    onOpenProfile={openProfile} onResult={recordQuizResult} />
                 </Suspense>
               )}
               {tab === "invite" && (

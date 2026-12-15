@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.12", icon: "🏆",
+    items: ["Quiz: neun neue Erfolge in der Kategorie „Quiz“ und eine Bestenliste für 5, 10 und 20 Fragen."],
+    en: ["Quiz: nine new achievements in the “Quiz” category and a leaderboard for 5, 10 and 20 questions."] },
   { version: "445.11", icon: "🧠",
     items: ["Neu im Menü: das Regel-Quiz. Wähle die Disziplinen, in denen du gefragt werden willst, sieh dir die Spielsituation an und entscheide – danach gibt es die Auflösung mit der Regel. Dein Bestwert wird gemerkt."],
     en: ["New in the menu: the rules quiz. Pick the disciplines you want to be asked about, watch the situation and make your call – then you get the answer with the rule. Your best score is saved."] },
