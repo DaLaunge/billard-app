@@ -11,6 +11,7 @@ const FX_NAME = { snowman: "Schneefall", newyear: "Feuerwerk", halloween: "Herbs
 export default function SeasonFxSwitches({ season }) {
   const [on, setOn] = useState(getSeasonFx);
   const [tilt, setTilt] = useState(getSeasonTilt);
+  const [denied, setDenied] = useState(false);
   const sw = (checked, onChange, label, info, disabled) => (
     <div className="switch-row">
       <label className="settings-switch">
@@ -21,9 +22,12 @@ export default function SeasonFxSwitches({ season }) {
       <InfoButton title={label}>{info}</InfoButton>
     </div>
   );
-  const pickTilt = async (v) => {
-    if (v && tiltNeedsPermission() && !(await requestTiltPermission())) { setTilt(false); storeSeasonTilt(false); return; }
-    setTilt(v); storeSeasonTilt(v);
+  // Der Schalter folgt IMMER dem Tipp (445.9, Nutzer: liess sich nach dem Ausschalten nicht mehr einschalten - ein "denied" der
+  // Sensor-Abfrage schaltete ihn sofort zurueck, und iOS antwortet nach einer Ablehnung bis zum App-Neustart immer "denied").
+  // Die Erlaubnis wird nur nebenbei gefragt; fehlt sie, sagt ein Hinweis, was zu tun ist.
+  const pickTilt = (v) => {
+    setTilt(v); storeSeasonTilt(v); setDenied(false);
+    if (v && tiltNeedsPermission()) requestTiltPermission().then((ok) => setDenied(!ok));
   };
   return (
     <div className="season-fx-switches">
@@ -31,6 +35,9 @@ export default function SeasonFxSwitches({ season }) {
         t("Ein kleiner Effekt über der App, passend zur Saison. Nie während eines Matches. Gilt nur auf diesem Gerät."))}
       {hasTiltSensor() && sw(on && tilt, pickTilt, t("Folgt der Lage des Handys"),
         t("Kippst du das Handy, fällt alles zur tieferen Seite – über Kopf schwebt es nach oben. Schütteln wirbelt alles auf."), !on)}
+      {on && tilt && denied && (
+        <p className="hint season-fx-denied">{t("Dein Handy gibt den Lagesensor nicht frei. Schließ die App ganz, öffne sie neu und tippe dann auf den Hinweis „Antippen: Effekt folgt deinem Handy“.")}</p>
+      )}
     </div>
   );
 }

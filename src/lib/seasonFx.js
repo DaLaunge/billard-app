@@ -15,10 +15,13 @@ export const storeSeasonTilt = (on) => { try { if (on) localStorage.removeItem(T
 
 // iOS (Safari 13+) verlangt fuer Lage- und Bewegungssensor eine Erlaubnis, die NUR aus einem Tipp heraus gefragt werden darf
 export const tiltNeedsPermission = () => typeof window !== "undefined" && typeof window.DeviceOrientationEvent?.requestPermission === "function";
+// Beide Abfragen SOFORT im selben Tipp starten (445.9): nach einem await zaehlt der Tipp auf iOS nicht mehr als Nutzeraktion,
+// die zweite Abfrage scheiterte dann. Ergebnis nur "granted" oder nicht - ein "denied" merkt sich iOS bis zum Neustart der App.
 export async function requestTiltPermission() {
   try {
-    const a = await window.DeviceOrientationEvent.requestPermission();
-    if (typeof window.DeviceMotionEvent?.requestPermission === "function") await window.DeviceMotionEvent.requestPermission().catch(() => {});
+    const o = window.DeviceOrientationEvent.requestPermission();
+    const m = typeof window.DeviceMotionEvent?.requestPermission === "function" ? window.DeviceMotionEvent.requestPermission().catch(() => null) : null;
+    const [a] = await Promise.all([o, m]);
     return a === "granted";
   } catch { return false; }
 }

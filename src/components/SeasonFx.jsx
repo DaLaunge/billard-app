@@ -65,7 +65,7 @@ export default function SeasonFx({ season, preview = false }) {
       phys.side = angle === 0 ? Math.sin(g) : angle === 180 ? -Math.sin(g) : 0;
       phys.got = true;
       if (!neutral.ready) { neutral.x = phys.x; neutral.y = phys.y; neutral.ready = true; }
-      if (hintState === "permission") showHint("tilt");
+      if (hintState === "permission") showHint(hintSeen() ? null : "tilt");
     };
     const onMotion = (e) => {
       const m = e.acceleration;
@@ -91,10 +91,13 @@ export default function SeasonFx({ season, preview = false }) {
 
     // Hinweis: kurz nach dem Start entscheiden, ob Lagedaten kommen
     let hintTimer = 0, hideTimer = 0;
-    if (sensor && !hintSeen()) {
+    // Der Erlaubnis-Knopf kommt IMMER, wenn keine Lagedaten ankommen (445.9: iOS fragt nach jedem App-Neustart neu, und er war
+    // hinter "Hinweis schon gesehen" versteckt); der reine Kipp-Hinweis nur bis zum ersten Kippen.
+    if (sensor) {
       hintTimer = setTimeout(() => {
         if (!phys.got && tiltNeedsPermission()) showHint("permission");
-        else showHint("tilt");
+        else if (!hintSeen()) showHint("tilt");
+        else return;
         hideTimer = setTimeout(() => { if (hintState === "tilt" || hintState === "permission") showHint(null); }, 9000);
       }, 1200);
     }

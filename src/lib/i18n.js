@@ -1557,6 +1557,7 @@ const TRANSLATIONS = {
     "Gerade ist in deiner Nähe niemand live – sei du der Erste!": "Nobody is live near you right now – be the first!",
     "Jetzt live": "Live now",
     "Was läuft": "What’s on",
+    "Dein Handy gibt den Lagesensor nicht frei. Schließ die App ganz, öffne sie neu und tippe dann auf den Hinweis „Antippen: Effekt folgt deinem Handy“.": "Your phone isn’t sharing its motion sensor. Close the app completely, reopen it and then tap the hint “Tap: effect follows your phone”.",
     "Antippen: Effekt folgt deinem Handy": "Tap: effect follows your phone",
     "Kipp dein Handy!": "Tilt your phone!",
     "Lust auf das {name}-Design?": "Try the {name} design?",
