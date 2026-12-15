@@ -26,8 +26,8 @@ import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERS
 import Emoji from "./components/Emoji";
 import "./lib/disciplineBadgesI18n";
 import { applyTheme } from "./lib/themes";
-import { isSeasonActive, seasonBadgeKey, registerSeasonBadges } from "./lib/seasonSkins";
-import { getSeasonFx, getSeasonTilt } from "./lib/seasonFx";
+import { isSeasonActive, seasonBadgeKey, registerSeasonBadges, seasonToOffer, markSeasonOffered, seasonCustomFor } from "./lib/seasonSkins";
+import { getSeasonFx, getSeasonTilt, tiltNeedsPermission, requestTiltPermission } from "./lib/seasonFx";
 import SeasonFx from "./components/SeasonFx";
 import { useWakeLock, getKeepAwake, storeKeepAwake } from "./lib/wakeLock";
 import { getHideTabbar, storeHideTabbar } from "./lib/uiPrefs";
@@ -1508,7 +1508,43 @@ export default function App() {
     const id = setTimeout(() => setListChoiceOpen(true), 1500);
     return () => clearTimeout(id);
   }, [listChoiceOpen, tutorialBlocked, tutorialRun, newsItems]);
-  const showPendingPopup = !!player && pendingPopupOn && !newsItems && !(NEW_LAYOUT && startPopupShown) && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
+  // Saison-Design anbieten (445.7, lib/seasonSkins.js seasonToOffer): einmal je Saison-Fenster, nach Tutorial/Neuigkeiten, nur auf
+  // Hauptseiten. Im neuen Layout zaehlt es als das EINE Start-Popup (kommt also nicht, wenn schon Neuigkeiten kamen - dann beim
+  // naechsten Start). Ja wie Nein werden gemerkt; aendern geht jederzeit unter Einstellungen -> Aussehen.
+  const [seasonOffer, setSeasonOffer] = useState(null);
+  const seasonCheckedRef = useRef(false);
+  const seasonTimerRef = useRef(null);
+  // Ein Timer, der NICHT bei jeder Aenderung neu startet (player/loadGen aendern sich bei jedem Nachladen - so lief er nie ab):
+  // gestartet, sobald nichts blockiert; geprueft wird erst beim Ausloesen mit den aktuellen Werten aus dem Ref.
+  const seasonBlocked = !player || !!tutorialRun || !!newsItems || !!draftOffer || mustUpdate || !MAIN_TABS.includes(tab) || (NEW_LAYOUT && startPopupShown);
+  const seasonStateRef = useRef({});
+  seasonStateRef.current = { player, blocked: seasonBlocked };
+  useEffect(() => {
+    if (seasonCheckedRef.current || seasonTimerRef.current || seasonBlocked) return;
+    // 3,2 s: nach der Neuigkeiten-Pruefung (2,2 s), damit ein Neuigkeiten-Popup Vorrang hat
+    seasonTimerRef.current = setTimeout(() => {
+      seasonTimerRef.current = null;
+      const st = seasonStateRef.current;
+      if (seasonCheckedRef.current || st.blocked) return;   // spaeter erneut, sobald seasonBlocked wieder false wird
+      seasonCheckedRef.current = true;
+      const sOffer = seasonToOffer(st.player);
+      if (sOffer) { setSeasonOffer(sOffer); setStartPopupShown(true); }
+    }, 3200);
+  }, [seasonBlocked]);
+  useEffect(() => () => clearTimeout(seasonTimerRef.current), []);
+  const answerSeasonOffer = async (use) => {
+    const s = seasonOffer;
+    setSeasonOffer(null);
+    if (!s || !player) return;
+    markSeasonOffered(player.id, s.key);
+    if (!use) { toast(t("Du findest es jederzeit unter Einstellungen → Aussehen.")); return; }
+    // iPhone: die Sensor-Erlaubnis fuer den Effekt geht nur aus einem Tipp heraus - also hier
+    if (getSeasonTilt() && tiltNeedsPermission()) requestTiltPermission();
+    const custom = seasonCustomFor(player.theme_key, player.theme_custom);
+    applyTheme(s.key, custom);
+    await setTheme(s.key, custom);
+  };
+  const showPendingPopup = !!player && pendingPopupOn && !newsItems && !seasonOffer && !(NEW_LAYOUT && startPopupShown) && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
     && !celebrate && !tourneyReady && !wsReady && !draftOffer
     && pendingForMe.some((m) => !pendingSeen.includes(m.id));
 
@@ -2228,6 +2264,30 @@ export default function App() {
               <BottomBar entries={pinnedEntries} onNewMatch={() => navPush({ tab: "match" })} hidden={tabbarHidden} />
             )}
           </>
+        )}
+        {seasonOffer && !tutorialRun && (
+          <div className="celebrate-overlay season-offer-overlay" onClick={() => answerSeasonOffer(false)}>
+            {/* Vorschau: der Effekt laeuft schon ueber dem dunklen Hintergrund */}
+            {getSeasonFx() && <SeasonFx season={seasonOffer.key} preview />}
+            <div className="celebrate-card season-offer" onClick={(e) => e.stopPropagation()}
+              style={{ background: seasonOffer.theme.felt2, borderColor: seasonOffer.theme.accent, color: seasonOffer.theme.ivory }}>
+              <div className="season-offer-emoji" aria-hidden="true"><Emoji e={seasonOffer.emoji} /></div>
+              <div className="celebrate-head" style={{ color: seasonOffer.theme.accent }}>{t("Lust auf das {name}-Design?", { name: t(seasonOffer.name) })}</div>
+              <p className="season-offer-text" style={{ color: seasonOffer.theme.ivoryDim }}>
+                <EmojiText>{t("Die App in den Farben der Saison, dazu {e} auf deiner Kugel für alle sichtbar. Nur bis {d} – danach kommt dein jetziges Design von selbst zurück.", {
+                  e: seasonOffer.emoji,
+                  d: seasonOffer.until.toLocaleDateString(lang === "en" ? "en-US" : "de-AT", { day: "numeric", month: "long" }),
+                })}</EmojiText>
+              </p>
+              <div className="season-offer-swatch" aria-hidden="true">
+                <span style={{ background: seasonOffer.theme.felt }} /><span style={{ background: seasonOffer.theme.felt3 }} /><span style={{ background: seasonOffer.theme.accent }} />
+              </div>
+              <div className="confirm-actions">
+                <button className="btn primary" style={{ background: seasonOffer.theme.accent, color: seasonOffer.theme.felt }} onClick={() => answerSeasonOffer(true)}>{t("Verwenden")}</button>
+                <button className="chip-btn" onClick={() => answerSeasonOffer(false)}>{t("Nein danke")}</button>
+              </div>
+            </div>
+          </div>
         )}
         {newsItems && !tutorialRun && (
           <div className="celebrate-overlay" onClick={closeNews}>

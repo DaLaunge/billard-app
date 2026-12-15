@@ -67,3 +67,30 @@ export const seasonBadgeKey = (key) => "season_" + key;
 export function registerSeasonBadges(BADGE_INFO) {
   SEASONS.forEach((s) => { BADGE_INFO[seasonBadgeKey(s.key)] = { emoji: s.emoji, name: s.name, description: s.name }; });
 }
+
+/* Automatisches Angebot (445.7, Nutzer: "Season Skins sollen sich automatisch anbieten, der User entscheidet"): beginnt ein
+   Saison-Fenster, fragt App.jsx einmal per Popup, ob das Design verwendet werden soll. Die Entscheidung (ja wie nein) gilt fuer
+   DIESES Fenster und wird pro Spieler und Geraet gemerkt (localStorage seasonOffer:<playerId>); naechstes Jahr wird wieder gefragt.
+   Wer das Design schon traegt, wird nicht gefragt. Ueberlappen zwei Fenster (26.12.), kommt das zuletzt begonnene. */
+const offerId = (key, now) => { const w = currentWindow(key, now); return w ? `${key}:${w[0].getFullYear()}` : null; };
+const offersKey = (pid) => "seasonOffer:" + pid;
+function loadOffers(pid) { try { return JSON.parse(localStorage.getItem(offersKey(pid)) || "[]"); } catch { return []; } }
+export function markSeasonOffered(pid, key, now = new Date()) {
+  const id = offerId(key, now);
+  if (!pid || !id) return;
+  const list = loadOffers(pid).filter((x) => x !== id).slice(-20);
+  try { localStorage.setItem(offersKey(pid), JSON.stringify([...list, id])); } catch { /* Privatmodus */ }
+}
+export function seasonToOffer(player, now = new Date()) {
+  if (!player?.id || player.is_guest) return null;
+  const seen = loadOffers(player.id);
+  const open = activeSeasons(now)
+    .filter((s) => s.key !== player.theme_key && !seen.includes(offerId(s.key, now)))
+    .sort((a, b) => currentWindow(b.key, now)[0] - currentWindow(a.key, now)[0]);
+  return open[0] || null;
+}
+// theme_custom fuer ein Saison-Design: das bisherige Design, auf das die App nach dem Fenster zurueckfaellt
+export function seasonCustomFor(themeKey, themeCustom) {
+  if (isSeasonKey(themeKey)) return { back: themeCustom?.back || "green", backCustom: themeCustom?.backCustom || null };
+  return { back: themeKey || "green", backCustom: themeKey === "custom" ? themeCustom || null : null };
+}

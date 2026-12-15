@@ -4619,3 +4619,15 @@ span.ws-b-av { cursor: default; }
 /* Effekt-Ebene der Saison-Designs (components/SeasonFx.jsx): ueber dem Inhalt, unter Menue (61) und Dialogen (100+), faengt keine Klicks */
 .season-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 50; pointer-events: none; }
 .season-fx-switches { flex: 1 1 100%; display: flex; flex-direction: column; }
+/* Saison-Angebot (445.7): Karte in den Farben der Saison, der Effekt laeuft als Vorschau ueber dem dunklen Hintergrund */
+.season-fx.preview { z-index: 121; }
+.season-offer-overlay .celebrate-card { position: relative; z-index: 122; }
+.season-offer { border: 1.5px solid; text-align: center; }
+.season-offer-emoji { font-size: 56px; line-height: 1; margin: 4px 0 10px; }
+.season-offer-text { font-size: calc(14px * var(--fs, 1)); line-height: 1.45; margin: -4px 0 12px; }
+.season-offer-swatch { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+.season-offer-swatch span { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 2px #ffffff25; }
+@media (prefers-reduced-motion: no-preference) {
+  .season-offer-emoji { animation: season-bob 2.4s ease-in-out infinite; display: inline-block; }
+}
+.season-offer .chip-btn { white-space: nowrap; }

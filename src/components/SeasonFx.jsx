@@ -8,7 +8,8 @@ import { makeFx, getSeasonTilt } from "../lib/seasonFx";
    Lage: aus beta/gamma wird der Schwerkraft-Vektor im Geraet berechnet (Reihenfolge Z-X'-Y'' wie in der Spezifikation:
    g = (cos b * sin g, sin b)) und nach der Bildschirmdrehung (screen.orientation.angle) gedreht. Schuetteln = devicemotion
    ohne Schwerkraft. Silvester: Tippen auf eine freie Stelle zuendet eine Rakete an dieser Stelle. */
-export default function SeasonFx({ season }) {
+// preview: ueber einem Popup (Saison-Angebot) - liegt dann ueber dem abgedunkelten Hintergrund, ohne Sensor/Tipp
+export default function SeasonFx({ season, preview = false }) {
   const ref = useRef(null);
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
@@ -28,7 +29,7 @@ export default function SeasonFx({ season }) {
     };
     resize();
 
-    const tilt = getSeasonTilt();
+    const tilt = getSeasonTilt() && !preview;
     const onOrient = (e) => {
       if (e.beta == null || e.gamma == null) return;
       const b = (e.beta * Math.PI) / 180, g = (e.gamma * Math.PI) / 180;
@@ -49,7 +50,7 @@ export default function SeasonFx({ season }) {
     // PC: die Maus lenkt sanft den Wind (nur wenn es keinen Lagesensor gibt, sonst bliebe ein Rest von der letzten Tipp-Position)
     const onMouse = (e) => { if (e.pointerType === "mouse") target.wind = (e.clientX / window.innerWidth - 0.5) * 1.4; };
     const onTap = (e) => {
-      if (season !== "newyear") return;
+      if (season !== "newyear" || preview) return;
       if (e.target.closest?.("button, a, input, textarea, select, label, [role=button], .card, .stat-block, .app-drawer")) return;
       fx.gust(0.6, e.clientX, e.clientY);
     };
@@ -86,6 +87,6 @@ export default function SeasonFx({ season }) {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [season]);
-  return <canvas ref={ref} className="season-fx" aria-hidden="true" />;
+  }, [season, preview]);
+  return <canvas ref={ref} className={"season-fx" + (preview ? " preview" : "")} aria-hidden="true" />;
 }

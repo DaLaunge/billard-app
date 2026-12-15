@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.7", icon: "🎁",
+    items: ["Beginnt eine Saison, bietet dir die App das passende Design einmal an – mit Vorschau. Du entscheidest, ob du es verwenden willst; ändern kannst du es jederzeit unter Einstellungen → Aussehen."],
+    en: ["When a season starts, the app offers you the matching design once – with a preview. You decide whether to use it; you can change it anytime under Settings → Appearance."] },
   { version: "445.6", icon: "❄️",
     items: ["Saison-Designs mit Effekt: Beim Schneemann schneit es – kipp das Handy und der Schnee fällt zur Seite, über Kopf schwebt er nach oben, Schütteln macht ein Gestöber. Zu Silvester steigt Feuerwerk auf (Tipp auf eine freie Stelle zündet eine Rakete), zu Halloween fallen Blätter und Fledermäuse fliegen vorbei, zum Valentinstag steigen Herzen, zu Ostern fallen Blüten. Abschaltbar unter Einstellungen → Aussehen."],
     en: ["Seasonal designs with effects: the snowman brings snowfall – tilt the phone and the snow drifts sideways, upside down it floats up, shake for a flurry. New Year’s Eve has fireworks (tap an empty spot to launch a rocket), Halloween falling leaves and passing bats, Valentine’s Day rising hearts, Easter falling blossoms. Can be switched off under Settings → Appearance."] },
