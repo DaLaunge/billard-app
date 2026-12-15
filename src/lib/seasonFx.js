@@ -60,15 +60,22 @@ const MODES = {
     },
     step(p, dt, env) {
       const g = 38 + p.z * 50;
-      p.vx += (env.gx * g * 1.6 + env.wind * 30 - p.vx) * Math.min(1, dt * 1.5);
-      p.vy += (env.gy * g - p.vy) * Math.min(1, dt * 1.5);
+      // 445.8 (Nutzer: man merkte die Neigung kaum): seitlich fast doppelt so stark und doppelt so schnell nachgefuehrt
+      p.vx += (env.gx * g * 2.8 + env.wind * 30 - p.vx) * Math.min(1, dt * 3);
+      p.vy += (env.gy * g * 1.3 - p.vy) * Math.min(1, dt * 3);
       p.ph += dt * (0.8 + p.z);
       p.x += (p.vx + Math.sin(p.ph) * (6 + p.z * 8)) * dt;
       p.y += p.vy * dt;
     },
+    // Schnelle Flocken ziehen eine Schliere in Flugrichtung - so sieht man sofort, wohin die Neigung sie treibt
     draw(ctx, p) {
       ctx.globalAlpha = p.a; ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill();
+      const sp = Math.hypot(p.vx, p.vy);
+      if (sp > 70) {
+        const k = Math.min(0.09, (sp - 70) / 2200 + 0.02);
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineCap = "round"; ctx.lineWidth = p.r * 1.6;
+        ctx.beginPath(); ctx.moveTo(p.x - p.vx * k, p.y - p.vy * k); ctx.lineTo(p.x, p.y); ctx.stroke();
+      } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }
     },
     gust(p, power) { p.vx += rnd(-1, 1) * 260 * power; p.vy += rnd(-1.2, 0.4) * 220 * power; },
   },
@@ -81,8 +88,8 @@ const MODES = {
     },
     step(p, dt, env) {
       const g = 30 + p.z * 25;
-      p.vx += (env.gx * g * 1.5 + env.wind * 25 - p.vx) * Math.min(1, dt * 1.2);
-      p.vy += (env.gy * g - p.vy) * Math.min(1, dt * 1.2);
+      p.vx += (env.gx * g * 2.6 + env.wind * 25 - p.vx) * Math.min(1, dt * 2.5);
+      p.vy += (env.gy * g * 1.3 - p.vy) * Math.min(1, dt * 2.5);
       p.ph += dt * 1.6; p.rot += p.vr * dt;
       p.x += (p.vx + Math.sin(p.ph) * 18) * dt; p.y += p.vy * dt;
     },
@@ -111,8 +118,8 @@ const MODES = {
     rising: true,
     step(p, dt, env) {
       const g = 22 + p.z * 20;
-      p.vx += (env.gx * g * 1.4 + env.wind * 20 - p.vx) * Math.min(1, dt);
-      p.vy += (-env.gy * g - p.vy) * Math.min(1, dt);
+      p.vx += (env.gx * g * 2.6 + env.wind * 20 - p.vx) * Math.min(1, dt * 2.5);
+      p.vy += (-env.gy * g * 1.3 - p.vy) * Math.min(1, dt * 2.5);
       p.ph += dt * 1.4;
       p.x += (p.vx + Math.sin(p.ph) * 14) * dt; p.y += p.vy * dt; p.rot = Math.sin(p.ph) * 0.25;
     },
@@ -163,7 +170,7 @@ export function makeFx(season) {
           return true;
         });
         sparks = sparks.filter((s) => {
-          s.t += dt; s.vx += (env.gx * 120 - s.vx * 0.9) * dt; s.vy += (env.gy * 120 - s.vy * 0.9) * dt;
+          s.t += dt; s.vx += (env.gx * 220 - s.vx * 0.9) * dt; s.vy += (env.gy * 160 - s.vy * 0.9) * dt;
           s.x += s.vx * dt; s.y += s.vy * dt; return s.t < s.life;
         });
         return;

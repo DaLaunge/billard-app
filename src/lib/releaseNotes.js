@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.8", icon: "📱",
+    items: ["Saison-Effekte reagieren jetzt deutlich auf dein Handy: schon leichtes Kippen fegt den Schnee mit Schlieren zur Seite. Ein kurzer Hinweis zeigt beim ersten Mal, dass du kippen kannst."],
+    en: ["Seasonal effects now react clearly to your phone: even a slight tilt sweeps the snow sideways with streaks. A short hint shows the first time that you can tilt."] },
   { version: "445.7", icon: "🎁",
     items: ["Beginnt eine Saison, bietet dir die App das passende Design einmal an – mit Vorschau. Du entscheidest, ob du es verwenden willst; ändern kannst du es jederzeit unter Einstellungen → Aussehen."],
     en: ["When a season starts, the app offers you the matching design once – with a preview. You decide whether to use it; you can change it anytime under Settings → Appearance."] },

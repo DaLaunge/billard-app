@@ -1557,6 +1557,8 @@ const TRANSLATIONS = {
     "Gerade ist in deiner Nähe niemand live – sei du der Erste!": "Nobody is live near you right now – be the first!",
     "Jetzt live": "Live now",
     "Was läuft": "What’s on",
+    "Antippen: Effekt folgt deinem Handy": "Tap: effect follows your phone",
+    "Kipp dein Handy!": "Tilt your phone!",
     "Lust auf das {name}-Design?": "Try the {name} design?",
     "Die App in den Farben der Saison, dazu {e} auf deiner Kugel für alle sichtbar. Nur bis {d} – danach kommt dein jetziges Design von selbst zurück.": "The app in seasonal colors, plus {e} on your ball for everyone to see. Only until {d} – then your current design returns by itself.",
     "Verwenden": "Use it",
