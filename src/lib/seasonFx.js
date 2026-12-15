@@ -25,7 +25,9 @@ export async function requestTiltPermission() {
     return a === "granted";
   } catch { return false; }
 }
-export const hasTiltSensor = () => typeof window !== "undefined" && "DeviceOrientationEvent" in window && (navigator.maxTouchPoints || 0) > 0;
+// Nur Handy/Tablet (Finger als Hauptbedienung): ein PC mit Touchscreen hat zwar Touchpunkte, aber keinen Lagesensor - dort folgt der Effekt der Maus
+export const hasTiltSensor = () => typeof window !== "undefined" && "DeviceOrientationEvent" in window && (navigator.maxTouchPoints || 0) > 0
+  && !!window.matchMedia?.("(pointer: coarse)").matches;
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -137,7 +139,18 @@ export function makeFx(season) {
   const mode = MODES[season];
   if (!mode) return null;
   let w = 0, h = 0, parts = [], sparks = [], rockets = [], bats = [], nextRocket = 1.2, nextBat = rnd(6, 14);
-  const env = { gx: 0, gy: 1, wind: 0 };
+  // mx/my/mvx/mvy/mOn: Mauszeiger am PC (446.0) - Teilchen in der Naehe werden angezogen, kreisen um ihn und werden von seiner Bewegung mitgerissen
+  const env = { gx: 0, gy: 1, wind: 0, mx: 0, my: 0, mvx: 0, mvy: 0, mOn: false };
+  const R = 300;
+  const follow = (p, dt) => {
+    const dx = env.mx - p.x, dy = env.my - p.y, d = Math.hypot(dx, dy);
+    if (d > R || d < 0.5) return;
+    const f = 1 - d / R, ux = dx / d, uy = dy / d;
+    const pull = d < 26 ? -140 * (1 - d / 26) : 330 * f;   // ganz nah: leicht wegschieben, sonst kleben alle auf einem Punkt
+    const swirl = 170 * f;
+    p.x += (ux * pull - uy * swirl + env.mvx * 0.8 * f) * dt;
+    p.y += (uy * pull + ux * swirl + env.mvy * 0.8 * f) * dt;
+  };
 
   const burst = (x, y, power = 1) => {
     const hue = ["#F2C14E", "#FFE08A", "#FFFFFF", "#7CC1E8", "#FF7A9A"][Math.floor(Math.random() * 5)];
@@ -174,7 +187,7 @@ export function makeFx(season) {
         });
         sparks = sparks.filter((s) => {
           s.t += dt; s.vx += (env.gx * 220 - s.vx * 0.9) * dt; s.vy += (env.gy * 160 - s.vy * 0.9) * dt;
-          s.x += s.vx * dt; s.y += s.vy * dt; return s.t < s.life;
+          s.x += s.vx * dt; s.y += s.vy * dt; if (env.mOn) follow(s, dt); return s.t < s.life;
         });
         return;
       }
@@ -184,6 +197,7 @@ export function makeFx(season) {
       const flowDown = (mode.rising ? -env.gy : env.gy) >= 0;
       for (const p of parts) {
         mode.step(p, dt, env);
+        if (env.mOn) follow(p, dt);
         if (p.x < -m) p.x = w + m * 0.5; else if (p.x > w + m) p.x = -m * 0.5;
         const outBottom = p.y > h + m, outTop = p.y < -m;
         // mit dem Strom hinaus - oder von einer Boe weit auf die falsche Seite geblasen

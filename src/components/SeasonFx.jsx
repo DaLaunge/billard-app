@@ -75,7 +75,21 @@ export default function SeasonFx({ season, preview = false }) {
       if (mag > 12 && now - lastShake > 450) { lastShake = now; fx.gust(Math.min(1.4, (mag - 8) / 12)); }
     };
     // PC: die Maus lenkt sanft den Wind
-    const onMouse = (e) => { if (e.pointerType === "mouse") target.wind = (e.clientX / window.innerWidth - 0.5) * 1.4; };
+    // PC (446.0, Nutzer: die Effekte sollen der Maus folgen): Teilchen um den Zeiger werden angezogen und kreisen um ihn,
+    // schnelle Mausbewegungen reissen sie mit; dazu neigt sich der ganze Fall zur Mausseite. Verlaesst die Maus das Fenster, endet es.
+    let lastMove = 0;
+    const onMouse = (e) => {
+      if (e.pointerType !== "mouse" || preview) return;
+      const now = performance.now(), dtm = Math.max(0.008, (now - lastMove) / 1000);
+      if (fx.env.mOn && now - lastMove < 120) {
+        fx.env.mvx = clamp((e.clientX - fx.env.mx) / dtm, -1600, 1600);
+        fx.env.mvy = clamp((e.clientY - fx.env.my) / dtm, -1600, 1600);
+      }
+      lastMove = now;
+      fx.env.mx = e.clientX; fx.env.my = e.clientY; fx.env.mOn = true;
+      target.wind = (e.clientX / window.innerWidth - 0.5) * 2.4;
+    };
+    const onLeave = (e) => { if (!e.relatedTarget) { fx.env.mOn = false; target.wind = 0; } };
     const onTap = (e) => {
       if (season !== "newyear" || preview) return;
       if (e.target.closest?.("button, a, input, textarea, select, label, [role=button], .card, .stat-block, .app-drawer, .season-tilt-hint")) return;
@@ -86,6 +100,7 @@ export default function SeasonFx({ season, preview = false }) {
       window.addEventListener("devicemotion", onMotion);
     }
     window.addEventListener("pointermove", onMouse, { passive: true });
+    document.addEventListener("mouseout", onLeave);
     window.addEventListener("pointerdown", onTap, { passive: true });
     window.addEventListener("resize", resize);
 
@@ -126,6 +141,8 @@ export default function SeasonFx({ season, preview = false }) {
       fx.env.gx += (target.gx - fx.env.gx) * k;
       fx.env.gy += (target.gy - fx.env.gy) * k;
       fx.env.wind += (target.wind - fx.env.wind) * k;
+      const kd = Math.min(1, dt * 5);   // Mausschwung klingt ab, wenn die Maus stillsteht
+      fx.env.mvx -= fx.env.mvx * kd; fx.env.mvy -= fx.env.mvy * kd;
       fx.step(dt);
       fx.draw(ctx);
       raf = requestAnimationFrame(frame);
@@ -142,6 +159,7 @@ export default function SeasonFx({ season, preview = false }) {
       window.removeEventListener("deviceorientation", onOrient);
       window.removeEventListener("devicemotion", onMotion);
       window.removeEventListener("pointermove", onMouse);
+      document.removeEventListener("mouseout", onLeave);
       window.removeEventListener("pointerdown", onTap);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVis);

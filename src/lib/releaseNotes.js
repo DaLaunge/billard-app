@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "445.10", icon: "🖱️",
+    items: ["Am PC folgen Schnee, Herzen, Laub, Blüten und Funken jetzt deiner Maus: sie sammeln sich um den Zeiger, kreisen um ihn und lassen sich mitziehen."],
+    en: ["On a computer, snow, hearts, leaves, blossoms and sparks now follow your mouse: they gather around the pointer, swirl around it and can be dragged along."] },
   { version: "445.8", icon: "📱",
     items: ["Saison-Effekte reagieren jetzt deutlich auf dein Handy: schon leichtes Kippen fegt den Schnee mit Schlieren zur Seite. Ein kurzer Hinweis zeigt beim ersten Mal, dass du kippen kannst."],
     en: ["Seasonal effects now react clearly to your phone: even a slight tilt sweeps the snow sideways with streaks. A short hint shows the first time that you can tilt."] },
