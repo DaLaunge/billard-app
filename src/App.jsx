@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { loadLocations } from "./lib/locationStore";
 import { saveLocalCardLayout, clearLocalCardLayout } from "./lib/cardLayout";
 import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users } from "lucide-react";
+import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -26,6 +26,9 @@ import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERS
 import Emoji from "./components/Emoji";
 import "./lib/disciplineBadgesI18n";
 import { applyTheme } from "./lib/themes";
+import { isSeasonActive, seasonBadgeKey, registerSeasonBadges, seasonToOffer, markSeasonOffered, seasonCustomFor } from "./lib/seasonSkins";
+import { getSeasonFx, getSeasonTilt, tiltNeedsPermission, requestTiltPermission } from "./lib/seasonFx";
+import SeasonFx from "./components/SeasonFx";
 import { useWakeLock, getKeepAwake, storeKeepAwake } from "./lib/wakeLock";
 import { getHideTabbar, storeHideTabbar } from "./lib/uiPrefs";
 import { useHideTabbar } from "./lib/useHideTabbar";
@@ -62,13 +65,21 @@ import ClubsScreen from "./components/ClubsScreen";
 import IdentityScreen from "./components/IdentityScreen";
 import AchievementsScreen from "./components/AchievementsScreen";
 import NumbersScreen from "./components/NumbersScreen";
+import RecordsScreen from "./components/RecordsScreen";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
+// Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
+const QuizScreen = lazy(() => import("./components/QuizScreen"));
 import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
 import BottomBar from "./components/BottomBar";
-import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS } from "./lib/menuPrefs";
+import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout } from "./lib/menuPrefs";
+import { isNewLayout } from "./lib/uiLayout";
+import SegmentBar from "./components/widgets/SegmentBar";
+
+// Altes/neues Layout (lib/uiLayout.js): gelesen einmal pro Seitenaufruf, ein Wechsel laedt die App neu.
+const NEW_LAYOUT = isNewLayout();
 import ConfirmHost from "./components/ConfirmHost";
 import { rpcRetry } from "./lib/rpcRetry";
 import { EmojiText } from "./components/Emoji";
@@ -887,7 +898,7 @@ export default function App() {
     const [rang, m, pl, pi, bg, mc, ch, pn, ac] = await Promise.all([
       supabase.from("rangliste").select("*"),
       loadMatches(),
-      supabase.from("players").select("id, nickname, role, auth_user_id, avatar_color, avatar_photo_at, motto, selected_badge, is_ghost, is_guest, blocked, invited_by, created_at"),
+      supabase.from("players").select("id, nickname, role, auth_user_id, avatar_color, avatar_photo_at, motto, selected_badge, theme_key, is_ghost, is_guest, blocked, invited_by, created_at"),
       supabase.from("pings")
         .select("id, location, message, created_at, expires_at, player_id, player:players!pings_player_id_fkey(nickname), replies:ping_replies(id, message, created_at, player_id, player:players!ping_replies_player_id_fkey(nickname))")
         .gt("expires_at", new Date().toISOString())
@@ -927,6 +938,7 @@ export default function App() {
     // modulweite Map füllen, damit auch die Ball-Komponente Emojis kennt (bei einem Ladefehler die alte behalten)
     if (cat.length) Object.keys(BADGE_INFO).forEach((k) => delete BADGE_INFO[k]);
     cat.forEach((b) => { BADGE_INFO[b.badge_key] = { emoji: b.emoji, name: b.name, description: b.description }; });
+    registerSeasonBadges(BADGE_INFO);   // Saison-Symbole auf der Kugel (lib/seasonSkins.js)
     setConfirmations(mc.data ?? []);
     // Kein harter Fehler, falls die RPC (noch) nicht existiert (Migration nicht
     // eingespielt) oder scheitert - Fortschrittsanzeige faellt dann einfach weg.
@@ -945,6 +957,14 @@ export default function App() {
   // Regelkunde: ein aufgeklappter Fall zaehlt fuer die Erfolge "Regeln angesehen" (record_rule_view, siehe
   // supabase/2026-10-08_rules_achievements.sql). Jeder Fall wird je Geraet nur einmal gemeldet; fehlt die RPC
   // (Migration nicht eingespielt) oder scheitert sie, passiert nichts weiter - die Regeln lesen geht immer.
+  // Quiz (445.12): beendetes Quiz melden (Erfolge + Bestenliste). Fehlt die Migration, bleibt es still bei einer Warnung.
+  const recordQuizResult = useCallback(async (discs, n, right) => {
+    if (!player) return null;
+    const { data, error } = await supabase.rpc("record_quiz_result", { p_discs: discs, p_n: n, p_right: right });
+    if (error) { console.warn("record_quiz_result:", error.message); return null; }
+    if (data?.awarded > 0) loadData(); // neuer Erfolg: das Popup kommt mit dem Neuladen
+    return data;
+  }, [player, loadData]);
   const recordRuleView = useCallback(async (caseId) => {
     if (!player || !caseId) return;
     const key = "ruleViewsSent:" + player.id;
@@ -1079,8 +1099,10 @@ export default function App() {
   // Wischreihenfolge = die in der Leiste unten angehefteten Menuepunkte in ihrer Reihenfolge (nicht mehr fest Statistik <
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
-  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", regeln: "regeln", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
-  const swipeIds = menuPrefs.order.filter((id) => menuPrefs.pinned.includes(id) && SWIPE_TAB_OF[id] && (id !== "admin" || player?.role === "admin"));
+  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
+  // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
+  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin")).slice(0, MAX_PINNED)
+    .filter((id) => SWIPE_TAB_OF[id]);
   const swipeTabs = swipeIds.map((id) => SWIPE_TAB_OF[id]);
   usePageTransition(contentEl, tab, swipeTabs);
   useStuckHeads(contentEl, tab);
@@ -1352,8 +1374,10 @@ export default function App() {
     return p?.avatar_color || hashColor(nick);
   }, [players]);
 
+  // Laufendes Saison-Design (lib/seasonSkins.js) zeigt sein Symbol auf der Kugel - fuer alle, und vor dem gewaehlten Erfolg
   const badgeOf = useCallback((nick) => {
     const p = players.find((x) => x.nickname === nick);
+    if (p?.theme_key && isSeasonActive(p.theme_key)) return seasonBadgeKey(p.theme_key);
     return p?.selected_badge || null;
   }, [players]);
 
@@ -1438,7 +1462,7 @@ export default function App() {
       tutorialCheckedRef.current = true;
       const hasOwnMatch = matches.some((m) => [m.player1_id, m.player1b_id, m.player2_id, m.player2b_id].includes(player.id));
       const run = initialRun(player.id, hasOwnMatch);
-      if (run.steps.length > 0) setTutorialRun(run);
+      if (run.steps.length > 0) { setTutorialRun(run); setStartPopupShown(true); }
     }, 1200);   // kurz warten, damit die Startseite zuerst zu sehen ist
     return () => clearTimeout(timer);
   }, [tutorialBlocked, tutorialRun, player, matches]);
@@ -1453,6 +1477,22 @@ export default function App() {
   // "Neu in dieser Version" (lib/releaseNotes.js): einmal pro Seitenaufruf nach einem Update, wartet
   // auf Tutorial und andere Popups. Wer gerade die volle Tour bekommt, sieht es nicht.
   const [newsItems, setNewsItems] = useState(null);
+  // Neues Layout: hoechstens EIN Popup beim Start (Tutorial oder Neuigkeiten, danach kein Bestaetigungs-Popup mehr - der Hinweis in
+  // Statistik/Profil bleibt). newsDot = ungelesene Neuigkeiten ohne Popup (Punkt am Menue, verschwindet mit "Was ist neu?").
+  const [startPopupShown, setStartPopupShown] = useState(false);
+  const [newsDot, setNewsDot] = useState(false);
+  // Effekte der Saison-Designs (lib/seasonFx.js): Schalter pro Geraet, die Einstellungen melden Aenderungen per "season-fx"
+  const [fxPrefs, setFxPrefs] = useState(() => ({ on: getSeasonFx(), tilt: getSeasonTilt() }));
+  useEffect(() => {
+    const re = () => setFxPrefs({ on: getSeasonFx(), tilt: getSeasonTilt() });
+    window.addEventListener("season-fx", re);
+    return () => window.removeEventListener("season-fx", re);
+  }, []);
+  useEffect(() => {
+    const off = () => setNewsDot(false);
+    window.addEventListener("release-seen", off);
+    return () => window.removeEventListener("release-seen", off);
+  }, []);
   const newsCheckedRef = useRef(false);
   useEffect(() => {
     if (tutorialRun && !tutorialRun.news && !newsCheckedRef.current) { newsCheckedRef.current = true; markReleaseSeen(); }
@@ -1463,7 +1503,10 @@ export default function App() {
       newsCheckedRef.current = true;
       const items = pendingReleaseItems();
       if (items.length === 0) return;
+      // Neues Layout (445.4): nur Wichtiges kommt als Popup; sonst ein Punkt am Menue/Einstellungen ("Was ist neu?" markiert gesehen)
+      if (NEW_LAYOUT && !items.some((x) => x.important)) { setNewsDot(true); return; }
       setNewsItems(items);
+      setStartPopupShown(true);
     }, 2200);
     return () => clearTimeout(timer);
   }, [tutorialBlocked, tutorialRun, draftOffer]);
@@ -1475,7 +1518,43 @@ export default function App() {
     const id = setTimeout(() => setListChoiceOpen(true), 1500);
     return () => clearTimeout(id);
   }, [listChoiceOpen, tutorialBlocked, tutorialRun, newsItems]);
-  const showPendingPopup = !!player && pendingPopupOn && !newsItems && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
+  // Saison-Design anbieten (445.7, lib/seasonSkins.js seasonToOffer): einmal je Saison-Fenster, nach Tutorial/Neuigkeiten, nur auf
+  // Hauptseiten. Im neuen Layout zaehlt es als das EINE Start-Popup (kommt also nicht, wenn schon Neuigkeiten kamen - dann beim
+  // naechsten Start). Ja wie Nein werden gemerkt; aendern geht jederzeit unter Einstellungen -> Aussehen.
+  const [seasonOffer, setSeasonOffer] = useState(null);
+  const seasonCheckedRef = useRef(false);
+  const seasonTimerRef = useRef(null);
+  // Ein Timer, der NICHT bei jeder Aenderung neu startet (player/loadGen aendern sich bei jedem Nachladen - so lief er nie ab):
+  // gestartet, sobald nichts blockiert; geprueft wird erst beim Ausloesen mit den aktuellen Werten aus dem Ref.
+  const seasonBlocked = !player || !!tutorialRun || !!newsItems || !!draftOffer || mustUpdate || !MAIN_TABS.includes(tab) || (NEW_LAYOUT && startPopupShown);
+  const seasonStateRef = useRef({});
+  seasonStateRef.current = { player, blocked: seasonBlocked };
+  useEffect(() => {
+    if (seasonCheckedRef.current || seasonTimerRef.current || seasonBlocked) return;
+    // 3,2 s: nach der Neuigkeiten-Pruefung (2,2 s), damit ein Neuigkeiten-Popup Vorrang hat
+    seasonTimerRef.current = setTimeout(() => {
+      seasonTimerRef.current = null;
+      const st = seasonStateRef.current;
+      if (seasonCheckedRef.current || st.blocked) return;   // spaeter erneut, sobald seasonBlocked wieder false wird
+      seasonCheckedRef.current = true;
+      const sOffer = seasonToOffer(st.player);
+      if (sOffer) { setSeasonOffer(sOffer); setStartPopupShown(true); }
+    }, 3200);
+  }, [seasonBlocked]);
+  useEffect(() => () => clearTimeout(seasonTimerRef.current), []);
+  const answerSeasonOffer = async (use) => {
+    const s = seasonOffer;
+    setSeasonOffer(null);
+    if (!s || !player) return;
+    markSeasonOffered(player.id, s.key);
+    if (!use) { toast(t("Du findest es jederzeit unter Einstellungen → Aussehen.")); return; }
+    // iPhone: die Sensor-Erlaubnis fuer den Effekt geht nur aus einem Tipp heraus - also hier
+    if (getSeasonTilt() && tiltNeedsPermission()) requestTiltPermission();
+    const custom = seasonCustomFor(player.theme_key, player.theme_custom);
+    applyTheme(s.key, custom);
+    await setTheme(s.key, custom);
+  };
+  const showPendingPopup = !!player && pendingPopupOn && !newsItems && !seasonOffer && !(NEW_LAYOUT && startPopupShown) && MAIN_TABS.includes(tab) && !mustUpdate && !tutorialRun
     && !celebrate && !tourneyReady && !wsReady && !draftOffer
     && pendingForMe.some((m) => !pendingSeen.includes(m.id));
 
@@ -1520,8 +1599,13 @@ export default function App() {
 
   const setTheme = async (themeKey, themeCustom) => {
     const { data, error } = await supabase.rpc("set_theme", { p_theme_key: themeKey, p_theme_custom: themeCustom ?? null });
-    if (error) { toast(t("Fehler: ") + error.message); return; }
+    if (error) {
+      // Saison-Design ohne Migration 2026-12-15_season_skins.sql: nur auf diesem Geraet fuer diese Sitzung
+      toast(/Farbthema|theme_key/.test(error.message) ? t("Saison-Designs sind noch nicht freigeschaltet.") : t("Fehler: ") + error.message);
+      return;
+    }
     setPlayer(data);
+    setPlayers((ps) => ps.map((p) => (p.id === data.id ? { ...p, theme_key: data.theme_key } : p)));
   };
 
   const setStartTab = async (startTab) => {
@@ -1701,18 +1785,26 @@ export default function App() {
     stats: { icon: BarChart3, label: "Statistik", tour: "tab-stats", on: tab === "stats" || tab === "fremdprofil", run: () => navPush({ tab: "stats" }), badge: pendingForMe.length },
     turnier: { icon: Trophy, label: "Turniere", tour: "tab-turnier", on: tab === "turnier" || tab === "turnierdetail" || tab === "winnerstays", run: openTurniereMenu, badge: tourneyReadyList.length + wsReadyList.length },
     live: { icon: Radio, label: "Live", tour: "tab-live", on: tab === "live", run: () => navPush({ tab: "live" }), badge: pings.length + openChallengesAll.length + plannings.length },
-    profil: { icon: User, label: "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau", run: () => navPush({ tab: "profil" }) },
+    profil: { icon: User, label: NEW_LAYOUT ? "Ich" : "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau" || (NEW_LAYOUT && (tab === "zahlen" || tab === "erfolge")), run: () => navPush({ tab: "profil" }) },
     achievements: { icon: Award, label: "Meine Erfolge", tour: "tab-erfolge", on: tab === "erfolge", run: () => navPush({ tab: "erfolge" }) },
     mystats: { icon: Activity, label: "Meine Zahlen", tour: "tab-zahlen", on: tab === "zahlen", run: () => navPush({ tab: "zahlen" }) },
+    records: { icon: Medal, label: "Rekorde", tour: "tab-rekorde", on: tab === "rekorde", run: () => navPush({ tab: "rekorde" }) },
     invite: { icon: UserPlus, label: "Spieler einladen", on: tab === "invite", run: () => navPush({ tab: "invite" }) },
     clubs: { icon: Users, label: "Clubs", tour: "clubs-entry", on: tab === "clubs", run: () => navPush({ tab: "clubs" }), badge: clubPostCount },
     regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
+    quiz: { icon: BrainCircuit, label: "Quiz", tour: "tab-quiz", on: tab === "quiz", run: () => navPush({ tab: "quiz" }) },
     tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
-    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }) },
+    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: newsDot ? t("Neu") : 0 },
     admin: { icon: Shield, label: "Verwaltung", on: tab === "admin", run: () => navPush({ tab: "admin" }), badge: player?.role === "admin" ? unconfirmed.length : 0 },
   };
-  const orderedEntries = menuPrefs.order.filter((id) => (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
+  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
   const pinnedEntries = orderedEntries.slice(0, MAX_PINNED);
+  // Neues Layout: "Ich" = Identitaet, Zahlen und Erfolge als drei Kapitel EINES Bereichs (445.4). Jedes Kapitel bleibt ein eigener Tab
+  // (Deep-Links wie "zahlen"/"erfolge" funktionieren weiter), die Leiste wechselt per navReplace.
+  const ichBar = NEW_LAYOUT ? (
+    <SegmentBar segments={[{ id: "profil", label: t("Überblick") }, { id: "zahlen", label: t("Zahlen§Ich") }, { id: "erfolge", label: t("Erfolge") }]}
+      active={tab} onChange={(id) => { if (id !== tab) navReplace({ tab: id }); }} label={t("Bereich")} />
+  ) : null;
 
   return (
     <div className="stage">
@@ -1960,21 +2052,26 @@ export default function App() {
                 earned={badgesOfId(player.id)} onSelectBadge={selectBadge} onReload={loadData} toast={toast}
                 onClose={() => setAvatarOpen(false)} onOpenAchievements={() => { setAvatarOpen(false); navPush({ tab: "erfolge" }); }} />
             )}
+            {/* Schnee, Feuerwerk & Co. des eigenen Saison-Designs - nie waehrend einer Matcheingabe */}
+            {fxPrefs.on && player?.theme_key && isSeasonActive(player.theme_key) && !LIVE_ENTRY_TABS.includes(tab) && (
+              <SeasonFx key={player.theme_key + (fxPrefs.tilt ? ":t" : "")} season={player.theme_key} />
+            )}
             {tab !== "match" && (
               <AppDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} player={player}
                 onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                entries={orderedEntries} maxPinned={MAX_PINNED}
+                entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten
-                  const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id))];
+                  const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id) && !hiddenInLayout(id)), ...menuPrefs.order.filter((id) => !ids.includes(id) && hiddenInLayout(id))];
                   updateMenuPrefs({ order, pinned: order.slice(0, MAX_PINNED) });
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || ["regeln", "zahlen", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
+              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
+                  {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
                 </button>
               )}
               {tab === "live" && (
@@ -2044,7 +2141,7 @@ export default function App() {
                 <MatchProtokollScreen match={matches.find((mm) => mm.id === protokollMatch.id) || protokollMatch} me={player} matches={matches} players={players} toast={toast} onReload={loadData} onBack={() => window.history.back()} />
               )}
               {tab === "profil" && (
-                <IdentityScreen nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <IdentityScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                   onSetCardLayout={setCardLayout} toast={toast}
@@ -2053,14 +2150,20 @@ export default function App() {
                   onOpenClubs={() => navPush({ tab: "clubs" })} onInvite={() => navPush({ tab: "invite" })} onOpenProfile={openProfile} />
               )}
               {tab === "erfolge" && (
-                <AchievementsScreen nickname={player.nickname} matches={matches} players={players} challenges={challenges}
+                <AchievementsScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
               )}
+              {tab === "rekorde" && (
+                <RecordsScreen matches={matches} players={players} challenges={challenges} snapshots={snapshots} rangliste={rangliste} me={player}
+                  colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
+                  onSetCardLayout={setCardLayout} toast={toast} />
+              )}
               {tab === "zahlen" && (
-                <NumbersScreen nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <NumbersScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                  onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast} />
+                  onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast}
+                  onOpenStats={NEW_LAYOUT ? () => navPush({ tab: "stats" }) : undefined} />
               )}
               {tab === "einstellungen" && (
                 <SettingsScreen nickname={player.nickname} players={players} meRow={player} photoOf={photoOf} toast={toast}
@@ -2105,6 +2208,12 @@ export default function App() {
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
+              {tab === "quiz" && (
+                <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
+                  <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                    onOpenProfile={openProfile} onResult={recordQuizResult} />
+                </Suspense>
+              )}
               {tab === "invite" && (
                 <InviteScreen me={player} onBack={() => window.history.back()} toast={toast} />
               )}
@@ -2172,6 +2281,30 @@ export default function App() {
               <BottomBar entries={pinnedEntries} onNewMatch={() => navPush({ tab: "match" })} hidden={tabbarHidden} />
             )}
           </>
+        )}
+        {seasonOffer && !tutorialRun && (
+          <div className="celebrate-overlay season-offer-overlay" onClick={() => answerSeasonOffer(false)}>
+            {/* Vorschau: der Effekt laeuft schon ueber dem dunklen Hintergrund */}
+            {getSeasonFx() && <SeasonFx season={seasonOffer.key} preview />}
+            <div className="celebrate-card season-offer" onClick={(e) => e.stopPropagation()}
+              style={{ background: seasonOffer.theme.felt2, borderColor: seasonOffer.theme.accent, color: seasonOffer.theme.ivory }}>
+              <div className="season-offer-emoji" aria-hidden="true"><Emoji e={seasonOffer.emoji} /></div>
+              <div className="celebrate-head" style={{ color: seasonOffer.theme.accent }}>{t("Lust auf das {name}-Design?", { name: t(seasonOffer.name) })}</div>
+              <p className="season-offer-text" style={{ color: seasonOffer.theme.ivoryDim }}>
+                <EmojiText>{t("Die App in den Farben der Saison, dazu {e} auf deiner Kugel für alle sichtbar. Nur bis {d} – danach kommt dein jetziges Design von selbst zurück.", {
+                  e: seasonOffer.emoji,
+                  d: seasonOffer.until.toLocaleDateString(lang === "en" ? "en-US" : "de-AT", { day: "numeric", month: "long" }),
+                })}</EmojiText>
+              </p>
+              <div className="season-offer-swatch" aria-hidden="true">
+                <span style={{ background: seasonOffer.theme.felt }} /><span style={{ background: seasonOffer.theme.felt3 }} /><span style={{ background: seasonOffer.theme.accent }} />
+              </div>
+              <div className="confirm-actions">
+                <button className="btn primary" style={{ background: seasonOffer.theme.accent, color: seasonOffer.theme.felt }} onClick={() => answerSeasonOffer(true)}>{t("Verwenden")}</button>
+                <button className="chip-btn" onClick={() => answerSeasonOffer(false)}>{t("Nein danke")}</button>
+              </div>
+            </div>
+          </div>
         )}
         {newsItems && !tutorialRun && (
           <div className="celebrate-overlay" onClick={closeNews}>

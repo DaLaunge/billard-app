@@ -3,8 +3,9 @@ import { t } from "./i18n";
 import {
   normalizeCardOrder, normalizeCardColumns, normalizeHiddenCards,
   mergeCardLayout, moveInOrder, screenCards, screenColumns, splitCardColumns, groupOrder, screenUnits, deckColumn,
-  defaultCardOrder, localCardLayout,
+  defaultCardOrder, localCardLayout, FIXED_SCREENS,
 } from "./cardLayout";
+import { isNewLayout } from "./uiLayout";
 
 /* Karten-Anordnung + Sichtbarkeit EINES Bildschirms - der gemeinsame
    Zustand hinter
@@ -44,7 +45,9 @@ import {
    unter dem Finger. */
 export function useCardLayout(screen, cardLayout, onSetCardLayout, toast) {
   // Ohne Eintrag am Profil gilt ein lokal gemerkter Stand (Bildschirm, den set_card_layout noch nicht kennt - siehe cardLayout.js)
-  const saved = cardLayout?.[screen] ?? localCardLayout(screen);
+  // Feste Bildschirme (FIXED_SCREENS, 445.3) lesen nie eine gespeicherte Reihenfolge: dort gilt immer der Katalog.
+  const fixed = isNewLayout() && FIXED_SCREENS.includes(screen);
+  const saved = fixed ? null : cardLayout?.[screen] ?? localCardLayout(screen);
   const [order, setOrder] = useState(() => normalizeCardOrder(saved, screen));
   const [columns, setColumns] = useState(() => normalizeCardColumns(saved, normalizeCardOrder(saved, screen), screen));
   // Ausblenden entfaellt seit 411.9: gespeicherte Ausblendungen werden ignoriert, alle Karten sind sichtbar.
@@ -103,6 +106,7 @@ export function useCardLayout(screen, cardLayout, onSetCardLayout, toast) {
     columns,
     hidden,
     visibleOrder,
+    sortable: !fixed,
     // Spalten-Aufteilung der SICHTBAREN Karten, je Spalte in der
     // Reihenfolge aus order (Desktop). Am Handy zaehlt stattdessen
     // orderIndex() als CSS-"order" - siehe die Bildschirme.

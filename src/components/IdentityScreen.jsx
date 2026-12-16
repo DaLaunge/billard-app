@@ -15,7 +15,8 @@ import { useCardLayout } from "../lib/useCardLayout";
 
 /* MEINE IDENTITAET als eigener Bildschirm (Tab "profil", 417.5; vorher ein Modus von ProfilScreen): Kopfkarte, "Auf einen Blick" und
    die Kacheln zu den uebrigen Bereichen (Erfolge, Vorschau, Clubs, Einladen, Einstellungen). Die Einstellungen sind ein eigener Bildschirm. */
-export default function IdentityScreen({ nickname, matches, rangliste, players, challenges, achievementCounters, catalog, earnedBadges, meRow,
+// chapterBar (nur neues Layout, lib/uiLayout.js): Kapitel-Leiste von "Ich" (Ueberblick / Zahlen / Erfolge), App.jsx baut sie.
+export default function IdentityScreen({ chapterBar, nickname, matches, rangliste, players, challenges, achievementCounters, catalog, earnedBadges, meRow,
   colorOf, badgeOf, photoOf, onOpenSettings, onPreview, onOpenAchievements, onOpenNumbers, onOpenClubs, onInvite, onOpenProfile, onSetCardLayout, toast }) {
   // "Auf einen Blick" und "Bereiche" lassen sich per Ziehen tauschen (442.17); die Identitaetskarte bleibt fest oben
   const cards = useCardLayout("identitaet", meRow?.card_layout, onSetCardLayout, toast);
@@ -30,10 +31,11 @@ export default function IdentityScreen({ nickname, matches, rangliste, players, 
     <div className="screen">
       <header className="screen-head">
         <div>
-          <h2>{t("Meine Identität")}</h2>
+          <h2>{chapterBar ? t("Ich") : t("Meine Identität")}</h2>
           <span className="head-note">{t("So kennen dich die anderen")}</span>
         </div>
       </header>
+      {chapterBar}
       <div className="screen-stack">
         <IdentityCard nickname={nickname} playerId={playerObj?.id} ownProfile best={bestDiscipline(myRows)} gesamt={gesamt}
           motto={playerObj?.motto} since={playerObj?.created_at} stats={stats} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
@@ -47,9 +49,11 @@ export default function IdentityScreen({ nickname, matches, rangliste, players, 
         <section className="stat-block pf-more">
           <div className="stat-block-head"><h3><User size={17} /> {t("Bereiche")}</h3></div>
           <div className="pf-identity-extra">
-            <button type="button" className="pf-id-card" onClick={onOpenAchievements}>
-              <Award size={20} /><span className="pf-id-card-text"><strong>{t("Meine Erfolge")}</strong><small>{t("{n} von {m} freigeschaltet", { n: earnedBadges.size, m: catalog.length })}</small></span><ChevronRight size={18} />
-            </button>
+            {!chapterBar && (
+              <button type="button" className="pf-id-card" onClick={onOpenAchievements}>
+                <Award size={20} /><span className="pf-id-card-text"><strong>{t("Meine Erfolge")}</strong><small>{t("{n} von {m} freigeschaltet", { n: earnedBadges.size, m: catalog.length })}</small></span><ChevronRight size={18} />
+              </button>
+            )}
             <button type="button" className="pf-id-card" onClick={onPreview}>
               <Eye size={20} /><span className="pf-id-card-text"><strong>{t("So sehen dich andere")}</strong><small>{t("Kugel, Name, Motto, Rating und Erfolge")}</small></span><ChevronRight size={18} />
             </button>

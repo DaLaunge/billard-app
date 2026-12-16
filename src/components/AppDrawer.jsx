@@ -41,9 +41,18 @@ function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
   );
 }
 
+/* Neues Layout (lib/uiLayout.js, 445.4): "Weitere Menues" in drei Gruppen statt einer langen Liste. Die Gruppe haengt am Punkt, nicht
+   an seiner Position; innerhalb einer Gruppe gilt die gespeicherte Reihenfolge. */
+const MENU_GROUPS = [
+  { key: "play", label: "Spielen", ids: ["stats", "turnier", "live", "records", "regeln", "quiz"] },
+  { key: "community", label: "Gemeinschaft", ids: ["clubs", "invite"] },
+  { key: "app", label: "App", ids: [] },   // alles Uebrige: Ich, Einstellungen, Tutorial, Verwaltung
+];
+const groupOf = (id) => (MENU_GROUPS.find((g) => g.ids.includes(id)) || MENU_GROUPS[2]).key;
+
 export default function AppDrawer({
   open, onClose, player, onNewMatch, onOpenProfile, onTutorial, onCheckUpdate, colorOf, badgeOf, photoOf,
-  entries, maxPinned, onReorder,
+  entries, maxPinned, onReorder, grouped = false,
 }) {
   const [tourOpen, setTourOpen] = useState(false);
   // Update-Zeile: idle | checking | found | current | error | unavailable (vorher im Profil)
@@ -68,10 +77,15 @@ export default function AppDrawer({
   // EINE Liste (Nutzer-Wunsch): die obersten maxPinned Punkte sind die Leiste unten, alle anderen "Weitere Menues". Ziehen verschiebt wie in jeder
   // normalen Liste - ueber die Grenze hinweg ruecken die uebrigen Punkte einfach nach (kein Tausch).
   const pinnedList = entries.slice(0, maxPinned);
-  const otherList = entries.slice(maxPinned);
+  const otherRaw = entries.slice(maxPinned);
+  const otherList = grouped
+    ? MENU_GROUPS.flatMap((g) => otherRaw.filter((e) => groupOf(e.id) === g.key))
+    : otherRaw;
+  // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab)
+  const shownIds = [...pinnedList, ...otherList].map((x) => x.id);
   const onDragEnd = ({ active, over }) => {
     if (!over || active.id === over.id) return;
-    const ids = entries.map((x) => x.id);
+    const ids = shownIds;
     onReorder(arrayMove(ids, ids.indexOf(active.id), ids.indexOf(over.id)));
   };
   // EIN flaches Array mit stabilen keys: nur so behaelt React die Zeile, wenn sie zwischen den Gruppen wandert (verschachtelte Arrays waeren
@@ -89,8 +103,12 @@ export default function AppDrawer({
     drawerItems.push(<Row key={e.id} e={e} pinned slot={i + 1} go={go} tourOpen={tourOpen} onToggleTour={() => setTourOpen((v) => !v)} onTutorial={onTutorial} />);
   });
   drawerItems.push(<div key="sep" className="app-drawer-sep" />);
-  drawerItems.push(<div key="label-more" className="app-drawer-label">{t("Weitere Menüs")}</div>);
-  otherList.forEach((e) => {
+  if (!grouped) drawerItems.push(<div key="label-more" className="app-drawer-label">{t("Weitere Menüs")}</div>);
+  otherList.forEach((e, i) => {
+    const g = groupOf(e.id);
+    if (grouped && (i === 0 || groupOf(otherList[i - 1].id) !== g)) {
+      drawerItems.push(<div key={"label-" + g} className="app-drawer-label">{t(MENU_GROUPS.find((x) => x.key === g).label + "§Menü")}</div>);
+    }
     drawerItems.push(
       <Row key={e.id} e={e} pinned={false} go={go} tourOpen={tourOpen} onToggleTour={() => setTourOpen((v) => !v)} onTutorial={onTutorial} />
     );
@@ -112,7 +130,7 @@ export default function AppDrawer({
           <button className="app-drawer-close" onClick={onClose} aria-label={t("Schließen")}><X size={18} /></button>
         </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          <SortableContext items={entries.map((x) => x.id)} strategy={verticalListSortingStrategy}>
+          <SortableContext items={shownIds} strategy={verticalListSortingStrategy}>
             {/* EIN Behaelter fuer beide Gruppen und jede Zeile mit stabilem key (418.0): zieht man einen Punkt zwischen "Menueleiste" und
                 "Weitere Menues", wird die Zeile nur verschoben und nicht neu aufgebaut. Zwei getrennte <nav> mit verschiedenen Elternknoten
                 bauten die Zeile bei jedem Tausch neu auf - ein laufender Touch verlor dabei sein Ziel, das zweite Verschieben ging nicht mehr. */}

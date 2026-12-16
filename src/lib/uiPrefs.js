@@ -1,3 +1,4 @@
+import { isNewLayout } from "./uiLayout";
 /* ============================================================
    ANZEIGE-EINSTELLUNGEN PRO GERAET (localStorage)
 
@@ -123,11 +124,14 @@ export function storePendingPopup(on) {
 const LIST_MODE_KEY = "listMode";
 const STICKY_HEADS_KEY = "stickyHeads";
 
+// Im neuen Layout (lib/uiLayout.js) gibt es nur die Kapitel-Leiste - kein Doomscroller, keine Rueckfrage beim ersten Start.
 export function getListMode() {
+  if (isNewLayout()) return "chapters";
   try { return localStorage.getItem(LIST_MODE_KEY) === "stacked" ? "stacked" : "chapters"; } catch { return "chapters"; }
 }
 // true, solange auf diesem Geraet noch nie gewaehlt wurde (neues Geraet oder nach dem Zuruecksetzen) - dann fragt die App einmal.
 export function hasListModeChoice() {
+  if (isNewLayout()) return true;
   try { return localStorage.getItem(LIST_MODE_KEY) !== null; } catch { return true; }
 }
 export function clearListPrefs() {

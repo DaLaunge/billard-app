@@ -131,7 +131,18 @@ function Clock({ s, limit = 5 }) {
   );
 }
 
-export default function RuleScene({ scene, onEnd, heyball = false }) {
+/* quiz (Quiz-Rubrik): Urteil, Siegel und den Text des letzten Schritts verbergen - der letzte Schritt zeigt dann nur die Bewegung
+   und die Frage; eine Sprechblase, die das Urteil verraet ("Foul!", "Ball in Hand" ...), entfaellt dort ebenso. Wechselt quiz von
+   true auf false (Antwort gegeben), springt die Szene auf den letzten Schritt und zeigt alles. autoPlay: beim Einhaengen abspielen.
+   noLabel: ohne "Fall A/B" (im Quiz bedeutungslos). */
+/* Ausrichtung des Tisches (445.13, Nutzer: "beim Quiz muss fuer links/rechts/oben/unten klar sein, wie der Tisch ausgerichtet ist"):
+   sprechen die Texte eines Falls von Seiten oder Taschen (rechts oben, untere Bande ...), oder laeuft das Quiz, stehen "oben/unten/links/
+   rechts" leise in den Banden. Eine angesagte Tasche ("Ansage: 4 → rechts oben") bekommt im Schritt der Ansage einen Ring. */
+const DIR_WORDS = /(links|rechts|oben|unten|obere|untere|linke|rechte)/i;
+const POCKET_OF = [[/links oben|oben links/i, 0], [/oben mitte|mitte oben/i, 1], [/rechts oben|oben rechts/i, 2], [/links unten|unten links/i, 3], [/unten mitte|mitte unten/i, 4], [/rechts unten|unten rechts/i, 5]];
+const calledPocket = (say) => { if (!say) return -1; const hit = POCKET_OF.find(([re]) => re.test(say)); return hit ? hit[1] : -1; };
+const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
+export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
   const last = scene.steps.length - 1;
   const [idx, setIdx] = useState(0);
@@ -168,6 +179,22 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
   const step = scene.steps[idx];
   const tl = idx > 0 ? timeline(step, stateAt(scene, idx - 1).pos) : {};
   const done = idx === last;
+  const hideSay = quiz && done && step.say && SAY_GIVES_AWAY.test(step.say);
+  const showDirs = quiz || scene.steps.some((x) => DIR_WORDS.test(x.text || "") || DIR_WORDS.test(x.say || "")) || DIR_WORDS.test(scene.reason || "");
+  const called = hideSay ? -1 : calledPocket(step.say);
+  const caption = quiz && done ? t("Wie entscheidest du?") : t(step.text);
+
+  // Antwort gegeben: auf das Urteil springen
+  const wasQuiz = useRef(quiz);
+  useEffect(() => {
+    if (wasQuiz.current && !quiz) { setPlaying(false); setIdx(last); }
+    wasQuiz.current = quiz;
+  }, [quiz, last]);
+  useEffect(() => {
+    if (!autoPlay) return undefined;
+    const id = setTimeout(() => setPlaying(true), 350);
+    return () => clearTimeout(id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bewegung: von der Position des vorigen Schritts zur neuen.
   useLayoutEffect(() => {
@@ -234,7 +261,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
   return (
     <div className="rs-player" ref={rootRef}>
       <div className="rs-head">
-        <span className="rs-label">{t(scene.label)}</span>
+        {!noLabel && <span className="rs-label">{t(scene.label)}</span>}
         {scene.tag && <span className="rs-tagchip">{t(scene.tag)}</span>}
       </div>
       {(step.shot || step.count) && (
@@ -252,7 +279,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
       )}
       {scene.steps.some((x) => x.stance) && <div className="rs-stancebox">{step.stance && <Stance mode={step.stance} />}</div>}
       {withClock && <Clock s={clockShown} limit={scene.clockLimit || 5} />}
-      <svg className={"rs-table" + (heyball ? " hb" : "")} viewBox="0 0 220 120" role="button" tabIndex={0} aria-label={t(step.text)}
+      <svg className={"rs-table" + (heyball ? " hb" : "")} viewBox="0 0 220 120" role="button" tabIndex={0} aria-label={caption}
         onClick={togglePlay} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePlay(); } }}>
         <defs>
           {stripes.map((n) => (
@@ -275,6 +302,15 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
         {scene.table && scene.table.breakBox && <rect className="rs-breakbox" x="14" y="37" width="46" height="46" rx="1.5" aria-hidden="true" />}
         {scene.table && scene.table.triangle && <polygon className="rs-triangle" points="149,60 203.6,28.5 203.6,91.5" />}
         {POCKETS.map((p, i) => <circle key={i} className="rs-pocket" cx={p[0]} cy={p[1]} r={heyball ? 5.9 : 6.5} />)}
+        {showDirs && (
+          <g className="rs-dirs" aria-hidden="true">
+            <text x="60" y="6.6">{t("oben§Tisch")}</text><text x="160" y="6.6">{t("oben§Tisch")}</text>
+            <text x="60" y="117.4">{t("unten§Tisch")}</text><text x="160" y="117.4">{t("unten§Tisch")}</text>
+            <text x="4.7" y="60" transform="rotate(-90 4.7 60)">{t("links§Tisch")}</text>
+            <text x="215.3" y="60" transform="rotate(90 215.3 60)">{t("rechts§Tisch")}</text>
+          </g>
+        )}
+        {called >= 0 && <circle key={"call" + idx} className="rs-called" cx={POCKETS[called][0]} cy={POCKETS[called][1]} r="8.6" />}
 
         {step.aim && (
           <polyline key={"aim" + idx} className="rs-aim" fill="none" points={step.aim.map((p) => p.join(",")).join(" ")} />
@@ -290,7 +326,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
 
         {(step.figs || []).map((f, i) => <Figure key={"fig" + idx + "-" + i} f={f} tl={tl} />)}
 
-        {step.say && (() => {
+        {step.say && !hideSay && (() => {
           const w = bubbleWidth(t(step.say), step.sayIcon);
           const spot = bubbleSpot(scene, idx, w);
           return (
@@ -302,7 +338,7 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
           );
         })()}
 
-        {step.mark && (
+        {step.mark && !quiz && (
           <g key={"mark" + idx} className={"rs-mark " + step.mark.kind}
             style={{ transform: tr(step.mark.at), animationDelay: `${markDelay}ms` }}>
             <g className="rs-mark-in" style={{ animationDelay: `${markDelay}ms` }}>
@@ -318,8 +354,8 @@ export default function RuleScene({ scene, onEnd, heyball = false }) {
         )}
       </svg>
 
-      <p className="rs-caption" aria-live="polite">{t(step.text)}</p>
-      {done && (
+      <p className={"rs-caption" + (quiz && done ? " rs-ask" : "")} aria-live="polite">{caption}</p>
+      {done && !quiz && (
         <p className={"rs-verdict " + scene.verdict}>
           {scene.verdict === "foul" ? <X size={15} /> : <Check size={15} />}
           <b>{scene.verdictLabel ? t(scene.verdictLabel) : scene.verdict === "foul" ? t("Foul") : t("Kein Foul")}</b>
