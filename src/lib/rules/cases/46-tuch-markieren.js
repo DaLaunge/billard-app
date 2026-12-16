@@ -23,7 +23,7 @@ const variants = [
     reason: "Der Kreidepunkt auf der Bande bleibt beim Stoß liegen: das Markieren des Tisches ist ein Foul bzw. unsportliches Verhalten.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Ein Bandenstoß – die Weiße soll über die untere Bande die angesagte 4 in die Ecktasche spielen.", focus: ["4"] },
+      { text: "Ausgangslage: Ein Bandenstoß – die Weiße soll über die rechte Längsbande die angesagte 4 in die Ecktasche spielen.", focus: ["4"] },
       { text: "Der Spieler setzt mit Kreide einen Punkt auf die Bande, an dem die Weiße abprallen soll, um den Bandenstoß besser einzuschätzen.", figs: [hand, dot] },
       { text: "Er lässt den Punkt liegen und stößt. Die 4 fällt, trotzdem ein Foul wegen der Markierung.", aim: [W, BANK, shot.contact], expectRail: true, figs: [dot], moves: [shot.w, shot.obj], mark: { at: DOT, kind: "foul", after: "w", delay: 200 } },
     ],
@@ -33,7 +33,7 @@ const variants = [
     reason: "Die Markierung wird vor dem Stoß entfernt: kein Foul.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Ein Bandenstoß – die Weiße soll über die untere Bande die angesagte 4 in die Ecktasche spielen.", focus: ["4"] },
+      { text: "Ausgangslage: Ein Bandenstoß – die Weiße soll über die rechte Längsbande die angesagte 4 in die Ecktasche spielen.", focus: ["4"] },
       { text: "Der Spieler hat sich den Bandenpunkt mit Kreide markiert, wischt die Markierung aber vor dem Stoß wieder weg.", figs: [hand] },
       { text: "Der Spieler stößt, die Bande ist sauber. Die 4 fällt, kein Foul.", aim: [W, BANK, shot.contact], expectRail: true, moves: [shot.w, shot.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 300 } },
     ],
@@ -74,7 +74,7 @@ export const en = {
   "Der Kreidepunkt auf der Bande bleibt beim Stoß liegen: das Markieren des Tisches ist ein Foul bzw. unsportliches Verhalten.": "The chalk dot stays on the cushion during the stroke: marking the table is a foul or unsportsmanlike conduct.",
   "Die Markierung wird vor dem Stoß entfernt: kein Foul.": "The mark is removed before the stroke: no foul.",
   "Kein Foul": "No foul",
-  "Ausgangslage: Ein Bandenstoß – die Weiße soll über die untere Bande die angesagte 4 in die Ecktasche spielen.": "Starting position: a bank shot – the cue ball is to play the called 4 into the corner pocket off the bottom cushion.",
+  "Ausgangslage: Ein Bandenstoß – die Weiße soll über die rechte Längsbande die angesagte 4 in die Ecktasche spielen.": "Starting position: a bank shot – the cue ball is to play the called 4 into the corner pocket off the right long rail.",
   "Der Spieler setzt mit Kreide einen Punkt auf die Bande, an dem die Weiße abprallen soll, um den Bandenstoß besser einzuschätzen.": "The player puts a chalk dot on the cushion where the cue ball is to bounce, to judge the bank shot better.",
   "Er lässt den Punkt liegen und stößt. Die 4 fällt, trotzdem ein Foul wegen der Markierung.": "He leaves the dot and shoots. The 4 falls, still a foul because of the mark.",
   "Der Spieler hat sich den Bandenpunkt mit Kreide markiert, wischt die Markierung aber vor dem Stoß wieder weg.": "The player had marked the bank point with chalk but wipes the mark away before the stroke.",

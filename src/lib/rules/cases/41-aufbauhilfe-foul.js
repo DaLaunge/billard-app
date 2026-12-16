@@ -13,7 +13,7 @@ const balls = () => [cue(...W), ball(4, ...T), ball(9, 60, 70)];
 const mk = (label, verdict, verdictLabel, reason, t3, shot, markAt) => ({
   label, verdict, verdictLabel, reason, balls: balls(),
   steps: [
-    { text: "Ausgangslage: Nach dem Anstoß wurde die Aufbauhilfe entfernt und liegt auf der oberen Bande.", figs: [TEMPLATE], focus: ["4"] },
+    { text: "Ausgangslage: Nach dem Anstoß wurde die Aufbauhilfe entfernt und liegt auf der linken Längsbande.", figs: [TEMPLATE], focus: ["4"] },
     { text: "Der Spieler spielt die 4 an.", figs: [TEMPLATE], aim: [W, shot.contact] },
     { text: t3, figs: [TEMPLATE], expectRail: true, moves: [shot.w, shot.obj], mark: { at: markAt, kind: verdict, after: "w", delay: 600 } },
   ],
@@ -55,7 +55,7 @@ export const en = {
   "Foul – Aufbauhilfe berührt": "Foul – template touched",
   "Die 4 berührt die auf der Bande liegende Aufbauhilfe: Foul.": "The 4 touches the template lying on the cushion: foul.",
   "Die 4 läuft an der Aufbauhilfe vorbei und berührt sie nicht.": "The 4 runs past the template and does not touch it.",
-  "Ausgangslage: Nach dem Anstoß wurde die Aufbauhilfe entfernt und liegt auf der oberen Bande.": "Starting position: after the break the template was removed and lies on the top cushion.",
+  "Ausgangslage: Nach dem Anstoß wurde die Aufbauhilfe entfernt und liegt auf der linken Längsbande.": "Starting position: after the break the template was removed and lies on the left long rail.",
   "Der Spieler spielt die 4 an.": "The player plays the 4.",
   "Die 4 läuft an die Bande und berührt dabei die Aufbauhilfe – Foul.": "The 4 runs to the cushion and touches the template – foul.",
   "Die 4 läuft an die Bande, aber an der Aufbauhilfe vorbei – kein Foul.": "The 4 runs to the cushion but past the template – no foul.",

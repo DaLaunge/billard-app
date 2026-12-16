@@ -17,10 +17,10 @@ const variants = [
   {
     label: "Fall A", verdict: "ok", verdictLabel: "Zwei Punkte, Spieler bleibt am Tisch",
     reason: "Solange der Spieler Kugeln in seine Tasche spielt, bleibt er am Tisch.",
-    tag: "Deine Tasche: rechts oben",
+    tag: "Deine Tasche: Fuß links",
     balls: [cue(...WA), ball(4, ...T1), ball(9, ...T2), ball(13, 70, 40)],
     steps: [
-      { text: "Ausgangslage: Der Spieler hat die Fußtasche rechts oben.", count: { label: "Punkte", n: 0, of: 8, good: true }, shot: { n: 1, of: 2 }, focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat die linke Fußtasche.", count: { label: "Punkte", n: 0, of: 8, good: true }, shot: { n: 1, of: 2 }, focus: ["4"] },
       { text: "Stoß 1: Die 4 fällt in seine Tasche – ein Punkt.", count: { label: "Punkte", n: 1, of: 8, good: true }, shot: { n: 1, of: 2 }, expectRail: true, moves: [a1.w, a1.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 400 } },
       { text: "Er bleibt am Tisch und spielt weiter.", count: { label: "Punkte", n: 1, of: 8, good: true }, shot: { n: 2, of: 2 }, focus: ["9"] },
       { text: "Stoß 2: Auch die 9 fällt in seine Tasche – der zweite Punkt, er bleibt weiter am Tisch.", count: { label: "Punkte", n: 2, of: 8, good: true }, shot: { n: 2, of: 2 }, expectRail: true, moves: [a2.w, a2.obj] },
@@ -29,10 +29,10 @@ const variants = [
   {
     label: "Fall B", verdict: "ok", verdictLabel: "Aufnahme zu Ende, Gegner ist dran",
     reason: "Fällt keine Kugel in die Tasche des Spielers, ist die Aufnahme zu Ende. Kein Foul: Der Gegner spielt von der Lage, die er vorfindet.",
-    tag: "Deine Tasche: rechts oben",
+    tag: "Deine Tasche: Fuß links",
     balls: [cue(...WA), ball(4, ...TB), ball(9, ...T2), ball(13, 70, 40)],
     steps: [
-      { text: "Ausgangslage: Der Spieler hat die Fußtasche rechts oben.", focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat die linke Fußtasche.", focus: ["4"] },
       { text: "Die 4 wird getroffen, fällt aber nicht in die Tasche – an der Bande bleibt sie liegen.", expectRail: true, moves: [b.w, b.obj] },
       { text: "Die Aufnahme ist zu Ende, ohne Foul. Der Gegner spielt von der Lage, die der Spieler hinterlassen hat – die Weiße wird nicht verlegt.", say: "Gegner ist dran", sayIcon: "mouth" },
     ],
@@ -67,8 +67,8 @@ export const en = {
   "Aufnahme zu Ende, Gegner ist dran": "Turn over, opponent is next",
   "Solange der Spieler Kugeln in seine Tasche spielt, bleibt er am Tisch.": "As long as the player pockets balls in their pocket, they stay at the table.",
   "Fällt keine Kugel in die Tasche des Spielers, ist die Aufnahme zu Ende. Kein Foul: Der Gegner spielt von der Lage, die er vorfindet.": "If no ball falls in the player's pocket, the turn is over. No foul: the opponent shoots from the position they find.",
-  "Deine Tasche: rechts oben": "Your pocket: top right",
-  "Ausgangslage: Der Spieler hat die Fußtasche rechts oben.": "Starting position: the player has the foot pocket at the top right.",
+  "Deine Tasche: Fuß links": "Your pocket: foot left",
+  "Ausgangslage: Der Spieler hat die linke Fußtasche.": "Starting position: the player has the left foot pocket.",
   "Punkte": "Points",
   "Stoß 1: Die 4 fällt in seine Tasche – ein Punkt.": "Shot 1: the 4 falls in their pocket – one point.",
   "Er bleibt am Tisch und spielt weiter.": "They stay at the table and keep shooting.",

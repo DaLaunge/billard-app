@@ -15,7 +15,7 @@ const solids = () => [
   ball(1, 35, 30), ball(2, 60, 95), ball(3, 100, 102), ball(4, 180, 95), ball(5, 192, 68), ball(6, 140, 100), ball(7, 40, 62),
 ];
 const balls = (w = W) => [cue(...w), ball(8, ...T), ...solids()];
-const SAY = "Ansage: 8 → rechts oben";
+const SAY = "Ansage: 8 → Fuß links";
 
 const variants = [
   {
@@ -24,7 +24,7 @@ const variants = [
     balls: balls(),
     steps: [
       { text: "Ausgangslage: Beim Anstoß sind alle Halben gefallen, es liegen nur noch die sieben Vollen und die 8 auf dem Tisch. Die Gruppen sind nicht verteilt, der Tisch ist offen.", focus: ["8"] },
-      { text: "Weil eine ganze Gruppe vom Tisch ist, darf der Spieler sie vorübergehend für sich beanspruchen und die 8 spielen. Er sagt die 8 in die Ecktasche rechts oben an.", say: SAY, sayIcon: "mouth", aim: [W, a.contact] },
+      { text: "Weil eine ganze Gruppe vom Tisch ist, darf der Spieler sie vorübergehend für sich beanspruchen und die 8 spielen. Er sagt die 8 in die Ecktasche am Fuß links an.", say: SAY, sayIcon: "mouth", aim: [W, a.contact] },
       { text: "Die 8 fällt in die angesagte Tasche – der Spieler gewinnt das Spiel.", expectRail: true, moves: [a.w, a.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 300 } },
     ],
   },
@@ -34,8 +34,8 @@ const variants = [
     balls: balls(W2),
     steps: [
       { text: "Ausgangslage: Beim Anstoß sind alle Halben gefallen, es liegen nur noch die sieben Vollen und die 8 auf dem Tisch. Die Gruppen sind nicht verteilt, der Tisch ist offen.", focus: ["8"] },
-      { text: "Der Spieler beansprucht die vollständig versenkte Gruppe vorübergehend und sagt die 8 in die Ecktasche rechts oben an.", say: SAY, sayIcon: "mouth", aim: [W2, b.contact] },
-      { text: "Die 8 fällt in die Ecktasche rechts unten, nicht in die angesagte Ecktasche rechts oben – das Spiel ist verloren.", expectRail: true, moves: [b.w, b.obj], mark: { at: [200, 101], kind: "foul", after: "w", delay: 300 } },
+      { text: "Der Spieler beansprucht die vollständig versenkte Gruppe vorübergehend und sagt die 8 in die Ecktasche am Fuß links an.", say: SAY, sayIcon: "mouth", aim: [W2, b.contact] },
+      { text: "Die 8 fällt in die Ecktasche am Fuß rechts, nicht in die angesagte Ecktasche am Fuß links – das Spiel ist verloren.", expectRail: true, moves: [b.w, b.obj], mark: { at: [200, 101], kind: "foul", after: "w", delay: 300 } },
     ],
   },
 ];
@@ -61,14 +61,14 @@ export const en = {
   "Gruppe komplett versenkt": "group completely pocketed",
   "8 nach dem Anstoß spielen": "play the 8 after the break",
   "Anstoß: alle Halben versenkt": "Break: all stripes pocketed",
-  "Ansage: 8 → rechts oben": "Call: 8 → top right",
+  "Ansage: 8 → Fuß links": "Call: 8 → foot left",
   "Spiel gewonnen": "Game won",
   "Spiel verloren": "Game lost",
   "Alle Halben fielen beim Anstoß: kein Foul, der Tisch bleibt offen. Der Spieler beansprucht die vollständig versenkte Gruppe vorübergehend, spielt die 8 an und versenkt sie in die angesagte Tasche – Spiel gewonnen.": "All stripes fell on the break: no foul, the table stays open. The player temporarily claims the completely pocketed group, plays the 8 and pockets it in the called pocket – game won.",
   "Die 8 fällt in eine andere als die angesagte Tasche: das Spiel ist verloren, auch wenn die 8 vorher spielbar war.": "The 8 falls into a pocket other than the called one: the game is lost, even though the 8 was playable.",
   "Ausgangslage: Beim Anstoß sind alle Halben gefallen, es liegen nur noch die sieben Vollen und die 8 auf dem Tisch. Die Gruppen sind nicht verteilt, der Tisch ist offen.": "Starting position: all stripes fell on the break, only the seven solids and the 8 are left on the table. The groups are not assigned, the table is open.",
-  "Weil eine ganze Gruppe vom Tisch ist, darf der Spieler sie vorübergehend für sich beanspruchen und die 8 spielen. Er sagt die 8 in die Ecktasche rechts oben an.": "Because a whole group is off the table, the player may temporarily claim it and play the 8. He calls the 8 in the top right corner pocket.",
+  "Weil eine ganze Gruppe vom Tisch ist, darf der Spieler sie vorübergehend für sich beanspruchen und die 8 spielen. Er sagt die 8 in die Ecktasche am Fuß links an.": "Because a whole group is off the table, the player may temporarily claim it and play the 8. He calls the 8 in the left foot corner pocket.",
   "Die 8 fällt in die angesagte Tasche – der Spieler gewinnt das Spiel.": "The 8 falls into the called pocket – the player wins the game.",
-  "Der Spieler beansprucht die vollständig versenkte Gruppe vorübergehend und sagt die 8 in die Ecktasche rechts oben an.": "The player temporarily claims the completely pocketed group and calls the 8 in the top right corner pocket.",
-  "Die 8 fällt in die Ecktasche rechts unten, nicht in die angesagte Ecktasche rechts oben – das Spiel ist verloren.": "The 8 falls into the bottom right corner pocket, not the called top right corner pocket – the game is lost.",
+  "Der Spieler beansprucht die vollständig versenkte Gruppe vorübergehend und sagt die 8 in die Ecktasche am Fuß links an.": "The player temporarily claims the completely pocketed group and calls the 8 in the left foot corner pocket.",
+  "Die 8 fällt in die Ecktasche am Fuß rechts, nicht in die angesagte Ecktasche am Fuß links – das Spiel ist verloren.": "The 8 falls into the right foot corner pocket, not the called left foot corner pocket – the game is lost.",
 };

@@ -138,9 +138,18 @@ function Clock({ s, limit = 5 }) {
 /* Ausrichtung des Tisches (445.13, Nutzer: "beim Quiz muss fuer links/rechts/oben/unten klar sein, wie der Tisch ausgerichtet ist"):
    sprechen die Texte eines Falls von Seiten oder Taschen (rechts oben, untere Bande ...), oder laeuft das Quiz, stehen "oben/unten/links/
    rechts" leise in den Banden. Eine angesagte Tasche ("Ansage: 4 → rechts oben") bekommt im Schritt der Ansage einen Ring. */
-const DIR_WORDS = /(links|rechts|oben|unten|obere|untere|linke|rechte)/i;
-const POCKET_OF = [[/links oben|oben links/i, 0], [/oben mitte|mitte oben/i, 1], [/rechts oben|oben rechts/i, 2], [/links unten|unten links/i, 3], [/unten mitte|mitte unten/i, 4], [/rechts unten|unten rechts/i, 5]];
-const calledPocket = (say) => { if (!say) return -1; const hit = POCKET_OF.find(([re]) => re.test(say)); return hit ? hit[1] : -1; };
+/* Tischrichtungen (446.1, Nutzer): Kopf = kurze Bande am Kopfpunkt (Anstoss, links im Bild) = "unten", Fuss = kurze
+   Bande am Dreieck (rechts im Bild) = "oben"; links/rechts gelten vom Kopfpunkt Richtung Fuss gesehen, also links =
+   lange Bande oben im Bild, rechts = lange Bande unten im Bild. Dreieck und Kopfpunkt sind deshalb immer gezeichnet. */
+const DIR_WORDS = /(links|rechts|oben|unten|obere|untere|linke|rechte|kopf|fu(ß|ss))/i;
+// "Fuss links" = Ecktasche POCKETS[2] usw.; Ende (Kopf/Mitte/Fuss) und Seite (links/rechts) koennen in beliebiger Reihenfolge stehen.
+const calledPocket = (say) => {
+  if (!say) return -1;
+  const s = say.toLowerCase();
+  const side = /links|left/.test(s) ? 0 : /rechts|right/.test(s) ? 1 : -1;
+  const end = /kopf|head/.test(s) ? 0 : /mitte|middle|side pocket/.test(s) ? 1 : /fu(ß|ss)|foot/.test(s) ? 2 : -1;
+  return side < 0 || end < 0 ? -1 : side * 3 + end;
+};
 const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
@@ -300,14 +309,15 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
           </g>
         )}
         {scene.table && scene.table.breakBox && <rect className="rs-breakbox" x="14" y="37" width="46" height="46" rx="1.5" aria-hidden="true" />}
-        {scene.table && scene.table.triangle && <polygon className="rs-triangle" points="149,60 203.6,28.5 203.6,91.5" />}
+        <polygon className="rs-triangle" points="149,60 203.6,28.5 203.6,91.5" aria-hidden="true" />
+        <circle className="rs-headspot" cx="60" cy="60" r="1.5" aria-hidden="true" />
         {POCKETS.map((p, i) => <circle key={i} className="rs-pocket" cx={p[0]} cy={p[1]} r={heyball ? 5.9 : 6.5} />)}
         {showDirs && (
           <g className="rs-dirs" aria-hidden="true">
-            <text x="60" y="6.6">{t("oben§Tisch")}</text><text x="160" y="6.6">{t("oben§Tisch")}</text>
-            <text x="60" y="117.4">{t("unten§Tisch")}</text><text x="160" y="117.4">{t("unten§Tisch")}</text>
-            <text x="4.7" y="60" transform="rotate(-90 4.7 60)">{t("links§Tisch")}</text>
-            <text x="215.3" y="60" transform="rotate(90 215.3 60)">{t("rechts§Tisch")}</text>
+            <text x="60" y="6.6">{t("links§Tisch")}</text><text x="160" y="6.6">{t("links§Tisch")}</text>
+            <text x="60" y="117.4">{t("rechts§Tisch")}</text><text x="160" y="117.4">{t("rechts§Tisch")}</text>
+            <text x="4.7" y="60" transform="rotate(-90 4.7 60)">{t("Kopf · unten§Tisch")}</text>
+            <text x="215.3" y="60" transform="rotate(90 215.3 60)">{t("Fuß · oben§Tisch")}</text>
           </g>
         )}
         {called >= 0 && <circle key={"call" + idx} className="rs-called" cx={POCKETS[called][0]} cy={POCKETS[called][1]} r="8.6" />}
