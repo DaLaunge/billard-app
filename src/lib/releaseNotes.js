@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "448.3", icon: "🃏",
+    items: ["Neues Layout: Auch „Letzte Matches“ zeigt jedes Match als Karte – beide Seiten mit Kugel, das Ergebnis groß in der Mitte."],
+    en: ["New layout: “Recent matches” also shows every match as a card – both sides with their ball, the score large in the middle."] },
   { version: "448.2", icon: "🃏",
     items: ["Neues Layout: Alle Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) zeigen jetzt jeden Spieler als eigene Karte. Lieber die kompakte Liste? Einstellungen → App-Verhalten → Bestenlisten als Karten."],
     en: ["New layout: all statistics leaderboards (rating, wins, rate, streak, pace) now show every player as a card of their own. Prefer the compact list? Settings → App behavior → Leaderboards as cards."] },

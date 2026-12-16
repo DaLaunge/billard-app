@@ -175,7 +175,8 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
 // aus demselben Grund wie LeaderboardDeck/RecordsBoard oben: sonst
 // verliert ihr lokaler Filter-State bei jedem Render der Eltern-
 // Komponente seine Identitaet.
-function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokoll, onHide, discFilter, modeFilter, allow }) {
+function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokoll, onHide, discFilter, modeFilter, allow, view, colorOf, badgeOf, photoOf }) {
+  const asCards = view === "cards";
   const [filterPlayer, setFilterPlayer] = useState("");
   const [filterResult, setFilterResult] = useState("all"); // all | win | loss
   // Disziplin und Einzel/Doppel kommen aus der gemeinsamen Filterleiste (StatFilterBar).
@@ -296,7 +297,53 @@ function MatchHistoryBlock({ matches, players, me, onOpenProfile, onOpenProtokol
         {t("{shown} von {total} Matches", { shown: visibleMatches.length, total: filteredMatches.length })}
       </p>
 
-      {visibleMatches.map((m) => (
+      {asCards && (
+        // Karten (448.3, nur neues Layout, globale Einstellung "Bestenlisten als Karten"): je Match eine Karte -
+        // oben Datum, Disziplin, Turnierfahne, Protokoll; darunter Seite 1 | Ergebnis | Seite 2 mit Kugeln, Sieger hervorgehoben.
+        <div className="stat-cards match-cards">
+          {visibleMatches.map((m) => {
+            const side = (no) => {
+              const won = no === 1 ? m.score1 > m.score2 : m.score2 > m.score1;
+              return (
+                <span className={"mc-side" + (no === 2 ? " right" : "") + (won ? " won" : "")}>
+                  {sideNames(m, no).map((n) => (
+                    <button key={n} type="button" className="mc-player" onClick={() => onOpenProfile(n)}>
+                      <Ball nick={n} color={colorOf(n)} label={initials(n)} badge={badgeOf(n)} photo={photoOf(n)} size={30} />
+                      <span className="mc-name">{n}</span>
+                      <NickClubTag nickname={n} />
+                    </button>
+                  ))}
+                </span>
+              );
+            };
+            const mine = me && [m.p1, m.p1b, m.p2, m.p2b].some((x) => x?.nickname === me.nickname);
+            return (
+              <div key={m.id} className={"stat-card-row match-card" + (mine ? " mine" : "")}>
+                <span className="mc-top">
+                  <DiscBall disc={m.discipline} size={16} />
+                  <span className="mc-date">{fmtListDateTime(m.played_at)}</span>
+                  <TournamentFlag match={m} />
+                  {(m.run_log?.length > 0 || m.tournament_id) && (
+                    <button className="m-download" onClick={() => onOpenProtokoll(m)} aria-label={t("Protokoll ansehen")} title={t("Protokoll ansehen")}>
+                      <FileText size={15} />
+                    </button>
+                  )}
+                </span>
+                <span className="mc-body">
+                  {side(1)}
+                  <b className="mc-score">
+                    <span className={m.score1 > m.score2 ? "m-win" : undefined}>{m.score1}</span>
+                    <span className="mc-colon">:</span>
+                    <span className={m.score2 > m.score1 ? "m-win" : undefined}>{m.score2}</span>
+                  </b>
+                  {side(2)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!asCards && visibleMatches.map((m) => (
         // Gleiche Spalten wie die Historie unter "Meine Zahlen" (.mh-row): Datum, Disziplin-Kugel, Begegnung, Aktionen.
         // Die Klasse bleibt konstant (reveal), die Datumsbreite kommt ueber eine CSS-Variable.
         <div key={m.id} className="match-row mm-row reveal" style={{ "--mm-date": getShowTimes() ? "9.6em" : "6em" }}>
@@ -555,7 +602,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} allow={allow} onPickPlayers={openWhoPanel} {...cardHide("entwicklung")} />
     ),
     letzteMatches: (
-      <MatchHistoryBlock allow={allow} discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
+      <MatchHistoryBlock view={listView} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} allow={allow} discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
     ),
   };
   // Ausgeblendete Karten fliegen erst HIER raus, nicht schon aus cards.order:

@@ -1839,7 +1839,7 @@ const TRANSLATIONS = {
     "Karten§Ansicht": "Cards",
     "Liste§Ansicht": "List",
     "Ø pro Kugel": "Avg per ball",
-    "Karten: In den Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) bekommt jeder Spieler eine eigene Karte mit allen Werten. Liste: kompakte Tabelle, eine Zeile pro Spieler. Gilt nur auf diesem Gerät.": "Cards: in the statistics leaderboards (rating, wins, rate, streak, pace) every player gets a card of their own with all values. List: a compact table, one row per player. Applies to this device only.",
+    "Karten: In den Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) bekommt jeder Spieler eine eigene Karte mit allen Werten, unter „Letzte Matches“ jedes Match. Liste: kompakte Tabelle, eine Zeile pro Spieler bzw. Match. Gilt nur auf diesem Gerät.": "Cards: in the statistics leaderboards (rating, wins, rate, streak, pace) every player gets a card of their own with all values, and under “Recent matches” every match does. List: a compact table, one row per player or match. Applies to this device only.",
     "Normal": "Normal",
     "Detail": "Detail",
     "Kein Erfolg gefunden.": "No achievement found.",

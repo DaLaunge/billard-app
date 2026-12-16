@@ -23,7 +23,7 @@ export default function ListViewPick() {
         {opt("table", Rows3, t("Liste§Ansicht"))}
       </span>
       <InfoButton title={label}>
-        {t("Karten: In den Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) bekommt jeder Spieler eine eigene Karte mit allen Werten. Liste: kompakte Tabelle, eine Zeile pro Spieler. Gilt nur auf diesem Gerät.")}
+        {t("Karten: In den Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) bekommt jeder Spieler eine eigene Karte mit allen Werten, unter „Letzte Matches“ jedes Match. Liste: kompakte Tabelle, eine Zeile pro Spieler bzw. Match. Gilt nur auf diesem Gerät.")}
       </InfoButton>
     </div>
   );
