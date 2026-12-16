@@ -1374,11 +1374,13 @@ export default function App() {
     return p?.avatar_color || hashColor(nick);
   }, [players]);
 
-  // Laufendes Saison-Design (lib/seasonSkins.js) zeigt sein Symbol auf der Kugel - fuer alle, und vor dem gewaehlten Erfolg
+  // Laufendes Saison-Design (lib/seasonSkins.js) zeigt sein Symbol auf der Kugel - fuer alle, aber nur ohne eigenen Avatar:
+  // ein gewaehlter Erfolg geht vor (447.1, Nutzer: "lass bei den speziellen Skins die eigenen Avatare zu")
   const badgeOf = useCallback((nick) => {
     const p = players.find((x) => x.nickname === nick);
+    if (p?.selected_badge) return p.selected_badge;
     if (p?.theme_key && isSeasonActive(p.theme_key)) return seasonBadgeKey(p.theme_key);
-    return p?.selected_badge || null;
+    return null;
   }, [players]);
 
   const photoOf = useCallback((nick) => {
