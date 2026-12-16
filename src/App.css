@@ -4730,7 +4730,11 @@ span.ws-b-av { cursor: default; }
 }
 
 /* Siege, Quote, Serie als Karten (448.1, nur neues Layout): jede Zeile eine Karte, Werte beschriftet, der Sortierwert hervorgehoben */
-.stat-colhead.with-view .stat-viewpick { display: inline-flex; gap: 4px; margin-right: auto; }
+.stat-colhead.as-sort { justify-content: flex-start; }
+.stat-card-wrap { position: relative; }
+.stat-card-wrap .stat-card-row { width: 100%; }
+.stat-card-wrap .scr-head { padding-right: 38px; }
+.stat-card-wrap .stat-duel { position: absolute; top: 10px; right: 10px; }
 .stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .stat-card-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; text-align: left;
   background: var(--surface-btn); border: 1.5px solid transparent; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
@@ -4738,7 +4742,7 @@ span.ws-b-av { cursor: default; }
 .stat-card-row.mine { border-color: var(--accent-line, var(--accent)); background: var(--accent-soft, var(--surface-btn)); }
 .stat-card-row .scr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .stat-card-row .scr-head .stat-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-.stat-card-row .scr-vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stat-card-row .scr-vals { display: grid; gap: 6px; }
 .stat-card-row .scr-val { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; border-radius: 8px; background: var(--felt-2); }
 .stat-card-row .scr-val b { font-size: calc(16px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
 .stat-card-row .scr-val small { font-size: calc(11px * var(--fs, 1)); color: var(--ivory-dim); }
@@ -4749,3 +4753,7 @@ span.ws-b-av { cursor: default; }
   .stat-cards .stat-card-row { animation: scr-in .28s ease-out both; }
   @keyframes scr-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 }
+.list-view-pick { flex-wrap: wrap; }
+.list-view-pick .settings-switch-label { flex: 1 1 auto; }
+.list-view-opts { display: inline-flex; gap: 6px; }
+.list-view-opts .chip-btn { display: inline-flex; align-items: center; gap: 5px; }

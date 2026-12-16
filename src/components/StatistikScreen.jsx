@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
-import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords, Rows3, LayoutGrid } from "lucide-react";
+import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords } from "lucide-react";
 import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
 import ConfirmRoundButtons from "./widgets/ConfirmRoundButtons";
@@ -24,7 +24,7 @@ import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
 import { useClubData } from "../lib/clubStore";
-import { getListMode, getShowTimes, loadStatFilters, saveStatFilters } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -63,10 +63,15 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // angehaengt statt nur als Text erwaehnt.
 // challengeable(name) / onChallenge(name): Herausfordern direkt aus der Rating-Rangliste (Paket 2, 2026-12-02) - ein Schwerter-Symbol
 // NEBEN der Zeile (die Zeile ist selbst ein Knopf, ein Knopf im Knopf ist ungueltig). Nur wenn die Liste es anbietet (Reiter Rating).
-// view / onView (448.1, NUR neues Layout, Nutzer: "Siege, Quote, Serie in Tabellenform unuebersichtlich"): "cards" zeigt jede Zeile
-// als eigene Karte mit allen Spalten als beschriftete Werte (+ cardExtra, z. B. Spiele); der Umschalter steht links in der Spaltenleiste.
-function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, onView, cardExtra }) {
-  const asCards = !!(cols && onView && view === "cards");
+// view (448.1/448.2, NUR neues Layout, Nutzer: Tabellen unuebersichtlich): "cards" zeigt jede Zeile als eigene Karte mit allen Spalten
+// als beschriftete Werte (+ cardExtra, z. B. Spiele; ohne Spalten der eine Wert mit cardLabel). Die Wahl steht global in den
+// Einstellungen (getListView in lib/uiPrefs.js), Standard sind Karten.
+function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
+  const asCards = view === "cards";
+  const cardVals = [
+    ...(cols ? cols.map((c) => ({ id: c.id, label: c.label, val: (r) => colVal(r, c.id), on: c.id === sortId })) : [{ id: "v", label: cardLabel, val: valOf, on: true }]),
+    ...(cardExtra || []).map((x) => ({ id: x.label, label: x.label, val: x.val, extra: true })),
+  ];
   const [limit, setLimit] = useState(DEFAULT_LIST_COUNT);
   // Spieler-Filter der Filterleiste (443.3): nur Mitglieder der gewaehlten Clubs / die gewaehlten Spieler, Plaetze neu durchgezaehlt
   const rows = allow ? allRows.filter((r) => allow.has(nameOf(r))) : allRows;
@@ -79,23 +84,30 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   const rest = showNearby ? 0 : rows.length - limit;
   const card = (r, rank) => {
     const name = nameOf(r);
-    return (
+    const canDuel = onChallenge && challengeable?.(name);
+    const btn = (
       <button key={name} type="button" className={"stat-card-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
         <span className="scr-head">
           <span className="medal">{medals && rank < 3 ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
           <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
           <span className="stat-name">{name}</span>
           <NickClubTag nickname={name} />
+          {extra && <span className="stat-decay-slot">{extra(r)}</span>}
         </span>
-        <span className="scr-vals">
-          {cols.map((c) => (
-            <span key={c.id} className={"scr-val" + (c.id === sortId ? " on" : "")}><b>{colVal(r, c.id)}</b><small>{c.label}</small></span>
-          ))}
-          {(cardExtra || []).map((x) => (
-            <span key={x.label} className="scr-val extra"><b>{x.val(r)}</b><small>{x.label}</small></span>
+        <span className="scr-vals" style={{ gridTemplateColumns: `repeat(${cardVals.length}, minmax(0, 1fr))` }}>
+          {cardVals.map((v) => (
+            <span key={v.id} className={"scr-val" + (v.on ? " on" : "") + (v.extra ? " extra" : "")}><b>{v.val(r)}</b>{v.label && <small>{v.label}</small>}</span>
           ))}
         </span>
       </button>
+    );
+    if (!canDuel) return btn;
+    // Herausfordern als eigener Knopf oben rechts AUF der Karte (Knopf im Knopf ist ungueltig)
+    return (
+      <div key={name} className="stat-card-wrap">
+        {btn}
+        <button type="button" className="stat-duel" onClick={() => onChallenge(name)} title={t("Herausfordern")} aria-label={t("{name} herausfordern", { name })}><Swords size={15} /></button>
+      </div>
     );
   };
   const row = (r, rank) => {
@@ -127,15 +139,7 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   return (
     <>
       {cols && (
-        <div className={"stat-colhead" + (onView ? " with-view" : "")} role="group" aria-label={t("Sortieren nach")}>
-          {onView && (
-            <span className="stat-viewpick" role="group" aria-label={t("Ansicht")}>
-              <button type="button" className={"icon-btn small" + (!asCards ? " primary" : "")} aria-pressed={!asCards}
-                onClick={() => onView("table")} title={t("Als Tabelle")} aria-label={t("Als Tabelle")}><Rows3 size={15} /></button>
-              <button type="button" className={"icon-btn small" + (asCards ? " primary" : "")} aria-pressed={asCards}
-                onClick={() => onView("cards")} title={t("Als Karten")} aria-label={t("Als Karten")}><LayoutGrid size={15} /></button>
-            </span>
-          )}
+        <div className={"stat-colhead" + (asCards ? " as-sort" : "")} role="group" aria-label={t("Sortieren nach")}>
           {cols.map((c) => (
             <button key={c.id} type="button" className={"stat-colbtn" + (c.id === sortId ? " active" : "")}
               aria-pressed={c.id === sortId} onClick={() => onSort(c.id)}>{c.label}</button>
@@ -477,9 +481,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
   // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
   const [siegeSort, setSiegeSort] = useState("siege");
-  // Tabelle oder Karten (448.1, nur neues Layout, je Geraet gemerkt)
-  const [siegeView, setSiegeView] = useState(() => { try { return localStorage.getItem("siegeView") === "cards" ? "cards" : "table"; } catch { return "table"; } });
-  const pickSiegeView = (v) => { setSiegeView(v); try { localStorage.setItem("siegeView", v); } catch { /* Privatmodus */ } };
+  // Bestenlisten als Karten oder Liste (448.2, nur neues Layout, global in den Einstellungen, Standard Karten)
+  const [listView] = useState(() => (isNewLayout() ? getListView() : "table"));
   const siegeRows = useMemo(() => {
     const all = Object.values(stats);
     const qual = (p) => p.spiele >= 10;
@@ -531,12 +534,12 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     },
     schnellstesTempo: {
       id: "schnellstesTempo", tab: t("Tempo"), title: t("Schnellstes Tempo (Ø pro Spiel)"), icon: <Timer size={15} />,
-      rows: topGameSpeed, nameOf: (p) => p.name, valOf: (p) => fmtDuration(p.avgGameMs),
+      rows: topGameSpeed, nameOf: (p) => p.name, valOf: (p) => fmtDuration(p.avgGameMs), cardLabel: t("Ø pro Spiel"),
       info: t("Durchschnittliche Zeit pro Einzelspiel bei 8-, 9- und 10-Ball-Matches mit gespeichertem Protokoll (nur Matches, die über den digitalen Zähler gemeldet wurden). Niedrigster Wert zuerst. Nur Spieler mit mindestens einem auswertbaren Match werden gelistet."),
     },
     schnellste141: {
       id: "schnellste141", tab: t("14/1-Tempo"), title: t("Schnellstes 14/1-Tempo (Ø pro Kugel)"), icon: <DiscBall disc="14/1 Endlos" size={16} />,
-      rows: topBallSpeed, nameOf: (p) => p.name, valOf: (p) => fmtDuration(p.avgBallMs),
+      rows: topBallSpeed, nameOf: (p) => p.name, valOf: (p) => fmtDuration(p.avgBallMs), cardLabel: t("Ø pro Kugel"),
       info: t("Durchschnittliche Zeit pro versenkter Kugel bei 14/1-Endlos-Matches mit gespeichertem Protokoll. Fouls zählen nicht mit. Niedrigster Wert zuerst. Nur Spieler mit mindestens einem auswertbaren Match werden gelistet."),
     },
   };
@@ -587,7 +590,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     siege: () => ({
       id: "siege", tab: t("Siege"), title: t("Siege, Quote, Serie"), icon: <Trophy size={15} />,
       rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort, onSort: setSiegeSort,
-      ...(isNewLayout() ? { view: siegeView, onView: pickSiegeView, cardExtra: [{ label: t("Spiele"), val: (p) => p.spiele }] } : {}),
+      cardExtra: [{ label: t("Spiele"), val: (p) => p.spiele }],
       info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel.") + " " + t("Tippe auf eine Spaltenüberschrift, um danach zu sortieren."),
     }),
     tempo: () => (is141 ? { ...leaderboardById.schnellste141, tab: t("Tempo"), icon: <Timer size={15} /> }
@@ -627,7 +630,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   }, [barEl, chaptersMode]);
   const nearbyOn = globalNearby && nearbyUsable;
   if (deckAnchor) {
-    const rowProps = { me, colorOf, badgeOf, photoOf, onOpenProfile, nearby: nearbyOn, allow };
+    const rowProps = { me, colorOf, badgeOf, photoOf, onOpenProfile, nearby: nearbyOn, allow, view: listView };
     // Herausfordern nur in der Rating-Rangliste: fremde Mitglieder ohne offenes Duell mit mir (in beide Richtungen).
     const openDuel = new Set((challenges || []).filter((c) => c.status === "open" && new Date(c.expires_at) > new Date()
       && (c.challenger_id === me.id || c.challenged_id === me.id)).map((c) => (c.challenger_id === me.id ? c.challenged_id : c.challenger_id)));
