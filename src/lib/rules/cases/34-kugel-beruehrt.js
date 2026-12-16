@@ -15,7 +15,7 @@ const variants = [
     reason: "Die Hand berührt die 9 und bewegt sie: jede Berührung einer Kugel außer dem Stoß mit dem Queue ist ein Foul.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt unten.", focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt an der rechten Längsbande.", focus: ["4"] },
       { text: "Beim Hinüberbeugen streift die Hand die 9 und schiebt sie ein Stück weiter.", figs: [hand(108)], moves: [{ id: "9", to: N9m, stop: true, delay: 520 }] },
       { text: "Der Spieler spielt die 4 an und versenkt sie – trotzdem ein Foul wegen der berührten 9.", aim: [W, shot.contact], expectRail: true, moves: [shot.w, shot.obj], mark: { at: N9m, kind: "foul", after: "w", delay: 200 } },
     ],
@@ -25,7 +25,7 @@ const variants = [
     reason: "Die Hand bleibt knapp vor der 9 und berührt sie nicht: der Stoß ist regelgerecht.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt unten.", focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt an der rechten Längsbande.", focus: ["4"] },
       { text: "Beim Hinüberbeugen bleibt die Hand knapp vor der 9 – die Kugel wird nicht berührt.", figs: [hand(116)] },
       { text: "Der Spieler spielt die 4 an und versenkt sie – kein Foul.", aim: [W, shot.contact], expectRail: true, moves: [shot.w, shot.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 300 } },
     ],
@@ -65,7 +65,7 @@ export const en = {
   "Foul – Kugel berührt": "Foul – ball touched",
   "Die Hand berührt die 9 und bewegt sie: jede Berührung einer Kugel außer dem Stoß mit dem Queue ist ein Foul.": "The hand touches the 9 and moves it: any touching of a ball other than the stroke with the cue is a foul.",
   "Die Hand bleibt knapp vor der 9 und berührt sie nicht: der Stoß ist regelgerecht.": "The hand stays just short of the 9 and does not touch it: the shot is legal.",
-  "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt unten.": "Starting position: the player has the called 4 in front of the corner pocket, the 9 lies at the bottom.",
+  "Ausgangslage: Der Spieler hat die angesagte 4 vor der Ecktasche, die 9 liegt an der rechten Längsbande.": "Starting position: the player has the called 4 in front of the corner pocket, the 9 lies near the right long rail.",
   "Beim Hinüberbeugen streift die Hand die 9 und schiebt sie ein Stück weiter.": "Leaning over, the hand brushes the 9 and pushes it a little.",
   "Der Spieler spielt die 4 an und versenkt sie – trotzdem ein Foul wegen der berührten 9.": "The player plays the 4 and pockets it – still a foul because of the touched 9.",
   "Beim Hinüberbeugen bleibt die Hand knapp vor der 9 – die Kugel wird nicht berührt.": "Leaning over, the hand stays just short of the 9 – the ball is not touched.",

@@ -28,7 +28,7 @@ const variants = [
     balls: [cue(...WB), ball(5, ...TB), ball(9, 60, 40)],
     steps: [
       { text: "Ausgangslage: Die Weiße spielt die 5 an.", focus: ["5"] },
-      { text: "Die Weiße wird erst über die untere Bande auf die 5 gespielt.", aim: [WB, bankB, b.contact] },
+      { text: "Die Weiße wird erst über die rechte Längsbande auf die 5 gespielt.", aim: [WB, bankB, b.contact] },
       { text: "Die Weiße berührt die Bande vor dem Treffer. Danach erreicht keine Kugel eine Bande.", expectRail: false, moves: [b.w, b.obj], mark: { at: b.contact, kind: "foul", after: "w" } },
     ],
   },
@@ -68,6 +68,6 @@ export const en = {
   "Ausgangslage: Die Weiße spielt die 5 an.": "Starting position: the cue ball plays the 5.",
   "Die Weiße wird dünn auf die 5 gespielt.": "The cue ball is played thin at the 5.",
   "Erst der Treffer, danach läuft die Weiße an die Bande – regelgerecht.": "First the hit, then the cue ball runs to the cushion – legal.",
-  "Die Weiße wird erst über die untere Bande auf die 5 gespielt.": "The cue ball is played off the lower cushion at the 5.",
+  "Die Weiße wird erst über die rechte Längsbande auf die 5 gespielt.": "The cue ball is played off the right long rail at the 5.",
   "Die Weiße berührt die Bande vor dem Treffer. Danach erreicht keine Kugel eine Bande.": "The cue ball touches the cushion before the hit. Afterwards no ball reaches a cushion.",
 };

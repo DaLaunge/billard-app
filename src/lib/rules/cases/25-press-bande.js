@@ -21,7 +21,7 @@ const variants = [
     reason: "Nach dem Treffer berührt keine Kugel eine andere Bande: die 4 ist nur von ihrer eigenen Bande abgeprallt.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Die 4 liegt press an der unteren Bande, der Schiedsrichter hat das angesagt.", say: "press an der Bande", sayIcon: "mouth", focus: ["4"] },
+      { text: "Ausgangslage: Die 4 liegt press an der rechten Längsbande, der Schiedsrichter hat das angesagt.", say: "press an der Bande", sayIcon: "mouth", focus: ["4"] },
       { text: "Die Weiße trifft die 4 und drückt sie leicht in die Bande.", aim: [W, a.contact] },
       { text: "Die 4 prallt von der Bande ab und bleibt auf dem Tisch. Keine Kugel berührt eine andere Bande – Foul.", expectRail: false, moves: [a.w, a.obj], mark: { at: T, kind: "foul", after: "w" } },
     ],
@@ -31,9 +31,9 @@ const variants = [
     reason: "Die 4 läuft nach dem Abprall an eine andere Bande: die Bedingung ist erfüllt.",
     balls: balls(),
     steps: [
-      { text: "Ausgangslage: Die 4 liegt press an der unteren Bande, der Schiedsrichter hat das angesagt.", say: "press an der Bande", sayIcon: "mouth", focus: ["4"] },
+      { text: "Ausgangslage: Die 4 liegt press an der rechten Längsbande, der Schiedsrichter hat das angesagt.", say: "press an der Bande", sayIcon: "mouth", focus: ["4"] },
       { text: "Die Weiße trifft die 4 und drückt sie leicht in die Bande.", aim: [W, b.contact] },
-      { text: "Die 4 prallt ab und läuft bis zur rechten Bande – einer anderen als der, an der sie lag. Regelgerecht.", expectRail: true, moves: [b.w, b.obj], mark: { at: T, kind: "ok", after: "w" } },
+      { text: "Die 4 prallt ab und läuft bis zur Fußbande – einer anderen als der, an der sie lag. Regelgerecht.", expectRail: true, moves: [b.w, b.obj], mark: { at: T, kind: "ok", after: "w" } },
     ],
   },
 ];
@@ -72,8 +72,8 @@ export const en = {
   "14/1 · Ansage: 4": "14.1 · call: 4",
   "Nach dem Treffer berührt keine Kugel eine andere Bande: die 4 ist nur von ihrer eigenen Bande abgeprallt.": "After the hit no ball touches another cushion: the 4 only rebounded off its own cushion.",
   "Die 4 läuft nach dem Abprall an eine andere Bande: die Bedingung ist erfüllt.": "After the rebound the 4 runs to another cushion: the condition is met.",
-  "Ausgangslage: Die 4 liegt press an der unteren Bande, der Schiedsrichter hat das angesagt.": "Starting position: the 4 is frozen to the lower cushion, the referee has called it.",
+  "Ausgangslage: Die 4 liegt press an der rechten Längsbande, der Schiedsrichter hat das angesagt.": "Starting position: the 4 is frozen to the right long rail, the referee has called it.",
   "Die Weiße trifft die 4 und drückt sie leicht in die Bande.": "The cue ball hits the 4 and presses it slightly into the cushion.",
   "Die 4 prallt von der Bande ab und bleibt auf dem Tisch. Keine Kugel berührt eine andere Bande – Foul.": "The 4 rebounds off the cushion and stays on the table. No ball touches another cushion – foul.",
-  "Die 4 prallt ab und läuft bis zur rechten Bande – einer anderen als der, an der sie lag. Regelgerecht.": "The 4 rebounds and runs to the right cushion – a different one from the one it lay on. Legal.",
+  "Die 4 prallt ab und läuft bis zur Fußbande – einer anderen als der, an der sie lag. Regelgerecht.": "The 4 rebounds and runs to the foot rail – a different one from the one it lay on. Legal.",
 };

@@ -17,9 +17,9 @@ const variants = [
     reason: "Die Weiße ist in die Tasche gelaufen – Scratch.",
     balls: [cue(...A0), ball(5, ...T), ball(9, 60, 95)],
     steps: [
-      { text: "Ausgangslage: Die Weiße liegt links oben, die 5 vor der Ecktasche.", focus: ["5"] },
+      { text: "Ausgangslage: Die Weiße liegt links, nahe dem Kopf, die 5 vor der Ecktasche.", focus: ["5"] },
       { text: "Die Weiße trifft die 5 nur dünn.", aim: [A0, a.contact] },
-      { text: "Die 5 läuft an die untere Bande, die Weiße rollt in die Ecktasche – Scratch, trotz richtiger Kugel und Bande.", expectRail: true, moves: [a.w, a.obj], mark: { at: [200, 19], kind: "foul", afterEnd: "w", delay: -250 } },
+      { text: "Die 5 läuft an die rechte Längsbande, die Weiße rollt in die Ecktasche – Scratch, trotz richtiger Kugel und Bande.", expectRail: true, moves: [a.w, a.obj], mark: { at: [200, 19], kind: "foul", afterEnd: "w", delay: -250 } },
     ],
   },
   {
@@ -27,9 +27,9 @@ const variants = [
     reason: "Die Weiße bleibt auf dem Tisch.",
     balls: [cue(...B0), ball(5, ...T), ball(9, 60, 95)],
     steps: [
-      { text: "Ausgangslage: Die Weiße liegt links oben, die 5 vor der Ecktasche.", focus: ["5"] },
+      { text: "Ausgangslage: Die Weiße liegt links, nahe dem Kopf, die 5 vor der Ecktasche.", focus: ["5"] },
       { text: "Die Weiße trifft die 5 unter einem anderen Winkel.", aim: [B0, b.contact] },
-      { text: "Die 5 läuft an die untere Bande, die Weiße läuft aus und bleibt liegen – kein Foul.", expectRail: true, moves: [b.w, b.obj], mark: { at: T, kind: "ok", after: "w" } },
+      { text: "Die 5 läuft an die rechte Längsbande, die Weiße läuft aus und bleibt liegen – kein Foul.", expectRail: true, moves: [b.w, b.obj], mark: { at: T, kind: "ok", after: "w" } },
     ],
   },
 ];
@@ -65,9 +65,9 @@ export const en = {
   "14/1 · Sicherheit angesagt": "14.1 · safety announced",
   "Die Weiße ist in die Tasche gelaufen – Scratch.": "The cue ball ran into the pocket – scratch.",
   "Die Weiße bleibt auf dem Tisch.": "The cue ball stays on the table.",
-  "Ausgangslage: Die Weiße liegt links oben, die 5 vor der Ecktasche.": "Starting position: the cue ball is at the top left, the 5 in front of the corner pocket.",
+  "Ausgangslage: Die Weiße liegt links, nahe dem Kopf, die 5 vor der Ecktasche.": "Starting position: the cue ball is on the left, near the head, the 5 in front of the corner pocket.",
   "Die Weiße trifft die 5 nur dünn.": "The cue ball hits the 5 only thinly.",
-  "Die 5 läuft an die untere Bande, die Weiße rollt in die Ecktasche – Scratch, trotz richtiger Kugel und Bande.": "The 5 runs to the lower cushion, the cue ball rolls into the corner pocket – scratch, despite the right ball and a cushion.",
+  "Die 5 läuft an die rechte Längsbande, die Weiße rollt in die Ecktasche – Scratch, trotz richtiger Kugel und Bande.": "The 5 runs to the right long rail, the cue ball rolls into the corner pocket – scratch, despite the right ball and a cushion.",
   "Die Weiße trifft die 5 unter einem anderen Winkel.": "The cue ball hits the 5 at a different angle.",
-  "Die 5 läuft an die untere Bande, die Weiße läuft aus und bleibt liegen – kein Foul.": "The 5 runs to the lower cushion, the cue ball rolls out and stays – no foul.",
+  "Die 5 läuft an die rechte Längsbande, die Weiße läuft aus und bleibt liegen – kein Foul.": "The 5 runs to the right long rail, the cue ball rolls out and stays – no foul.",
 };

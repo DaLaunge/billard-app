@@ -15,7 +15,7 @@ const variants = [
     reason: "Nach dem Treffer berührt keine Kugel die Bande (Foul 3.3). Der Spieler verliert einen Punkt: Eine seiner Kugeln wird als Strafkugel zurückgelegt.",
     balls: base(true),
     steps: [
-      { text: "Ausgangslage: Der Spieler hat schon drei Kugeln in seiner Tasche, die Weiße liegt links.", count: { label: "Punkte", n: 3, of: 8, good: true }, focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat schon drei Kugeln in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.", count: { label: "Punkte", n: 3, of: 8, good: true }, focus: ["4"] },
       { text: "Die Weiße trifft die 4 nur weich: Keine Kugel berührt danach eine Bande – Foul.", count: { label: "Punkte", n: 3, of: 8, good: true }, wrongFirst: false, expectRail: false, moves: [s.w, s.obj], mark: { at: P1, kind: "foul", after: "w" } },
       { text: "Strafe: Eine Kugel des Spielers wird zurückgelegt, er hat jetzt zwei Punkte. Der Gegner ist dran, die Weiße bleibt liegen.", count: { label: "Punkte", n: 2, of: 8, good: true }, moves: [{ id: "7", to: FOOT, place: true }] },
     ],
@@ -25,7 +25,7 @@ const variants = [
     reason: "Nach dem Treffer berührt keine Kugel die Bande (Foul 3.3). Der Spieler hat keine Kugel zum Zurücklegen: Er schuldet eine, ein Marker zeigt das an.",
     balls: base(false),
     steps: [
-      { text: "Ausgangslage: Der Spieler hat noch keine Kugel in seiner Tasche, die Weiße liegt links.", count: { label: "Punkte", n: 0, of: 8, good: true }, focus: ["4"] },
+      { text: "Ausgangslage: Der Spieler hat noch keine Kugel in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.", count: { label: "Punkte", n: 0, of: 8, good: true }, focus: ["4"] },
       { text: "Die Weiße trifft die 4 nur weich: Keine Kugel berührt danach eine Bande – Foul.", count: { label: "Punkte", n: 0, of: 8, good: true }, expectRail: false, moves: [s.w, s.obj], mark: { at: P1, kind: "foul", after: "w" } },
       { text: "Strafe: Er hat keine Kugel zum Zurücklegen und schuldet deshalb eine. Die nächste Kugel, die er versenkt, wird zurückgelegt und gleicht die Schuld aus.", count: { label: "Schuld", n: 1, of: 8 }, say: "Schuld: 1 Kugel", sayIcon: "mouth" },
     ],
@@ -63,8 +63,8 @@ export const en = {
   "Foul – eine Kugel Schuld": "Foul – one ball owed",
   "Nach dem Treffer berührt keine Kugel die Bande (Foul 3.3). Der Spieler verliert einen Punkt: Eine seiner Kugeln wird als Strafkugel zurückgelegt.": "After contact no ball touches a rail (foul 3.3). The player loses a point: one of their balls is re-spotted as the penalty ball.",
   "Nach dem Treffer berührt keine Kugel die Bande (Foul 3.3). Der Spieler hat keine Kugel zum Zurücklegen: Er schuldet eine, ein Marker zeigt das an.": "After contact no ball touches a rail (foul 3.3). The player has no ball to re-spot: they owe one, a marker shows this.",
-  "Ausgangslage: Der Spieler hat schon drei Kugeln in seiner Tasche, die Weiße liegt links.": "Starting position: the player already has three balls in their pocket, the cue ball is on the left.",
-  "Ausgangslage: Der Spieler hat noch keine Kugel in seiner Tasche, die Weiße liegt links.": "Starting position: the player has no ball in their pocket yet, the cue ball is on the left.",
+  "Ausgangslage: Der Spieler hat schon drei Kugeln in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.": "Starting position: the player already has three balls in their pocket, the cue ball is on the head spot.",
+  "Ausgangslage: Der Spieler hat noch keine Kugel in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.": "Starting position: the player has no ball in their pocket yet, the cue ball is on the head spot.",
   "Punkte": "Points",
   "Die Weiße trifft die 4 nur weich: Keine Kugel berührt danach eine Bande – Foul.": "The cue ball hits the 4 only softly: no ball touches a rail afterwards – foul.",
   "Strafe: Eine Kugel des Spielers wird zurückgelegt, er hat jetzt zwei Punkte. Der Gegner ist dran, die Weiße bleibt liegen.": "Penalty: one of the player's balls is re-spotted, they now have two points. The opponent is next, the cue ball stays where it is.",
