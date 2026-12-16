@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
-import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords } from "lucide-react";
+import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords, Rows3, LayoutGrid } from "lucide-react";
+import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
 import ConfirmRoundButtons from "./widgets/ConfirmRoundButtons";
 import { t } from "../lib/i18n";
@@ -62,7 +63,10 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // angehaengt statt nur als Text erwaehnt.
 // challengeable(name) / onChallenge(name): Herausfordern direkt aus der Rating-Rangliste (Paket 2, 2026-12-02) - ein Schwerter-Symbol
 // NEBEN der Zeile (die Zeile ist selbst ein Knopf, ein Knopf im Knopf ist ungueltig). Nur wenn die Liste es anbietet (Reiter Rating).
-function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge }) {
+// view / onView (448.1, NUR neues Layout, Nutzer: "Siege, Quote, Serie in Tabellenform unuebersichtlich"): "cards" zeigt jede Zeile
+// als eigene Karte mit allen Spalten als beschriftete Werte (+ cardExtra, z. B. Spiele); der Umschalter steht links in der Spaltenleiste.
+function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, onView, cardExtra }) {
+  const asCards = !!(cols && onView && view === "cards");
   const [limit, setLimit] = useState(DEFAULT_LIST_COUNT);
   // Spieler-Filter der Filterleiste (443.3): nur Mitglieder der gewaehlten Clubs / die gewaehlten Spieler, Plaetze neu durchgezaehlt
   const rows = allow ? allRows.filter((r) => allow.has(nameOf(r))) : allRows;
@@ -73,7 +77,29 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   const visible = showNearby ? rows.slice(sliceStart, myIndex + 3) : rows.slice(0, limit);
   const pinMyRow = !showNearby && myIndex >= limit;
   const rest = showNearby ? 0 : rows.length - limit;
+  const card = (r, rank) => {
+    const name = nameOf(r);
+    return (
+      <button key={name} type="button" className={"stat-card-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
+        <span className="scr-head">
+          <span className="medal">{medals && rank < 3 ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
+          <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
+          <span className="stat-name">{name}</span>
+          <NickClubTag nickname={name} />
+        </span>
+        <span className="scr-vals">
+          {cols.map((c) => (
+            <span key={c.id} className={"scr-val" + (c.id === sortId ? " on" : "")}><b>{colVal(r, c.id)}</b><small>{c.label}</small></span>
+          ))}
+          {(cardExtra || []).map((x) => (
+            <span key={x.label} className="scr-val extra"><b>{x.val(r)}</b><small>{x.label}</small></span>
+          ))}
+        </span>
+      </button>
+    );
+  };
   const row = (r, rank) => {
+    if (asCards) return card(r, rank);
     const name = nameOf(r);
     const canDuel = onChallenge && challengeable?.(name);
     const btn = (
@@ -101,7 +127,15 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   return (
     <>
       {cols && (
-        <div className="stat-colhead" role="group" aria-label={t("Sortieren nach")}>
+        <div className={"stat-colhead" + (onView ? " with-view" : "")} role="group" aria-label={t("Sortieren nach")}>
+          {onView && (
+            <span className="stat-viewpick" role="group" aria-label={t("Ansicht")}>
+              <button type="button" className={"icon-btn small" + (!asCards ? " primary" : "")} aria-pressed={!asCards}
+                onClick={() => onView("table")} title={t("Als Tabelle")} aria-label={t("Als Tabelle")}><Rows3 size={15} /></button>
+              <button type="button" className={"icon-btn small" + (asCards ? " primary" : "")} aria-pressed={asCards}
+                onClick={() => onView("cards")} title={t("Als Karten")} aria-label={t("Als Karten")}><LayoutGrid size={15} /></button>
+            </span>
+          )}
           {cols.map((c) => (
             <button key={c.id} type="button" className={"stat-colbtn" + (c.id === sortId ? " active" : "")}
               aria-pressed={c.id === sortId} onClick={() => onSort(c.id)}>{c.label}</button>
@@ -110,11 +144,13 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
       )}
       {myIndex < 0 && rows.length > 0 && <p className="stat-my-rank hint">{t("Du bist in dieser Liste nicht vertreten.")}</p>}
       {visible.length === 0 && <p className="hint">{emptyText || t("Noch keine Daten.")}</p>}
-      {visible.map((r, i) => row(r, sliceStart + i))}
+      {asCards ? (
+        <div className="stat-cards">{visible.map((r, i) => row(r, sliceStart + i))}</div>
+      ) : visible.map((r, i) => row(r, sliceStart + i))}
       {pinMyRow && (
         <>
           <div className="stat-row-sep">···</div>
-          {row(rows[myIndex], myIndex)}
+          {asCards ? <div className="stat-cards">{row(rows[myIndex], myIndex)}</div> : row(rows[myIndex], myIndex)}
         </>
       )}
       {rest > 0 && (
@@ -441,6 +477,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
   // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
   const [siegeSort, setSiegeSort] = useState("siege");
+  // Tabelle oder Karten (448.1, nur neues Layout, je Geraet gemerkt)
+  const [siegeView, setSiegeView] = useState(() => { try { return localStorage.getItem("siegeView") === "cards" ? "cards" : "table"; } catch { return "table"; } });
+  const pickSiegeView = (v) => { setSiegeView(v); try { localStorage.setItem("siegeView", v); } catch { /* Privatmodus */ } };
   const siegeRows = useMemo(() => {
     const all = Object.values(stats);
     const qual = (p) => p.spiele >= 10;
@@ -548,6 +587,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     siege: () => ({
       id: "siege", tab: t("Siege"), title: t("Siege, Quote, Serie"), icon: <Trophy size={15} />,
       rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort, onSort: setSiegeSort,
+      ...(isNewLayout() ? { view: siegeView, onView: pickSiegeView, cardExtra: [{ label: t("Spiele"), val: (p) => p.spiele }] } : {}),
       info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel.") + " " + t("Tippe auf eine Spaltenüberschrift, um danach zu sortieren."),
     }),
     tempo: () => (is141 ? { ...leaderboardById.schnellste141, tab: t("Tempo"), icon: <Timer size={15} /> }

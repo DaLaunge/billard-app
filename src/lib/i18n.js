@@ -1835,6 +1835,8 @@ const TRANSLATIONS = {
     "Erfolg suchen …": "Search achievement …",
     "Erfolg suchen": "Search achievement",
     "Ansicht": "View",
+    "Als Tabelle": "As a table",
+    "Als Karten": "As cards",
     "Normal": "Normal",
     "Detail": "Detail",
     "Kein Erfolg gefunden.": "No achievement found.",
