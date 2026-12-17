@@ -52,6 +52,15 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/fdroid/repo/(index.*|entry.*|diff/.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
     }
   ]
 }

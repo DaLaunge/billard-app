@@ -65,6 +65,23 @@
     <p lang="en" style="font-size:14px;opacity:.7">If the button doesn't work: in Obtainium tap “Add app” and enter <b>github.com/DaLaunge/billard-app</b>.</p>
   </section>
 
+  <!-- Eigenes F-Droid-Verzeichnis (scripts/fdroidRepo.ps1 traegt den Fingerabdruck ein). Ohne Fingerabdruck
+       gibt es das Verzeichnis noch nicht: dann blendet das Skript unten die Karte aus. -->
+  <section class="card" id="fdroid">
+    <h2 lang="de">Mit F-Droid</h2>
+    <h2 lang="en">With F-Droid</h2>
+    <p lang="de">Break &amp; Rank hat ein eigenes F-Droid-Verzeichnis. Einmal hinzufügen, danach kommen Updates über F-Droid.</p>
+    <p lang="en">Break &amp; Rank has its own F-Droid repository. Add it once, then updates arrive through F-Droid.</p>
+    <a class="btn ghost" id="fdroid-link" href="https://billard-app.vercel.app/fdroid/repo?fingerprint=">
+      <span lang="de">Verzeichnis in F-Droid hinzufügen</span><span lang="en">Add repository to F-Droid</span>
+    </a>
+    <p lang="de" style="font-size:14px;opacity:.7">Klappt der Knopf nicht: in F-Droid unter Einstellungen → Paketquellen auf „+“ und <b>billard-app.vercel.app/fdroid/repo</b> eintragen, dann nach „Break &amp; Rank“ suchen.</p>
+    <p lang="en" style="font-size:14px;opacity:.7">If the button doesn't work: in F-Droid open Settings → Repositories, tap “+”, enter <b>billard-app.vercel.app/fdroid/repo</b>, then search for “Break &amp; Rank”.</p>
+  </section>
+  <script>
+    if (/fingerprint=$/.test(document.getElementById("fdroid-link").getAttribute("href"))) document.getElementById("fdroid").remove();
+  </script>
+
   <section class="card">
     <h2 lang="de">Direkt herunterladen</h2>
     <h2 lang="en">Download directly</h2>

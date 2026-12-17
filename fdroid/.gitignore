@@ -1,0 +1,11 @@
+# Geheim: Signierschluessel des F-Droid-Verzeichnisses und seine Passwoerter
+config.yml
+keystore.p12
+*.jks
+# Arbeitsdateien von fdroidserver; veroeffentlicht wird die Kopie unter public/fdroid/repo
+repo/
+archive/
+tmp/
+unsigned/
+build/
+stats/

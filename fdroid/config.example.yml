@@ -1,0 +1,18 @@
+# Vorlage fuer fdroid/config.yml (die echte Datei ist git-ignoriert, sie enthaelt Passwoerter).
+# Erzeugen: im Ordner fdroid/ "fdroid init" ausfuehren und danach diese Werte uebernehmen.
+repo_url: https://billard-app.vercel.app/fdroid/repo
+repo_name: Break & Rank
+repo_icon: icon.png
+repo_description: >-
+  Offizielles F-Droid-Verzeichnis der App Break & Rank (Billard-Rangliste fuer Vereine).
+  Enthaelt nur diese eine App.
+
+# Aeltere Versionen nicht aufheben (jede APK liegt sonst dauerhaft im Git-Repo)
+archive_older: 0
+
+# Von "fdroid init" erzeugt (Pfade/Passwoerter NICHT committen):
+# keystore: keystore.p12
+# repo_keyalias: ...
+# keystorepass: ...
+# keypass: ...
+# keydname: CN=Break & Rank, OU=F-Droid

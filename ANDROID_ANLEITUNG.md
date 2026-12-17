@@ -174,6 +174,53 @@ powershell -ExecutionPolicy Bypass -File scripts/releaseApk.ps1 -Notes "Erste Ve
 - Andere GitHub-Releases in diesem Repo würden Obtainium verwirren; die Web-Versionen bekommen bewusst **keine** Releases.
   Falls doch: in Obtainium unter „Filter für Release-Titel“ `^Android` eintragen.
 
+## 10. Eigenes F-Droid-Verzeichnis
+
+Ins **offizielle** F-Droid kommt die App nicht ohne Weiteres (F-Droid baut selbst aus freiem Quellcode;
+eine Hülle um eine Webseite, die Chrome braucht, wird dort meist abgelehnt). Darum gibt es ein **eigenes
+Verzeichnis** unter `https://billard-app.vercel.app/fdroid/repo`: Nutzer fügen es einmal in F-Droid hinzu und
+bekommen Updates darüber. Es enthält dieselbe APK wie der GitHub-Release (dein Upload-Schlüssel).
+
+| Datei | Zweck |
+|---|---|
+| `fdroid/metadata/at.breakandrank.yml` | Store-Eintrag (Name, Beschreibung, Kategorie, Hinweise „braucht Server/Browser“) |
+| `fdroid/config.example.yml` | Vorlage für `fdroid/config.yml` |
+| `scripts/fdroidRepo.ps1` | APK übernehmen, Index bauen + signieren, nach `public/fdroid/repo` kopieren, Fingerabdruck in `android.html` eintragen |
+
+**Einmalig einrichten**
+
+1. **fdroidserver** installieren. Unter Windows am zuverlässigsten in WSL (Ubuntu):
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+   danach in Ubuntu: `sudo apt install fdroidserver`. (Alternativ `pip install fdroidserver` in Windows –
+   braucht zusätzlich das Android-SDK aus Bubblewrap in `ANDROID_HOME`.)
+2. Im Ordner `fdroid/` den Schlüssel des Verzeichnisses erzeugen:
+
+   ```powershell
+   wsl fdroid init
+   ```
+
+   Das legt `config.yml` und `keystore.p12` an (beide git-ignoriert). **Beide sichern** – geht der Schlüssel
+   verloren, müssen alle Nutzer das Verzeichnis neu hinzufügen. Danach die Zeilen `repo_url`, `repo_name`,
+   `repo_icon`, `repo_description` und `archive_older` aus `config.example.yml` in `config.yml` übernehmen.
+
+**Jede neue APK** (nach `bubblewrap build`, gleiche Version wie im GitHub-Release):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/fdroidRepo.ps1 -Fdroid "wsl fdroid"
+```
+
+Dann `public/fdroid/` und `public/android.html` committen und auf `test` → `main` bringen. Beim ersten Mal trägt
+das Skript den Fingerabdruck in die Download-Seite ein – erst dann erscheint dort die Karte „Mit F-Droid“.
+
+**Wichtig:** Es wird nur die neueste APK aufgehoben (`archive_older: 0`), jede liegt sonst dauerhaft im Git-Repo
+(~1–2 MB). F-Droid-, GitHub- und Play-Version: F-Droid und GitHub sind dieselbe Datei (gleicher Schlüssel,
+gegenseitig updatebar), die Play-Version lässt sich wegen Googles Schlüssel nicht darüber installieren.
+Der Service Worker cacht `/fdroid` nicht vor und liefert es immer vom Server.
+
 ## Gut zu wissen
 
 - **Push** läuft in der TWA über die Benachrichtigungen von Chrome, angezeigt unter dem App-Namen
