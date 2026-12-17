@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
-import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, Check, X } from "lucide-react";
-import { t } from "../../lib/i18n";
+import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, Check, X, Gauge } from "lucide-react";
+import { t, getLang } from "../../lib/i18n";
 import { POOL_COLORS } from "../../lib/pool";
 import { BALL_R, POCKETS, stateAt, timeline, stepMs, pathFrames, CLOCK_MS, clockAt, hasClock, bubbleSpot, bubbleWidth } from "../../lib/ruleEngine";
+import { RULE_SPEEDS, getRuleSpeed, storeRuleSpeed } from "../../lib/uiPrefs";
 
 /* Spielt eine Regelszene (lib/ruleScenes.js) als SVG ab - speicherfreundlich:
    keine Videos, keine Bibliothek, keine Animationsschleife.
@@ -168,6 +169,16 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   const els = useRef({});
   const prevIdx = useRef(0);
 
+  // Abspieltempo (pro Geraet, alle Player gemeinsam): skaliert Bewegung, Uhr und Lesepause.
+  const [speed, setSpeed] = useState(getRuleSpeed);
+  useEffect(() => {
+    const on = (e) => setSpeed(Number(e.detail) || 1);
+    window.addEventListener("rule-speed", on);
+    return () => window.removeEventListener("rule-speed", on);
+  }, []);
+  const cycleSpeed = () => storeRuleSpeed(RULE_SPEEDS[(RULE_SPEEDS.indexOf(speed) + 1) % RULE_SPEEDS.length]);
+  const speedLabel = (getLang() === "en" ? String(speed) : String(speed).replace(".", ",")) + "×";
+
   // Uhr: zaehlt beim Schrittwechsel sichtbar bis zum Zielwert hoch (rueckwaerts/ohne Animation sofort).
   const withClock = hasClock(scene);
   const clockTarget = clockAt(scene, idx);
@@ -180,9 +191,9 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
       clockRef.current += 1;
       setClockShown(clockRef.current);
       if (clockRef.current >= clockTarget) clearInterval(id);
-    }, CLOCK_MS);
+    }, CLOCK_MS / speed);
     return () => clearInterval(id);
-  }, [clockTarget, withClock]);
+  }, [clockTarget, withClock]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Letzter Schritt erreicht = die Animation wurde bis zum Urteil angesehen (fuer die Erfolge "Regeln angesehen").
   // Nur wenn ALLE Schritte durchlaufen wurden (Abspielen oder Weiter) - ein Sprung auf den letzten Punkt zaehlt nicht.
@@ -245,13 +256,24 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
     }
   }, [idx, scene]);
 
+  // Tempo auf ALLE laufenden Animationen der Szene legen (Kugeln per WAAPI, Figuren/Siegel/Sprechblase
+  // als CSS-Animationen). playbackRate skaliert auch das delay; laeuft nach dem Bewegungs-Effekt oben.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root || !root.getAnimations) return;
+    for (const a of root.getAnimations({ subtree: true })) {
+      if (a.playbackRate === speed) continue;
+      if (a.updatePlaybackRate) a.updatePlaybackRate(speed); else a.playbackRate = speed;
+    }
+  }, [idx, speed, quiz]);
+
   // Automatische Wiedergabe: naechster Schritt, wenn die Bewegung + eine Denkpause vorbei sind.
   useEffect(() => {
     if (!playing) return;
     if (idx >= last) { setPlaying(false); return; }
-    const id = setTimeout(() => setIdx(idx + 1), stepMs(scene, idx) + readMs(scene.steps[idx]));
+    const id = setTimeout(() => setIdx(idx + 1), (stepMs(scene, idx) + readMs(scene.steps[idx])) / speed);
     return () => clearTimeout(id);
-  }, [playing, idx, last, scene]);
+  }, [playing, idx, last, scene, speed]);
 
   // Nicht im Bild = nicht animieren (Akku).
   useEffect(() => {
@@ -390,6 +412,10 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
         </button>
         <button type="button" className="icon-btn" onClick={() => go(idx + 1)} disabled={done}
           title={t("Nächster Schritt")} aria-label={t("Nächster Schritt")}><ChevronRight size={26} /></button>
+        <button type="button" className={"rs-speed" + (speed !== 1 ? " on" : "")} onClick={cycleSpeed}
+          title={t("Abspieltempo: {v}", { v: speedLabel })} aria-label={t("Abspieltempo: {v}", { v: speedLabel })}>
+          <Gauge size={15} aria-hidden="true" />{speedLabel}
+        </button>
       </div>
       <span className="rs-dots" role="group" aria-label={t("Schritte")}>
         {scene.steps.map((_, i) => (

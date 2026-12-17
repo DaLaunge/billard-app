@@ -187,3 +187,24 @@ export function getListView() {
 export function storeListView(v) {
   try { if (v === "table") localStorage.setItem(LIST_VIEW_KEY, "table"); else localStorage.removeItem(LIST_VIEW_KEY); } catch { /* Privatmodus */ }
 }
+
+/* Abspieltempo der Regel-Animationen (Regelkunde + Quiz, 449.2, Nutzer:
+   "Geschwindigkeit selbst steuern"). Pro Geraet; der Knopf im Player
+   schaltet reihum durch RULE_SPEEDS. Alle offenen Player folgen sofort
+   ueber das Fenster-Ereignis "rule-speed". Nur ein von 1 abweichender
+   Wert wird gespeichert. */
+const RULE_SPEED_KEY = "ruleSpeed";
+export const RULE_SPEEDS = [0.5, 0.75, 1, 1.5, 2];
+export function getRuleSpeed() {
+  try {
+    const v = Number(localStorage.getItem(RULE_SPEED_KEY));
+    return RULE_SPEEDS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
+export function storeRuleSpeed(v) {
+  try {
+    if (v === 1) localStorage.removeItem(RULE_SPEED_KEY);
+    else localStorage.setItem(RULE_SPEED_KEY, String(v));
+  } catch { /* ignore */ }
+  try { window.dispatchEvent(new CustomEvent("rule-speed", { detail: v })); } catch { /* ignore */ }
+}
