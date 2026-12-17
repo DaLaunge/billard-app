@@ -1,0 +1,19 @@
+# Signierschluessel NIE ins Repo (wer ihn hat, kann Updates im Namen der App veroeffentlichen)
+*.keystore
+*.jks
+# Von Bubblewrap erzeugt, jederzeit neu baubar
+app/
+gradle/
+build/
+.gradle/
+*.apk
+*.aab
+*.idsig
+gradlew
+gradlew.bat
+build.gradle
+settings.gradle
+gradle.properties
+local.properties
+manifest-checksum.txt
+store_icon.png

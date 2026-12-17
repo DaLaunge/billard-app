@@ -22,7 +22,9 @@ export default defineConfig({
       // push-sw.js (public/) haengt die Push-Handler an den generierten Worker
       // an. importScripts geht nur in einem klassischen Worker - darum im Dev-
       // Modus type "classic" statt "module" (fuer generateSW ohnehin egal).
-      workbox: { clientsClaim: true, importScripts: ["push-sw.js"] },
+      // navigateFallbackDenylist: die oeffentliche Datenschutzseite (Play-Store-Eintrag) und die Android-Verknuepfung
+      // (.well-known/assetlinks.json) muessen echt vom Server kommen, nicht als index.html aus dem Service Worker.
+      workbox: { clientsClaim: true, importScripts: ["push-sw.js"], navigateFallbackDenylist: [/^\/datenschutz\.html$/, /^\/\.well-known\//] },
       devOptions: { enabled: true, type: "classic" }, // Service Worker auch im `npm run dev` aktiv, zum Testen
       includeAssets: ["apple-touch-icon.png"],
       manifest: {

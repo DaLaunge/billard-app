@@ -1,0 +1,152 @@
+# Break & Rank als Android-App im Google Play Store
+
+Die Android-App ist eine **Trusted Web Activity (TWA)**: eine dünne Android-Hülle, die
+`https://billard-app.vercel.app` im Vollbild öffnet. Es gibt **keinen zweiten Code**:
+
+- Jede Änderung, die auf `main` landet, ist sofort auch in der Android-App (Vercel wie bisher).
+- Eine neue Store-Version braucht es nur, wenn sich die Hülle ändert (Name, Symbol, Farben, Paketname).
+- Push, Login-Links, Offline-Modus und Updates funktionieren wie in der installierten Web-App.
+
+Was im Projekt schon vorbereitet ist:
+
+| Datei | Zweck |
+|---|---|
+| `android/twa-manifest.json` | Bauplan der Hülle für Bubblewrap (Name, Farben, Symbole, Adresse, Paketname) |
+| `android/.gitignore` | hält Signierschlüssel und Build-Dateien aus dem Repo |
+| `scripts/makeAssetLinks.mjs` | erzeugt `public/.well-known/assetlinks.json` aus den Fingerabdrücken |
+| `vercel.json` | liefert `assetlinks.json` mit dem richtigen Typ aus |
+| `public/datenschutz.html` | öffentliche Datenschutzerklärung (der Play Store verlangt eine URL) |
+| `vite.config.js` | Service Worker liefert diese beiden Adressen nicht als App-Seite aus |
+
+---
+
+## 0. Vorher entscheiden
+
+1. **Paketname** – steht in `android/twa-manifest.json` als `at.breakandrank.app`.
+   **Er kann nach der ersten Veröffentlichung NIE mehr geändert werden.** Jetzt anpassen, falls gewünscht
+   (nur Kleinbuchstaben, Ziffern, Punkte, z. B. `at.deinverein.breakandrank`).
+2. **Adresse** – die App hängt fest an `billard-app.vercel.app`. Wechselt ihr später auf eine eigene
+   Domain, braucht es eine neue Store-Version (und `assetlinks.json` muss auf der neuen Domain liegen).
+   Wer ohnehin eine eigene Domain will: **vorher** umstellen.
+3. **Datenschutzseite** – `public/datenschutz.html` bitte lesen. Sie entspricht der Erklärung in der App,
+   ergänzt um Profilfoto, Telefonnummer, Push und Standort (wird nur auf dem Gerät genutzt). Ändert sich
+   etwas, beide Stellen anpassen (`src/components/LegalModal.jsx`).
+
+## 1. Werkzeuge installieren (einmalig, Windows)
+
+```powershell
+npm install -g @bubblewrap/cli
+```
+
+Beim ersten Aufruf fragt Bubblewrap, ob es das **Java-JDK 17** und das **Android SDK** selbst
+herunterladen soll – mit „Ja“ beantworten (landet unter `%USERPROFILE%\.bubblewrap`).
+
+## 2. Upload-Schlüssel erzeugen (einmalig)
+
+Im Ordner `android`:
+
+```powershell
+cd android
+```
+
+```powershell
+& "$env:USERPROFILE\.bubblewrap\jdk\jdk-17*\bin\keytool.exe" -genkeypair -v -keystore breakandrank-upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+(Falls der Pfad nicht passt: `keytool` aus irgendeinem installierten JDK nehmen.)
+
+- Zwei Passwörter vergeben und **sicher aufbewahren** (Passwort-Manager).
+- Die Datei `breakandrank-upload.keystore` **sichern** (nicht im Repo, `.gitignore` verhindert das).
+  Mit „Play App Signing“ (Schritt 5) ist ein verlorener Upload-Schlüssel ersetzbar, aber mühsam.
+
+## 3. Android-Projekt erzeugen und bauen
+
+Weiter im Ordner `android`:
+
+```powershell
+bubblewrap update
+```
+
+```powershell
+bubblewrap build
+```
+
+- `update` erzeugt das Android-Projekt aus `twa-manifest.json`. Klappt das nicht, stattdessen
+  `bubblewrap init --manifest https://billard-app.vercel.app/manifest.webmanifest` aufrufen und die
+  Fragen mit den Werten aus `twa-manifest.json` beantworten (Paketname, Schlüssel `./breakandrank-upload.keystore`, Alias `upload`).
+- `build` fragt die beiden Passwörter und erzeugt:
+  - `app-release-bundle.aab` → das lädst du in den Play Store hoch
+  - `app-release-signed.apk` → zum direkten Ausprobieren am eigenen Handy
+
+## 4. Google-Play-Entwicklerkonto
+
+1. https://play.google.com/console – Konto anlegen (einmalig 25 $, Identitätsprüfung mit Ausweis).
+2. **Achtung, neue Privatkonten:** Google verlangt vor der Veröffentlichung einen **geschlossenen Test mit
+   mindestens 12 Testern über 14 Tage**. Ein Organisationskonto (z. B. für den Verein, braucht eine
+   D-U-N-S-Nummer) ist davon befreit. Für einen Verein sind 12 Tester meist leicht zu finden.
+
+## 5. App anlegen und erste Version hochladen
+
+1. „App erstellen“: Name **Break & Rank**, Sprache Deutsch, App (nicht Spiel), kostenlos.
+2. **Play App Signing** aktiviert lassen (Standard).
+3. Unter „Testen → Geschlossener Test“ (bzw. „Interner Test“ zum Ausprobieren) einen Release anlegen
+   und `app-release-bundle.aab` hochladen.
+
+## 6. Verknüpfung Web ↔ App (sonst erscheint oben eine Browser-Adressleiste)
+
+1. Play Console → **Test und Release → Einrichtung → App-Integrität → App-Signatur**:
+   dort stehen zwei **SHA-256-Fingerabdrücke** (App-Signaturschlüssel und Upload-Schlüssel).
+2. Im Projekt (auf `test`):
+
+   ```powershell
+   node scripts/makeAssetLinks.mjs AA:BB:...:FF 11:22:...:99
+   ```
+
+   (beide Fingerabdrücke, mit Leerzeichen getrennt) – das schreibt `public/.well-known/assetlinks.json`.
+3. Committen, auf `test` und dann auf `main` bringen (die App öffnet die **Prod**-Adresse).
+4. Prüfen: `https://billard-app.vercel.app/.well-known/assetlinks.json` muss die Datei zeigen, und
+   https://developers.google.com/digital-asset-links/tools/generator mit Domain + Paketname + Fingerabdruck
+   muss „Success“ melden.
+5. App am Handy neu starten – die Adressleiste ist weg.
+
+## 7. Store-Eintrag ausfüllen
+
+| Feld | Inhalt |
+|---|---|
+| Kurzbeschreibung (80 Zeichen) | z. B. „Billard-Rangliste für deinen Verein: Matches, Ratings, Turniere, Erfolge.“ |
+| Beschreibung | Matches eintragen und bestätigen, Elo-Rating je Disziplin, Turniere und Winner Stays, Live-Treffpunkte, Clubs, Regelkunde mit Animationen, Quiz, Erfolge |
+| App-Symbol | 512 × 512 PNG – `public/icon-512.png` |
+| Vorstellungsgrafik | 1024 × 500 PNG (muss neu gestaltet werden) |
+| Screenshots | mind. 2 Handy-Screenshots (z. B. Statistik, Neues Match, Turnier, Live) |
+| Kategorie | Sport |
+| Datenschutzerklärung | `https://billard-app.vercel.app/datenschutz.html` |
+| Konto löschen (URL) | `https://billard-app.vercel.app/datenschutz.html#loeschen` |
+| Kontakt-E-Mail | dalaunge@gmx.at (oder eine Vereinsadresse) |
+
+**Fragebögen in der Play Console:**
+
+- *App-Zugriff:* Die App braucht ein Konto → Zugangsdaten eines **Test-Kontos auf Prod** für die Google-Prüfer
+  angeben (nicht das Test-Admin-Konto des Test-Projekts).
+- *Werbung:* Nein.
+- *Inhaltseinstufung:* Fragebogen ausfüllen (keine Gewalt, kein Glücksspiel; Nutzer können miteinander
+  interagieren / Texte teilen → „Ja“).
+- *Zielgruppe:* ab 13 bzw. 16 (kein Kinderangebot).
+- *Datensicherheit:* erhoben werden E-Mail, Name, Nutzerinhalte (Ergebnisse, Texte, Fotos),
+  optional Telefonnummer, App-Interaktionen; **nicht** geteilt, **nicht** für Werbung,
+  Übertragung verschlüsselt (HTTPS), Löschung möglich. Standort: nur ungefähr/genau **auf dem Gerät**,
+  nicht erhoben → „nicht erhoben“.
+
+## 8. Später: neue Store-Version
+
+Nur nötig, wenn sich die Hülle ändert. Dann in `android/twa-manifest.json` **`appVersionCode` um 1 erhöhen**
+(und `appVersionName` anpassen), `bubblewrap update`, `bubblewrap build`, neue `.aab` hochladen.
+Ein neuer Signierschlüssel darf NIE verwendet werden – immer derselbe Upload-Schlüssel.
+
+## Gut zu wissen
+
+- **Push** läuft in der TWA über die Benachrichtigungen von Chrome, angezeigt unter dem App-Namen
+  (`enableNotifications: true`). Am Code muss nichts geändert werden.
+- **Login-Links aus der Mail** öffnen die App, sobald `assetlinks.json` stimmt (sonst Chrome).
+- Ohne Chrome (oder anderen TWA-fähigen Browser) auf dem Handy öffnet die Hülle die Seite als
+  „Custom Tab“ (`fallbackType: customtabs`) – funktioniert, aber mit Leiste.
+- Das iOS-spezifische Ziehen-zum-Aktualisieren bleibt aus (nur iPhone-Home-Bildschirm).
