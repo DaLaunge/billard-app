@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect, useLayoutEffect, useId } from "react";
-import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, Check, X, Gauge } from "lucide-react";
-import { t, getLang } from "../../lib/i18n";
+import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, Check, X, Hourglass, Hand } from "lucide-react";
+import { t } from "../../lib/i18n";
 import { POOL_COLORS } from "../../lib/pool";
 import { BALL_R, POCKETS, stateAt, timeline, stepMs, pathFrames, CLOCK_MS, clockAt, hasClock, bubbleSpot, bubbleWidth } from "../../lib/ruleEngine";
-import { RULE_SPEEDS, getRuleSpeed, storeRuleSpeed } from "../../lib/uiPrefs";
+import { RULE_READS, RULE_READ_FACTOR, getRuleRead, storeRuleRead } from "../../lib/uiPrefs";
 
 /* Spielt eine Regelszene (lib/ruleScenes.js) als SVG ab - speicherfreundlich:
    keine Videos, keine Bibliothek, keine Animationsschleife.
@@ -169,15 +169,17 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   const els = useRef({});
   const prevIdx = useRef(0);
 
-  // Abspieltempo (pro Geraet, alle Player gemeinsam): skaliert Bewegung, Uhr und Lesepause.
-  const [speed, setSpeed] = useState(getRuleSpeed);
+  // Lesezeit (pro Geraet, alle Player gemeinsam): verlaengert nur die Pause nach jedem Schritt,
+  // die Bewegung selbst laeuft immer im natuerlichen Tempo. "manual" = nach jedem Schritt anhalten.
+  const [read, setRead] = useState(getRuleRead);
   useEffect(() => {
-    const on = (e) => setSpeed(Number(e.detail) || 1);
-    window.addEventListener("rule-speed", on);
-    return () => window.removeEventListener("rule-speed", on);
+    const on = (e) => setRead(RULE_READS.includes(e.detail) ? e.detail : "normal");
+    window.addEventListener("rule-read", on);
+    return () => window.removeEventListener("rule-read", on);
   }, []);
-  const cycleSpeed = () => storeRuleSpeed(RULE_SPEEDS[(RULE_SPEEDS.indexOf(speed) + 1) % RULE_SPEEDS.length]);
-  const speedLabel = (getLang() === "en" ? String(speed) : String(speed).replace(".", ",")) + "×";
+  const manual = read === "manual";
+  const cycleRead = () => storeRuleRead(RULE_READS[(RULE_READS.indexOf(read) + 1) % RULE_READS.length]);
+  const readLabel = t({ short: "kurz§Lesezeit", normal: "normal§Lesezeit", long: "lang§Lesezeit", manual: "per Tipp§Lesezeit" }[read]);
 
   // Uhr: zaehlt beim Schrittwechsel sichtbar bis zum Zielwert hoch (rueckwaerts/ohne Animation sofort).
   const withClock = hasClock(scene);
@@ -191,7 +193,7 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
       clockRef.current += 1;
       setClockShown(clockRef.current);
       if (clockRef.current >= clockTarget) clearInterval(id);
-    }, CLOCK_MS / speed);
+    }, CLOCK_MS);
     return () => clearInterval(id);
   }, [clockTarget, withClock]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -256,24 +258,18 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
     }
   }, [idx, scene]);
 
-  // Tempo auf ALLE laufenden Animationen der Szene legen (Kugeln per WAAPI, Figuren/Siegel/Sprechblase
-  // als CSS-Animationen). playbackRate skaliert auch das delay; laeuft nach dem Bewegungs-Effekt oben.
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root || !root.getAnimations) return;
-    for (const a of root.getAnimations({ subtree: true })) {
-      if (a.playbackRate === speed) continue;
-      if (a.updatePlaybackRate) a.updatePlaybackRate(speed); else a.playbackRate = speed;
-    }
-  }, [idx, speed, quiz]);
-
   // Automatische Wiedergabe: naechster Schritt, wenn die Bewegung + eine Denkpause vorbei sind.
   useEffect(() => {
     if (!playing) return;
     if (idx >= last) { setPlaying(false); return; }
-    const id = setTimeout(() => setIdx(idx + 1), (stepMs(scene, idx) + readMs(scene.steps[idx])) / speed);
+    // "Weiter per Tipp": nach dem ersten Stoss anhalten, sobald die Bewegung vorbei ist.
+    if (manual && idx > 0) {
+      const id = setTimeout(() => setPlaying(false), stepMs(scene, idx));
+      return () => clearTimeout(id);
+    }
+    const id = setTimeout(() => setIdx(idx + 1), stepMs(scene, idx) + readMs(scene.steps[idx]) * (RULE_READ_FACTOR[read] || 1));
     return () => clearTimeout(id);
-  }, [playing, idx, last, scene, speed]);
+  }, [playing, idx, last, scene, read, manual]);
 
   // Nicht im Bild = nicht animieren (Akku).
   useEffect(() => {
@@ -286,7 +282,9 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
 
   const togglePlay = () => {
     if (playing) { setPlaying(false); return; }
-    if (idx >= last) setIdx(0);
+    if (idx >= last) { setIdx(0); setPlaying(true); return; }
+    // "Weiter per Tipp": Abspielen geht genau einen Schritt weiter und haelt dort wieder an.
+    if (manual && idx > 0) { setIdx(idx + 1); setPlaying(idx + 1 < last); return; }
     setPlaying(true);
   };
   const go = (i) => { setPlaying(false); setIdx(Math.max(0, Math.min(last, i))); };
@@ -412,17 +410,19 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
         </button>
         <button type="button" className="icon-btn" onClick={() => go(idx + 1)} disabled={done}
           title={t("Nächster Schritt")} aria-label={t("Nächster Schritt")}><ChevronRight size={26} /></button>
-        <button type="button" className={"rs-speed" + (speed !== 1 ? " on" : "")} onClick={cycleSpeed}
-          title={t("Abspieltempo: {v}", { v: speedLabel })} aria-label={t("Abspieltempo: {v}", { v: speedLabel })}>
-          <Gauge size={15} aria-hidden="true" />{speedLabel}
-        </button>
       </div>
+      <div className="rs-foot">
       <span className="rs-dots" role="group" aria-label={t("Schritte")}>
         {scene.steps.map((_, i) => (
           <button key={i} type="button" className={"rs-dot" + (i === idx ? " on" : i < idx ? " past" : "")}
             onClick={() => go(i)} aria-label={t("Schritt {n}", { n: i + 1 })} aria-current={i === idx ? "step" : undefined} />
         ))}
       </span>
+        <button type="button" className={"rs-read" + (read !== "normal" ? " on" : "")} onClick={cycleRead}
+          title={t("Lesezeit: {v}", { v: readLabel })} aria-label={t("Lesezeit: {v}", { v: readLabel })}>
+          {manual ? <Hand size={15} aria-hidden="true" /> : <Hourglass size={15} aria-hidden="true" />}{readLabel}
+        </button>
+      </div>
     </div>
   );
 }
