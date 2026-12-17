@@ -152,12 +152,16 @@ const calledPocket = (say) => {
   return side < 0 || end < 0 ? -1 : side * 3 + end;
 };
 const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
-// Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: man kam mit dem Lesen nicht nach).
-// Bis dahin fest 1,1 s nach der Bewegung. Jetzt nach Laenge von Schritttext + Sprechblase:
-// 500 ms + 200 ms je Wort, mindestens 1,8 s, hoechstens 4,5 s (Median der Faelle: 13 Woerter = ~3,1 s).
-function readMs(step) {
-  const words = `${t(step?.text || "")} ${t(step?.say || "")}`.trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(4500, Math.max(1800, 500 + words * 200));
+// Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: "je laenger der Text, umso laenger
+// die Pause, damit man mitlesen kann"). Der Text erscheint mit Beginn der Bewegung, gelesen wird aber erst,
+// wenn die Kugeln stehen - die Pause danach muss also fuer den ganzen Text reichen.
+// 1,5 s Orientierung + 330 ms je Wort (~180 Woerter/Minute, ruhiges Lesetempo), mindestens 2,5 s,
+// hoechstens 15 s. Bis 449.2: 500 ms + 200 ms je Wort mit Deckel bei 4,5 s - zu knapp fuer lange Texte.
+// Sprechblase und Chips ueber dem Tisch (Stoss n von m, Zaehler) zaehlen mit.
+export function readMs(step) {
+  const text = [step?.text, step?.say, step?.shot?.who, step?.count?.label].filter(Boolean).map((x) => t(x)).join(" ");
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(15000, Math.max(2500, 1500 + words * 330));
 }
 
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "449.4", icon: "⏱️",
+    items: ["Regelkunde und Quiz: Je länger der Text zu einem Schritt ist, desto länger wartet die Animation, bevor sie weiterläuft – im Schnitt gut 5 Sekunden, bei langen Texten bis zu 15."],
+    en: ["Rules and quiz: the longer the text of a step, the longer the animation waits before moving on – about 5 seconds on average, up to 15 for long texts."] },
   { version: "449.3", icon: "📖",
     items: ["Regelkunde und Quiz: Mehr Zeit zum Lesen. Der Knopf rechts unter der Animation stellt die Lesezeit nach jedem Schritt ein – kurz, normal, lang oder „per Tipp“ (die Animation wartet, bis du weitertippst). Die Bewegung der Kugeln bleibt im natürlichen Tempo."],
     en: ["Rules and quiz: more time to read. The button below the animation sets the reading time after each step – short, normal, long or “on tap” (the animation waits until you tap on). The balls keep moving at their natural speed."] },
