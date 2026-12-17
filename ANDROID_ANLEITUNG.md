@@ -16,6 +16,8 @@ Was im Projekt schon vorbereitet ist:
 | `scripts/makeAssetLinks.mjs` | erzeugt `public/.well-known/assetlinks.json` aus den Fingerabdrücken |
 | `vercel.json` | liefert `assetlinks.json` mit dem richtigen Typ aus |
 | `public/datenschutz.html` | öffentliche Datenschutzerklärung (der Play Store verlangt eine URL) |
+| `public/android.html` | Download-Seite für Mitglieder (Obtainium, APK, Web-App) |
+| `scripts/releaseApk.ps1` | lädt die signierte APK als GitHub-Release hoch (für Obtainium) |
 | `vite.config.js` | Service Worker liefert diese beiden Adressen nicht als App-Seite aus |
 
 ---
@@ -141,6 +143,36 @@ bubblewrap build
 Nur nötig, wenn sich die Hülle ändert. Dann in `android/twa-manifest.json` **`appVersionCode` um 1 erhöhen**
 (und `appVersionName` anpassen), `bubblewrap update`, `bubblewrap build`, neue `.aab` hochladen.
 Ein neuer Signierschlüssel darf NIE verwendet werden – immer derselbe Upload-Schlüssel.
+
+## 9. Ohne Play Store: GitHub-Release + Obtainium
+
+Für Mitglieder ohne Google-Konto (oder bevor die App im Play Store ist). Dieselbe App, direkt aus den
+GitHub-Releases dieses (öffentlichen) Repos; **Obtainium** erkennt neue Releases und aktualisiert automatisch.
+
+**Download-Seite für Mitglieder:** `https://billard-app.vercel.app/android.html` (`public/android.html`, Deutsch/Englisch
+nach Gerätesprache): Knopf „In Obtainium hinzufügen“, Direkt-Download der APK, Hinweis auf die Web-App.
+
+**Veröffentlichen** (nach `bubblewrap build` in `android/`; die GitHub-CLI `gh` muss angemeldet sein):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/releaseApk.ps1 -Notes "Erste Version"
+```
+
+- legt den Release `android-v<appVersionCode>` an und hängt die APK immer als **`break-and-rank.apk`** an, damit
+  `https://github.com/DaLaunge/billard-app/releases/latest/download/break-and-rank.apk` stets die neueste ist;
+- bricht ab, wenn es den Tag schon gibt (dann wurde `appVersionCode` in `twa-manifest.json` nicht erhöht).
+
+**Wichtig:**
+
+- Die APK ist mit **deinem Upload-Schlüssel** signiert, die Play-Store-Version mit **Googles** Schlüssel
+  (Play App Signing). Darum gehören **beide** Fingerabdrücke in `assetlinks.json`
+  (`node scripts/makeAssetLinks.mjs <App-Signatur> <Upload>`; ohne Play-Konto den Upload-Fingerabdruck mit
+  `keytool -list -v -keystore android/breakandrank-upload.keystore` auslesen), sonst zeigt die APK eine Adressleiste.
+  Und Play- und GitHub-Version lassen sich **nicht übereinander** installieren: zum Wechseln erst deinstallieren
+  (die Daten liegen im Konto, nichts geht verloren).
+- Obtainium-Updates funktionieren nur, solange **immer derselbe Upload-Schlüssel** signiert.
+- Andere GitHub-Releases in diesem Repo würden Obtainium verwirren; die Web-Versionen bekommen bewusst **keine** Releases.
+  Falls doch: in Obtainium unter „Filter für Release-Titel“ `^Android` eintragen.
 
 ## Gut zu wissen
 
