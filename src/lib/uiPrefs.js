@@ -196,7 +196,7 @@ export function storeListView(v) {
    Nur ein von "normal" abweichender Wert wird gespeichert. */
 const RULE_READ_KEY = "ruleRead";
 export const RULE_READS = ["normal", "fast", "manual", "slow"];
-export const RULE_READ_WPM = { slow: 160, normal: 240, fast: 360 };
+export const RULE_READ_WPM = { slow: 180, normal: 300, fast: 420 };
 const RULE_READ_OLD = { short: "fast", long: "slow" }; // Werte aus 449.3/449.4
 export function getRuleRead() {
   try {
