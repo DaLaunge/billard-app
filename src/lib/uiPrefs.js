@@ -188,23 +188,26 @@ export function storeListView(v) {
   try { if (v === "table") localStorage.setItem(LIST_VIEW_KEY, "table"); else localStorage.removeItem(LIST_VIEW_KEY); } catch { /* Privatmodus */ }
 }
 
-/* Abspieltempo der Regel-Animationen (Regelkunde + Quiz, 449.2, Nutzer:
-   "Geschwindigkeit selbst steuern"). Pro Geraet; der Knopf im Player
-   schaltet reihum durch RULE_SPEEDS. Alle offenen Player folgen sofort
-   ueber das Fenster-Ereignis "rule-speed". Nur ein von 1 abweichender
-   Wert wird gespeichert. */
-const RULE_SPEED_KEY = "ruleSpeed";
-export const RULE_SPEEDS = [0.5, 0.75, 1, 1.5, 2];
-export function getRuleSpeed() {
+/* Lesezeit der Regel-Animationen (Regelkunde + Quiz, 449.3, Nutzer: die
+   Animation selbst laeuft im natuerlichen Tempo, aber man muss Zeit haben,
+   den Text zu lesen). Pro Geraet; der Knopf im Player schaltet reihum durch
+   RULE_READS. "manual" = nach jedem Schritt anhalten, weiter per Tipp.
+   Alle offenen Player folgen ueber das Fenster-Ereignis "rule-read".
+   Nur ein von "normal" abweichender Wert wird gespeichert. */
+const RULE_READ_KEY = "ruleRead";
+export const RULE_READS = ["normal", "long", "manual", "short"];
+export const RULE_READ_FACTOR = { short: 0.6, normal: 1, long: 1.8 };
+export function getRuleRead() {
   try {
-    const v = Number(localStorage.getItem(RULE_SPEED_KEY));
-    return RULE_SPEEDS.includes(v) ? v : 1;
-  } catch { return 1; }
+    const v = localStorage.getItem(RULE_READ_KEY);
+    return RULE_READS.includes(v) ? v : "normal";
+  } catch { return "normal"; }
 }
-export function storeRuleSpeed(v) {
+export function storeRuleRead(v) {
   try {
-    if (v === 1) localStorage.removeItem(RULE_SPEED_KEY);
-    else localStorage.setItem(RULE_SPEED_KEY, String(v));
+    localStorage.removeItem("ruleSpeed"); // Altlast aus 449.2
+    if (v === "normal") localStorage.removeItem(RULE_READ_KEY);
+    else localStorage.setItem(RULE_READ_KEY, v);
   } catch { /* ignore */ }
-  try { window.dispatchEvent(new CustomEvent("rule-speed", { detail: v })); } catch { /* ignore */ }
+  try { window.dispatchEvent(new CustomEvent("rule-read", { detail: v })); } catch { /* ignore */ }
 }
