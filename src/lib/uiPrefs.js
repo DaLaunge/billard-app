@@ -177,3 +177,13 @@ export function clearFontScale() {
   try { localStorage.removeItem(FONT_SCALE_KEY); } catch { /* ignore */ }
   applyFontScale(1);
 }
+
+// Bestenlisten als Karten oder als Liste (448.2, nur neues Layout, Nutzer: Karten als Standard, global in den Einstellungen waehlbar).
+// Gilt fuer alle Bestenlisten der Statistik (Rating, Siege/Quote/Serie, Tempo). Nur "table" wird gespeichert, sonst Karten.
+const LIST_VIEW_KEY = "listView";
+export function getListView() {
+  try { return localStorage.getItem(LIST_VIEW_KEY) === "table" ? "table" : "cards"; } catch { return "cards"; }
+}
+export function storeListView(v) {
+  try { if (v === "table") localStorage.setItem(LIST_VIEW_KEY, "table"); else localStorage.removeItem(LIST_VIEW_KEY); } catch { /* Privatmodus */ }
+}

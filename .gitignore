@@ -3,3 +3,6 @@ dist/
 dev-dist/
 .env
 .env.local
+android/*.keystore
+fdroid/config.yml
+fdroid/keystore.p12

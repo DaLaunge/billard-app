@@ -4728,3 +4728,48 @@ span.ws-b-av { cursor: default; }
   .rs-called { animation: rs-called 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes rs-called { 50% { transform: scale(1.18); opacity: .55; } }
 }
+
+/* Siege, Quote, Serie als Karten (448.1, nur neues Layout): jede Zeile eine Karte, Werte beschriftet, der Sortierwert hervorgehoben */
+.stat-colhead.as-sort { justify-content: flex-start; }
+.stat-card-wrap { position: relative; }
+.stat-card-wrap .stat-card-row { width: 100%; }
+.stat-card-wrap .scr-head { padding-right: 38px; }
+.stat-card-wrap .stat-duel { position: absolute; top: 10px; right: 10px; }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.stat-card-row { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; text-align: left;
+  background: var(--surface-btn); border: 1.5px solid transparent; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.stat-card-row:hover { border-color: var(--btn-border); }
+.stat-card-row.mine { border-color: var(--accent-line, var(--accent)); background: var(--accent-soft, var(--surface-btn)); }
+.stat-card-row .scr-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stat-card-row .scr-head .stat-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.stat-card-row .scr-vals { display: grid; gap: 6px; }
+.stat-card-row .scr-val { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; border-radius: 8px; background: var(--felt-2); }
+.stat-card-row .scr-val b { font-size: calc(16px * var(--fs, 1)); font-variant-numeric: tabular-nums; }
+.stat-card-row .scr-val small { font-size: calc(11px * var(--fs, 1)); color: var(--ivory-dim); }
+.stat-card-row .scr-val.on { background: var(--accent); color: var(--accent-ink, #000); }
+.stat-card-row .scr-val.on small { color: inherit; opacity: .8; }
+.stat-card-row .scr-val.extra b { font-weight: 600; opacity: .85; }
+@media (prefers-reduced-motion: no-preference) {
+  .stat-cards .stat-card-row { animation: scr-in .28s ease-out both; }
+  @keyframes scr-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+}
+.list-view-pick { flex-wrap: wrap; }
+.list-view-pick .settings-switch-label { flex: 1 1 auto; }
+.list-view-opts { display: inline-flex; gap: 6px; }
+.list-view-opts .chip-btn { display: inline-flex; align-items: center; gap: 5px; }
+/* Letzte Matches als Karten (448.3) */
+.match-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.match-card { cursor: default; gap: 6px; }
+.match-card .mc-top { display: flex; align-items: center; gap: 8px; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.match-card .mc-top .mc-date { flex: 1 1 auto; }
+.match-card .mc-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.match-card .mc-side { display: flex; flex-direction: column; gap: 4px; min-width: 0; opacity: .8; }
+.match-card .mc-side.won { opacity: 1; }
+.match-card .mc-side.won .mc-name { font-weight: 700; }
+.match-card .mc-side.right { align-items: flex-end; }
+.match-card .mc-player { display: flex; align-items: center; gap: 6px; text-align: left; min-width: 0; max-width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.match-card .mc-side.right .mc-player { flex-direction: row-reverse; text-align: right; }
+.match-card .mc-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.2; }
+.match-card .mc-score { display: flex; align-items: center; gap: 3px; font-size: calc(22px * var(--fs, 1)); font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: 10px; background: var(--felt-2); }
+.match-card .mc-score .m-win { color: var(--win); }
+.match-card .mc-colon { opacity: .6; }

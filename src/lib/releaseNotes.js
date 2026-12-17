@@ -22,6 +22,15 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "448.3", icon: "🃏",
+    items: ["Neues Layout: Auch „Letzte Matches“ zeigt jedes Match als Karte – beide Seiten mit Kugel, das Ergebnis groß in der Mitte."],
+    en: ["New layout: “Recent matches” also shows every match as a card – both sides with their ball, the score large in the middle."] },
+  { version: "448.2", icon: "🃏",
+    items: ["Neues Layout: Alle Bestenlisten der Statistik (Rating, Siege, Quote, Serie, Tempo) zeigen jetzt jeden Spieler als eigene Karte. Lieber die kompakte Liste? Einstellungen → App-Verhalten → Bestenlisten als Karten."],
+    en: ["New layout: all statistics leaderboards (rating, wins, rate, streak, pace) now show every player as a card of their own. Prefer the compact list? Settings → App behavior → Leaderboards as cards."] },
+  { popup: false, version: "448.1", icon: "🃏",
+    items: ["Neues Layout: Siege, Quote und Serie lassen sich auch als Karten ansehen – je Spieler eine Karte mit allen Werten. Umschalten links über der Liste."],
+    en: ["New layout: wins, rate and streak can also be shown as cards – one card per player with all values. Switch on the left above the list."] },
   { version: "445.13", icon: "🧭",
     items: ["Quiz und Regelkunde: Die Banden sind mit oben, unten, links und rechts beschriftet, und eine angesagte Tasche wird markiert – so ist „rechts oben“ immer eindeutig."],
     en: ["Quiz and rules: the rails are labeled top, bottom, left and right, and a called pocket is marked – so “top right” is always clear."] },

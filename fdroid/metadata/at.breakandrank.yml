@@ -1,0 +1,35 @@
+# Store-Eintrag der App im eigenen F-Droid-Verzeichnis (Felder: https://f-droid.org/docs/Build_Metadata_Reference/)
+Categories:
+  - Sports & Health
+License: Copyright
+AuthorName: Break & Rank
+WebSite: https://billard-app.vercel.app/
+SourceCode: https://github.com/DaLaunge/billard-app
+IssueTracker: https://github.com/DaLaunge/billard-app/issues
+
+Name: Break & Rank
+Summary: Billard-Rangliste für deinen Verein
+Description: |-
+  Break & Rank ist die Rangliste für Billard-Vereine:
+
+  * Matches eintragen und vom Gegner bestätigen lassen
+  * Rating je Disziplin (8, 9, 10 Ball, 14/1, Heyball, One Pocket), Einzel und Doppel
+  * Turniere und Winner Stays mit Live-Spielstand
+  * Live: zeigen, wo gerade gespielt wird, und Mitspieler finden
+  * Clubs, Erfolge, Rekorde, Regelkunde mit Animationen und Quiz
+
+  Die App öffnet die Web-App billard-app.vercel.app im Vollbild (Trusted Web Activity)
+  und braucht einen Browser mit TWA-Unterstützung (z. B. Chrome); ohne einen solchen
+  läuft sie mit sichtbarer Adressleiste. Inhalte und Funktionen aktualisieren sich
+  wie die Web-App von selbst.
+
+AntiFeatures:
+  NonFreeNet:
+    de: Benötigt den Server von Break & Rank (Konto nötig).
+    en: Requires the Break & Rank server (account needed).
+  NonFreeDep:
+    de: Nutzt den installierten Browser (in der Regel Chrome) zur Anzeige.
+    en: Uses the installed browser (usually Chrome) for display.
+
+AutoUpdateMode: None
+UpdateCheckMode: None
