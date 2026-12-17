@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "449.2", icon: "⏩",
+    items: ["Regelkunde und Quiz: Die Animationen laufen so schnell, wie du willst – der Tempo-Knopf rechts neben „Weiter“ schaltet zwischen 0,5×, 0,75×, 1×, 1,5× und 2×. Das Gerät merkt sich die Wahl."],
+    en: ["Rules and quiz: the animations play at the speed you want – the speed button to the right of “Next” switches between 0.5×, 0.75×, 1×, 1.5× and 2×. Your device remembers the choice."] },
   { version: "448.3", icon: "🃏",
     items: ["Neues Layout: Auch „Letzte Matches“ zeigt jedes Match als Karte – beide Seiten mit Kugel, das Ergebnis groß in der Mitte."],
     en: ["New layout: “Recent matches” also shows every match as a card – both sides with their ball, the score large in the middle."] },

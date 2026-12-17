@@ -2581,9 +2581,15 @@ button.break-slot { cursor: pointer; }
 .rs-verdict.foul { color: var(--loss); }
 .rs-verdict.ok { color: var(--win); }
 .rs-verdict span { color: var(--ivory); }
-.rs-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
+.rs-controls { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
 .rs-controls .icon-btn { width: 48px; height: 48px; }
 .rs-controls .icon-btn.big { width: 60px; height: 60px; }
+/* Tempo-Knopf: rechts neben "Weiter", leise; abweichend von 1x akzentgefaerbt. */
+.rs-speed { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; min-width: 58px; height: 32px; padding: 0 10px;
+  border-radius: 16px; border: 1.5px solid transparent; background: var(--surface-btn); color: var(--ivory-dim);
+  font: inherit; font-size: calc(13px * var(--fs, 1)); font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.rs-speed:hover { border-color: var(--btn-border); }
+.rs-speed.on { color: var(--accent); border-color: var(--accent-line); }
 .rs-dots { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 .rs-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1.5px solid var(--btn-border);
   background: transparent; cursor: pointer; }

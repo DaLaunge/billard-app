@@ -2193,6 +2193,7 @@ const TRANSLATIONS = {
     "Kein Foul": "No foul",
     "Schritt zurück": "Previous step",
     "Nächster Schritt": "Next step",
+    "Abspieltempo: {v}": "Playback speed: {v}",
     "Abspielen": "Play",
     "Schritte": "Steps",
     "Schritt {n}": "Step {n}",
