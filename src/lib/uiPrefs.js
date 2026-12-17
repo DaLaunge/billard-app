@@ -188,18 +188,20 @@ export function storeListView(v) {
   try { if (v === "table") localStorage.setItem(LIST_VIEW_KEY, "table"); else localStorage.removeItem(LIST_VIEW_KEY); } catch { /* Privatmodus */ }
 }
 
-/* Lesezeit der Regel-Animationen (Regelkunde + Quiz, 449.3, Nutzer: die
-   Animation selbst laeuft im natuerlichen Tempo, aber man muss Zeit haben,
-   den Text zu lesen). Pro Geraet; der Knopf im Player schaltet reihum durch
+/* Lesetempo der Regel-Animationen (Regelkunde + Quiz; 449.3 Lesezeit, seit 449.5
+   Lesetempo in Woertern pro Minute, Nutzer: Pause dynamisch nach Textlaenge, aber
+   das Tempo selbst waehlen). Pro Geraet; der Knopf im Player schaltet reihum durch
    RULE_READS. "manual" = nach jedem Schritt anhalten, weiter per Tipp.
    Alle offenen Player folgen ueber das Fenster-Ereignis "rule-read".
    Nur ein von "normal" abweichender Wert wird gespeichert. */
 const RULE_READ_KEY = "ruleRead";
-export const RULE_READS = ["normal", "long", "manual", "short"];
-export const RULE_READ_FACTOR = { short: 0.6, normal: 1, long: 1.8 };
+export const RULE_READS = ["normal", "fast", "manual", "slow"];
+export const RULE_READ_WPM = { slow: 160, normal: 240, fast: 360 };
+const RULE_READ_OLD = { short: "fast", long: "slow" }; // Werte aus 449.3/449.4
 export function getRuleRead() {
   try {
-    const v = localStorage.getItem(RULE_READ_KEY);
+    const raw = localStorage.getItem(RULE_READ_KEY);
+    const v = RULE_READ_OLD[raw] || raw;
     return RULE_READS.includes(v) ? v : "normal";
   } catch { return "normal"; }
 }

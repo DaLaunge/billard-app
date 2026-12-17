@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Play, Pause, RotateCcw, Check, X, Hourglass,
 import { t } from "../../lib/i18n";
 import { POOL_COLORS } from "../../lib/pool";
 import { BALL_R, POCKETS, stateAt, timeline, stepMs, pathFrames, CLOCK_MS, clockAt, hasClock, bubbleSpot, bubbleWidth } from "../../lib/ruleEngine";
-import { RULE_READS, RULE_READ_FACTOR, getRuleRead, storeRuleRead } from "../../lib/uiPrefs";
+import { RULE_READS, RULE_READ_WPM, getRuleRead, storeRuleRead } from "../../lib/uiPrefs";
 
 /* Spielt eine Regelszene (lib/ruleScenes.js) als SVG ab - speicherfreundlich:
    keine Videos, keine Bibliothek, keine Animationsschleife.
@@ -153,15 +153,17 @@ const calledPocket = (say) => {
 };
 const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
 // Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: "je laenger der Text, umso laenger
-// die Pause, damit man mitlesen kann"). Der Text erscheint mit Beginn der Bewegung, gelesen wird aber erst,
-// wenn die Kugeln stehen - die Pause danach muss also fuer den ganzen Text reichen.
-// 1,5 s Orientierung + 330 ms je Wort (~180 Woerter/Minute, ruhiges Lesetempo), mindestens 2,5 s,
-// hoechstens 15 s. Bis 449.2: 500 ms + 200 ms je Wort mit Deckel bei 4,5 s - zu knapp fuer lange Texte.
+// die Pause, damit man mitlesen kann", 449.5: "dynamisch beibehalten, aber die Lesegeschwindigkeit waehlen").
+// Der Text erscheint mit Beginn der Bewegung, gelesen wird aber erst, wenn die Kugeln stehen.
+// 0,8 s Orientierung + Woerter im gewaehlten Tempo (RULE_READ_WPM: 160 / 240 / 360 W/min), 1,5–12 s.
+// 449.4 hatte fest 1,5 s + 330 ms je Wort (~180 W/min) - dem Nutzer zu langsam.
 // Sprechblase und Chips ueber dem Tisch (Stoss n von m, Zaehler) zaehlen mit.
-export function readMs(step) {
+export function stepWords(step) {
   const text = [step?.text, step?.say, step?.shot?.who, step?.count?.label].filter(Boolean).map((x) => t(x)).join(" ");
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.min(15000, Math.max(2500, 1500 + words * 330));
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+export function readMs(step, wpm = RULE_READ_WPM.normal) {
+  return Math.round(Math.min(12000, Math.max(1500, 800 + stepWords(step) * 60000 / wpm)));
 }
 
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
@@ -183,7 +185,8 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   }, []);
   const manual = read === "manual";
   const cycleRead = () => storeRuleRead(RULE_READS[(RULE_READS.indexOf(read) + 1) % RULE_READS.length]);
-  const readLabel = t({ short: "kurz§Lesezeit", normal: "normal§Lesezeit", long: "lang§Lesezeit", manual: "per Tipp§Lesezeit" }[read]);
+  const readLabel = t({ slow: "langsam§Lesetempo", normal: "normal§Lesetempo", fast: "schnell§Lesetempo", manual: "per Tipp§Lesezeit" }[read]);
+  const readTitle = manual ? t("Lesetempo: {v}", { v: readLabel }) : t("Lesetempo: {v} ({n} Wörter/Min.)", { v: readLabel, n: RULE_READ_WPM[read] });
 
   // Uhr: zaehlt beim Schrittwechsel sichtbar bis zum Zielwert hoch (rueckwaerts/ohne Animation sofort).
   const withClock = hasClock(scene);
@@ -271,7 +274,7 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
       const id = setTimeout(() => setPlaying(false), stepMs(scene, idx));
       return () => clearTimeout(id);
     }
-    const id = setTimeout(() => setIdx(idx + 1), stepMs(scene, idx) + readMs(scene.steps[idx]) * (RULE_READ_FACTOR[read] || 1));
+    const id = setTimeout(() => setIdx(idx + 1), stepMs(scene, idx) + readMs(scene.steps[idx], RULE_READ_WPM[read]));
     return () => clearTimeout(id);
   }, [playing, idx, last, scene, read, manual]);
 
@@ -423,7 +426,7 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
         ))}
       </span>
         <button type="button" className={"rs-read" + (read !== "normal" ? " on" : "")} onClick={cycleRead}
-          title={t("Lesezeit: {v}", { v: readLabel })} aria-label={t("Lesezeit: {v}", { v: readLabel })}>
+          title={readTitle} aria-label={readTitle}>
           {manual ? <Hand size={15} aria-hidden="true" /> : <Hourglass size={15} aria-hidden="true" />}{readLabel}
         </button>
       </div>
