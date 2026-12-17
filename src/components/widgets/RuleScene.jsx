@@ -151,6 +151,14 @@ const calledPocket = (say) => {
   return side < 0 || end < 0 ? -1 : side * 3 + end;
 };
 const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
+// Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: man kam mit dem Lesen nicht nach).
+// Bis dahin fest 1,1 s nach der Bewegung. Jetzt nach Laenge von Schritttext + Sprechblase:
+// 500 ms + 200 ms je Wort, mindestens 1,8 s, hoechstens 4,5 s (Median der Faelle: 13 Woerter = ~3,1 s).
+function readMs(step) {
+  const words = `${t(step?.text || "")} ${t(step?.say || "")}`.trim().split(/\s+/).filter(Boolean).length;
+  return Math.min(4500, Math.max(1800, 500 + words * 200));
+}
+
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
   const last = scene.steps.length - 1;
@@ -241,7 +249,7 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   useEffect(() => {
     if (!playing) return;
     if (idx >= last) { setPlaying(false); return; }
-    const id = setTimeout(() => setIdx(idx + 1), (idx === 0 ? 400 : stepMs(scene, idx)) + 1100);
+    const id = setTimeout(() => setIdx(idx + 1), stepMs(scene, idx) + readMs(scene.steps[idx]));
     return () => clearTimeout(id);
   }, [playing, idx, last, scene]);
 
