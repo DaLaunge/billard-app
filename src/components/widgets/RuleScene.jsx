@@ -155,7 +155,7 @@ const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!
 // Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: "je laenger der Text, umso laenger
 // die Pause, damit man mitlesen kann", 449.5: "dynamisch beibehalten, aber die Lesegeschwindigkeit waehlen").
 // Der Text erscheint mit Beginn der Bewegung, gelesen wird aber erst, wenn die Kugeln stehen.
-// 0,8 s Orientierung + Woerter im gewaehlten Tempo (RULE_READ_WPM: 160 / 240 / 360 W/min), 1,5–12 s.
+// 0,6 s Orientierung + Woerter im gewaehlten Tempo (RULE_READ_WPM: 180 / 300 / 420 W/min, 449.6: Standard schneller), 1,5–12 s.
 // 449.4 hatte fest 1,5 s + 330 ms je Wort (~180 W/min) - dem Nutzer zu langsam.
 // Sprechblase und Chips ueber dem Tisch (Stoss n von m, Zaehler) zaehlen mit.
 export function stepWords(step) {
@@ -163,7 +163,7 @@ export function stepWords(step) {
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
 export function readMs(step, wpm = RULE_READ_WPM.normal) {
-  return Math.round(Math.min(12000, Math.max(1500, 800 + stepWords(step) * 60000 / wpm)));
+  return Math.round(Math.min(12000, Math.max(1500, 600 + stepWords(step) * 60000 / wpm)));
 }
 
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
