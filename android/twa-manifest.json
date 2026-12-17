@@ -1,5 +1,5 @@
 {
-  "packageId": "at.breakandrank.app",
+  "packageId": "at.breakandrank",
   "host": "billard-app.vercel.app",
   "name": "Break & Rank",
   "launcherName": "Break & Rank",

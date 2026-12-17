@@ -24,7 +24,7 @@ Was im Projekt schon vorbereitet ist:
 
 ## 0. Vorher entscheiden
 
-1. **Paketname** – steht in `android/twa-manifest.json` als `at.breakandrank.app`.
+1. **Paketname** – steht in `android/twa-manifest.json` als `at.breakandrank`.
    **Er kann nach der ersten Veröffentlichung NIE mehr geändert werden.** Jetzt anpassen, falls gewünscht
    (nur Kleinbuchstaben, Ziffern, Punkte, z. B. `at.deinverein.breakandrank`).
 2. **Adresse** – die App hängt fest an `billard-app.vercel.app`. Wechselt ihr später auf eine eigene
