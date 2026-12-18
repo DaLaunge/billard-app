@@ -4810,3 +4810,25 @@ span.ws-b-av { cursor: default; }
 .lb-pod-2 .lb-pod-step { height: 52px; background: var(--medal-2); }
 .lb-pod-3 .lb-pod-step { height: 38px; background: var(--medal-3); }
 .lb-pod.mine .lb-pod-name { color: var(--accent); }
+
+/* Stichmaennchen auf dem Podest: Kopf = Avatar, jubeln und Luftspruenge (449.9) */
+.lb-fig { display: flex; flex-direction: column; align-items: center; color: var(--ivory); position: relative; z-index: 1; }
+.lb-fig-body { display: block; overflow: visible; margin-top: -2px; }
+.lb-pod-1 .lb-fig-body { width: 72px; height: 84px; }
+.lb-pod-step { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-fig { animation: lb-jump 1.1s ease-in-out infinite; }
+  .lb-pod-1 .lb-fig { animation-duration: .95s; }
+  .lb-pod-2 .lb-fig { animation-delay: -.35s; }
+  .lb-pod-3 .lb-fig { animation-delay: -.7s; }
+  .lb-arm-l { animation: lb-cheer-l .55s ease-in-out infinite alternate; }
+  .lb-arm-r { animation: lb-cheer-r .55s ease-in-out infinite alternate; }
+  .lb-leg-l { animation: lb-kick-l 1.1s ease-in-out infinite; }
+  .lb-leg-r { animation: lb-kick-r 1.1s ease-in-out infinite; }
+  .lb-pod-1 .lb-leg-l, .lb-pod-1 .lb-leg-r { animation-duration: .95s; }
+  @keyframes lb-jump { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-16px); } 55% { transform: translateY(-16px); } }
+  @keyframes lb-cheer-l { from { transform: rotate(-12deg); } to { transform: rotate(28deg); } }
+  @keyframes lb-cheer-r { from { transform: rotate(12deg); } to { transform: rotate(-28deg); } }
+  @keyframes lb-kick-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+  @keyframes lb-kick-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(28deg); } }
+}
