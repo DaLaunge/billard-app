@@ -89,6 +89,14 @@ export function storeMatchFly(on) {
   try { localStorage.setItem(MATCH_FLY_KEY, on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+/* Podest-Jubel in der Rangliste: Standard AN, nur ein ausdrueckliches Aus wird gespeichert */
+export function getPodiumAnim() {
+  try { return localStorage.getItem("podiumAnim") !== "0"; } catch { return true; }
+}
+export function storePodiumAnim(on) {
+  try { localStorage.setItem("podiumAnim", on ? "1" : "0"); } catch { /* ignore */ }
+}
+
 /* Uhrzeit in Listen (Letzte Matches, Turnier-Spielverlauf): Standard AUS, dort steht nur das Datum - die Uhrzeit
    steht im Protokoll. Das Protokoll, PDFs, Chat- und Admin-Zeiten zeigen sie immer. */
 const SHOW_TIMES_KEY = "showTimes";

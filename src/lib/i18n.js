@@ -1710,6 +1710,8 @@ const TRANSLATIONS = {
     "Highscore": "High score",
     "Siege, Quote, Serie": "Wins, rate, run",
     "Sortieren nach": "Sort by",
+    "Podest-Animation ausschalten": "Turn podium animation off",
+    "Podest-Animation einschalten": "Turn podium animation on",
     "Tippe auf eine Spaltenüberschrift, um danach zu sortieren.": "Tap a column heading to sort by it.",
     "Zählt nicht fürs Rating": "Doesn't count toward the rating",
     "Rating-Punkte": "Rating points",

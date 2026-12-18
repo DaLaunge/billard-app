@@ -24,7 +24,7 @@ import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
 import { useClubData } from "../lib/clubStore";
-import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView, getPodiumAnim, storePodiumAnim } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -72,27 +72,28 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const between = (a, b) => a + Math.random() * (b - a);
 // [Oberarm links, Unterarm links, Oberarm rechts, Unterarm rechts]
-const ARM_AIR = [[172, 4, 172, 4], [140, 10, 140, 10], [172, -4, 45, -105], [45, -105, 172, -4], [120, 70, 120, 70], [90, 85, 90, 85], [105, 5, 105, 5], [165, -25, 120, 60], [150, 40, 175, 0]];
+const ARM_AIR = [[150, 6, 150, 6], [135, 12, 135, 12], [160, -4, 50, -100], [50, -100, 160, -4], [118, 60, 118, 60], [100, 70, 100, 70], [110, 5, 110, 5], [140, 30, 160, 0]];
 const ARM_GROUND = [[25, 8, 25, 8], [40, -30, 40, -30], [60, 5, 60, 5], [20, 20, 55, -20]];
 // [Oberschenkel l, Unterschenkel l, Oberschenkel r, Unterschenkel r]
-const LEG_GROUND = [[12, -30, 12, -30], [20, -55, 20, -55], [8, -6, 8, -6], [16, -40, 10, -20]];
-const LEG_AIR = [[30, -85, 30, -85], [26, -12, 26, -12], [34, -60, 6, 10], [18, -20, 40, -90], [22, -50, 22, -50]];
-const LEG_DANCE = [[22, -75, 5, -6], [5, -6, 22, -75], [18, -30, 18, 6]];
+const LEG_GROUND = [[10, -22, 10, -22], [14, -38, 14, -38], [8, -6, 8, -6], [12, -28, 8, -14]];
+const LEG_AIR = [[20, -45, 20, -45], [20, -10, 20, -10], [24, -40, 6, 8], [14, -18, 26, -55], [16, -34, 16, -34]];
+const LEG_DANCE = [[16, -50, 5, -6], [5, -6, 16, -50], [14, -22, 14, 4]];
 function nextPose(kind) {
   const r = Math.random();
-  if (kind !== "dance" && r < 0.18) {
+  if (kind !== "dance" && r < 0.15) {
     const side = rnd([-1, 1]);
-    return { kind: "dance", y: -4, x: side * between(5, 9), r: -side * between(4, 9), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_DANCE), dur: between(280, 380), ease: "cubic-bezier(.4,0,.2,1)" };
+    return { kind: "dance", y: -3, x: side * between(3, 6), r: -side * between(2, 5), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_DANCE), dur: between(420, 560), ease: "cubic-bezier(.4,0,.2,1)" };
   }
   if (kind === "air" || (kind === "dance" && r < 0.5)) {
-    return { kind: "ground", y: 7, x: 0, r: rnd([-5, 0, 5]), sx: 1.05, sy: 0.92, arms: Math.random() < 0.3 ? rnd(ARM_AIR) : rnd(ARM_GROUND), legs: rnd(LEG_GROUND), dur: between(260, 340), ease: "cubic-bezier(.5,0,.9,.55)" };
+    return { kind: "ground", y: 5, x: 0, r: rnd([-3, 0, 3]), sx: 1.03, sy: 0.95, arms: Math.random() < 0.3 ? rnd(ARM_AIR) : rnd(ARM_GROUND), legs: rnd(LEG_GROUND), dur: between(380, 480), ease: "cubic-bezier(.5,0,.9,.55)" };
   }
-  return { kind: "air", y: -between(22, 36), x: between(-4, 4), r: between(-9, 9), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_AIR), dur: between(340, 470), ease: "cubic-bezier(.1,.7,.3,1)" };
+  return { kind: "air", y: -between(11, 19), x: between(-3, 3), r: between(-5, 5), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_AIR), dur: between(480, 620), ease: "cubic-bezier(.1,.7,.3,1)" };
 }
 const POSE0 = { kind: "ground", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: ARM_AIR[0], legs: LEG_GROUND[2], dur: 300, ease: "ease-out" };
-function PodFig({ head, big, color }) {
+function PodFig({ head, big, color, animate }) {
   const [pose, setPose] = useState(POSE0);
   useEffect(() => {
+    if (!animate) { setPose(POSE0); return undefined; }
     if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
     let t; let kind = "ground"; let dead = false;
     const step = () => {
@@ -102,7 +103,7 @@ function PodFig({ head, big, color }) {
     };
     t = setTimeout(step, between(0, 700));
     return () => { dead = true; clearTimeout(t); };
-  }, []);
+  }, [animate]);
   const [ual, fal, uar, far] = pose.arms; const [thl, shl, thr, shr] = pose.legs;
   const st = {
     color: color || undefined,
@@ -204,22 +205,32 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
     );
   };
   // Siegerpodest: Plaetze 1-3 als Podest (2 links, 1 Mitte erhoeht, 3 rechts), Rest darunter kompakt
+  const [podAnim, setPodAnim] = useState(getPodiumAnim);
+  const togglePodAnim = () => { const v = !podAnim; setPodAnim(v); storePodiumAnim(v); };
   const podium = !!medals && !showNearby && rows.length >= 3;
   const podiumVal = (r) => (cols ? colVal(r, sortId ?? cols[0].id) : valOf(r));
   const podiumNode = podium && (
+    <div className="lb-podium-wrap">
+      <button type="button" className={"lb-pod-toggle" + (podAnim ? " on" : "")} onClick={togglePodAnim} aria-pressed={podAnim}
+        title={podAnim ? t("Podest-Animation ausschalten") : t("Podest-Animation einschalten")} aria-label={podAnim ? t("Podest-Animation ausschalten") : t("Podest-Animation einschalten")}>
+        <Trophy size={15} />
+      </button>
     <div className="lb-podium">
       {[1, 0, 2].map((i) => {
         const r = rows[i]; const name = nameOf(r);
         return (
           <button key={name} type="button" className={"lb-pod lb-pod-" + (i + 1) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
-            <span className="lb-confetti" aria-hidden="true">
-              {Array.from({ length: 9 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
-            </span>
-            <PodFig color={colorOf(name)} big={i === 0} head={<Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />} />
+            {podAnim && (
+              <span className="lb-confetti" aria-hidden="true">
+                {Array.from({ length: 7 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
+              </span>
+            )}
+            <PodFig animate={podAnim} color={colorOf(name)} big={i === 0} head={<Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />} />
             <span className="lb-pod-step"><Emoji e={MEDAL_EMOJI[i]} /><span className="lb-pod-name">{name}</span><span className="lb-pod-val">{podiumVal(r)}</span></span>
           </button>
         );
       })}
+    </div>
     </div>
   );
   const listRows = podium ? visible.slice(3 - sliceStart) : visible;
