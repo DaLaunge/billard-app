@@ -139,6 +139,26 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
       </div>
     );
   };
+  // Siegerpodest: Plaetze 1-3 als Podest (2 links, 1 Mitte erhoeht, 3 rechts), Rest darunter kompakt
+  const podium = !!medals && !showNearby && rows.length >= 3;
+  const podiumVal = (r) => (cols ? colVal(r, sortId ?? cols[0].id) : valOf(r));
+  const podiumNode = podium && (
+    <div className="lb-podium">
+      {[1, 0, 2].map((i) => {
+        const r = rows[i]; const name = nameOf(r);
+        return (
+          <button key={name} type="button" className={"lb-pod lb-pod-" + (i + 1) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
+            <span className="lb-pod-medal"><Emoji e={MEDAL_EMOJI[i]} /></span>
+            <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
+            <span className="lb-pod-name">{name}</span>
+            <span className="lb-pod-val">{podiumVal(r)}</span>
+            <span className="lb-pod-step"><b>{i + 1}</b></span>
+          </button>
+        );
+      })}
+    </div>
+  );
+  const listRows = podium ? visible.slice(3 - sliceStart) : visible;
   return (
     <>
       {cols && (
@@ -151,9 +171,10 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
       )}
       {myIndex < 0 && rows.length > 0 && <p className="stat-my-rank hint">{t("Du bist in dieser Liste nicht vertreten.")}</p>}
       {visible.length === 0 && <p className="hint">{emptyText || t("Noch keine Daten.")}</p>}
+      {podiumNode}
       {asCards ? (
-        <div className="stat-cards">{visible.map((r, i) => row(r, sliceStart + i))}</div>
-      ) : visible.map((r, i) => row(r, sliceStart + i))}
+        <div className="stat-cards">{listRows.map((r, i) => row(r, sliceStart + (podium ? 3 : 0) + i))}</div>
+      ) : listRows.map((r, i) => row(r, sliceStart + (podium ? 3 : 0) + i))}
       {pinMyRow && (
         <>
           <div className="stat-row-sep">···</div>
