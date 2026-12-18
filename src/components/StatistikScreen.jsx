@@ -89,16 +89,46 @@ function nextPose(kind) {
   }
   return { kind: "air", y: -between(11, 19), x: between(-3, 3), r: between(-5, 5), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_AIR), dur: between(480, 620), ease: "cubic-bezier(.1,.7,.3,1)" };
 }
+// Tanz-Routinen ohne Springen: je eine Folge von Posen, die Reihenfolge der Routinen ist zufaellig
+const B = (o) => ({ kind: "dance", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: [12, 6, 12, 6], legs: [6, -4, 6, -4], dur: 260, ease: "cubic-bezier(.4,0,.2,1)", ...o });
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const ROUTINES = [
+  () => { const o = []; let k = "ground"; for (let i = 0; i < 4; i += 1) { const q = nextPose(k); k = q.kind; o.push(q); } return o; },
+  // Irischer Stepptanz: Arme steif am Koerper, Beine kicken schnell im Wechsel, Oberkoerper ruhig
+  () => rep(10, (i) => B({ arms: [6, 0, 6, 0], legs: i % 2 ? [4, -4, 38, -85] : [38, -85, 4, -4], y: i % 4 === 3 ? -5 : -2, r: i % 2 ? 1.5 : -1.5, dur: between(150, 190), ease: "cubic-bezier(.3,1.3,.5,1)" })),
+  // Welle: Arme schwingen abwechselnd ueber den Kopf, Oberkoerper pendelt
+  () => rep(6, (i) => B({ arms: i % 2 ? [165, 5, 70, -30] : [70, -30, 165, 5], x: i % 2 ? 6 : -6, r: i % 2 ? 5 : -5, legs: i % 2 ? [14, -20, 4, -4] : [4, -4, 14, -20], dur: between(420, 520) })),
+  // Disco: ein Arm zeigt nach oben, die andere Hand an der Huefte, Hueftschwung
+  () => rep(6, (i) => B({ arms: i % 2 ? [170, 0, 40, -110] : [40, -110, 170, 0], x: i % 2 ? 5 : -5, r: i % 2 ? -7 : 7, legs: i % 2 ? [14, -10, 2, -2] : [2, -2, 14, -10], dur: between(430, 520) })),
+  // Roboter: rechtwinklige Arme, ruckartige Wechsel
+  () => rep(6, (i) => B({ arms: [[90, 90, 90, 90], [90, -90, 90, -90], [45, 90, 135, -90], [135, -90, 45, 90]][i % 4], legs: [6, -4, 6, -4], r: 0, dur: between(260, 320), ease: "cubic-bezier(.8,0,.2,1)" })),
+  // Hueftschwung / Polonaise: seitlich pendeln, Arme locker, Beine treten im Takt
+  () => rep(6, (i) => B({ arms: i % 2 ? [55, 25, 20, 10] : [20, 10, 55, 25], x: i % 2 ? 8 : -8, r: i % 2 ? 8 : -8, legs: i % 2 ? [20, -40, 3, -3] : [3, -3, 20, -40], dur: between(380, 460) })),
+  // Verbeugung: tief runter, dann Arme hoch zum Dank
+  () => [B({ y: 9, sy: 0.82, sx: 1.06, arms: [30, 10, 30, 10], legs: [14, -30, 14, -30], dur: 520 }), B({ y: 9, sy: 0.82, sx: 1.06, arms: [30, 10, 30, 10], legs: [14, -30, 14, -30], dur: 300 }), B({ arms: [170, 5, 170, 5], dur: 480 })],
+  // Klatschen ueber dem Kopf
+  () => rep(8, (i) => B({ arms: i % 2 ? [176, 2, 176, 2] : [150, 12, 150, 12], legs: [6, -6, 6, -6], y: i % 2 ? -2 : 0, dur: between(180, 230) })),
+  // Muskelmann: Bizeps zeigen, leicht wackeln
+  () => rep(5, (i) => B({ arms: [90, 85, 90, 85], legs: [14, -8, 14, -8], r: i % 2 ? 3 : -3, sy: i % 2 ? 0.97 : 1, dur: between(380, 480) })),
+  // Twist: schnelles Wackeln, Fauste seitlich
+  () => rep(8, (i) => B({ arms: [60, 80, 60, 80], legs: [10, -20, 10, -20], r: i % 2 ? 8 : -8, x: i % 2 ? 3 : -3, dur: between(170, 220) })),
+  // Luftgitarre: eine Hand am Hals, die andere schrubbt
+  () => rep(8, (i) => B({ arms: [75, -30, i % 2 ? 25 : 60, i % 2 ? 20 : 5], legs: [14, -30, 14, -30], r: -6, y: i % 2 ? 1 : 3, dur: between(190, 240) })),
+];
 const POSE0 = { kind: "ground", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: ARM_AIR[0], legs: LEG_GROUND[2], dur: 300, ease: "ease-out" };
 function PodFig({ head, big, color, animate }) {
   const [pose, setPose] = useState(POSE0);
   useEffect(() => {
     if (!animate) { setPose(POSE0); return undefined; }
     if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let t; let kind = "ground"; let dead = false;
+    let t; let dead = false; let queue = []; let last = -1;
     const step = () => {
       if (dead) return;
-      const np = nextPose(kind); kind = np.kind; setPose(np);
+      if (!queue.length) {
+        let n = last; while (n === last) n = Math.floor(Math.random() * ROUTINES.length);
+        last = n; queue = ROUTINES[n]();
+      }
+      const np = queue.shift(); setPose(np);
       t = setTimeout(step, np.dur + 20);
     };
     t = setTimeout(step, between(0, 700));
