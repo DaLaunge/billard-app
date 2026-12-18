@@ -153,12 +153,14 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
             </span>
             <span className="lb-fig" aria-hidden="true">
               <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
-              <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+              <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="30" y1="0" x2="30" y2="30" />
-                <g transform="translate(30 6)"><g className="lb-arm lb-arm-l"><line x1="0" y1="0" x2="-17" y2="-12" /></g></g>
-                <g transform="translate(30 6)"><g className="lb-arm lb-arm-r"><line x1="0" y1="0" x2="17" y2="-12" /></g></g>
-                <g transform="translate(30 30)"><g className="lb-leg lb-leg-l"><line x1="0" y1="0" x2="-11" y2="24" /></g></g>
-                <g transform="translate(30 30)"><g className="lb-leg lb-leg-r"><line x1="0" y1="0" x2="11" y2="24" /></g></g>
+                {[["l", 1], ["r", -1]].map(([sd]) => (
+                  <g key={sd}>
+                    <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="11" /><circle cx="0" cy="12" r="2.4" fill="currentColor" stroke="none" /></g></g></g></g>
+                    <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="13" /></g></g></g></g>
+                  </g>
+                ))}
               </svg>
             </span>
             <span className="lb-pod-name">{name}</span>
