@@ -149,7 +149,16 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
         return (
           <button key={name} type="button" className={"lb-pod lb-pod-" + (i + 1) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
             <span className="lb-pod-medal"><Emoji e={MEDAL_EMOJI[i]} /></span>
-            <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
+            <span className="lb-fig" aria-hidden="true">
+              <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
+              <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+                <line x1="30" y1="0" x2="30" y2="30" />
+                <g transform="translate(30 6)"><g className="lb-arm lb-arm-l"><line x1="0" y1="0" x2="-17" y2="-12" /></g></g>
+                <g transform="translate(30 6)"><g className="lb-arm lb-arm-r"><line x1="0" y1="0" x2="17" y2="-12" /></g></g>
+                <g transform="translate(30 30)"><g className="lb-leg lb-leg-l"><line x1="0" y1="0" x2="-11" y2="24" /></g></g>
+                <g transform="translate(30 30)"><g className="lb-leg lb-leg-r"><line x1="0" y1="0" x2="11" y2="24" /></g></g>
+              </svg>
+            </span>
             <span className="lb-pod-name">{name}</span>
             <span className="lb-pod-val">{podiumVal(r)}</span>
             <span className="lb-pod-step"><b>{i + 1}</b></span>
