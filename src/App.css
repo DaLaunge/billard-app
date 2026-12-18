@@ -4869,3 +4869,41 @@ span.ws-b-av { cursor: default; }
   @keyframes lb-kick-l2 { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-45deg); } }
   @keyframes lb-kick-r2 { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(45deg); } }
 }
+
+/* 449.11: jeder der Top 3 hat seine eigene Choreografie */
+@media (prefers-reduced-motion: no-preference) {
+  /* Platz 1: grosse Streckspruenge, beide Arme hoch (wie bisher) */
+  /* Platz 2: Tanz - seitliches Wippen, ein Arm oben, der andere schwenkt, Beine im Takt */
+  .lb-pod-2 .lb-fig { animation: lb-dance 1s ease-in-out infinite; animation-delay: 0s; }
+  .lb-pod-2 .lb-arm-l { animation: lb-arm-up 1s ease-in-out infinite; }
+  .lb-pod-2 .lb-arm-r { animation: lb-arm-wave .25s ease-in-out infinite alternate; }
+  .lb-pod-2 .lb-leg-l { animation: lb-step-l 1s ease-in-out infinite; }
+  .lb-pod-2 .lb-leg-r { animation: lb-step-r 1s ease-in-out infinite; }
+  /* Platz 3: Salto - Anlauf, Rueckwaertsrolle in der Luft, Landung mit Armen hoch */
+  .lb-pod-3 .lb-fig { animation: lb-flip 1.6s ease-in-out infinite; animation-delay: 0s; }
+  .lb-pod-3 .lb-arm-l, .lb-pod-3 .lb-arm-r { animation: lb-tuck 1.6s ease-in-out infinite; }
+  .lb-pod-3 .lb-arm-r { animation-name: lb-tuck-r; }
+  .lb-pod-3 .lb-leg-l, .lb-pod-3 .lb-leg-r { animation: lb-tuck-leg 1.6s ease-in-out infinite; }
+  .lb-pod-3 .lb-leg-r { animation-name: lb-tuck-leg-r; }
+  @keyframes lb-dance {
+    0%, 100% { transform: translate(-9px, 0) rotate(-8deg); }
+    25% { transform: translate(0, -9px) rotate(0); }
+    50% { transform: translate(9px, 0) rotate(8deg); }
+    75% { transform: translate(0, -9px) rotate(0); }
+  }
+  @keyframes lb-arm-up { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-10deg); } }
+  @keyframes lb-arm-wave { from { transform: rotate(-70deg); } to { transform: rotate(-20deg); } }
+  @keyframes lb-step-l { 0%, 50%, 100% { transform: rotate(0); } 25% { transform: rotate(-35deg); } }
+  @keyframes lb-step-r { 0%, 25%, 100% { transform: rotate(0); } 75% { transform: rotate(35deg); } }
+  @keyframes lb-flip {
+    0%, 15% { transform: translateY(0) rotate(0); }
+    45% { transform: translateY(-34px) rotate(-180deg); }
+    70% { transform: translateY(0) rotate(-360deg); }
+    78% { transform: translateY(2px) scale(1.05, .93) rotate(-360deg); }
+    100% { transform: translateY(0) rotate(-360deg); }
+  }
+  @keyframes lb-tuck { 0%, 15%, 70%, 100% { transform: rotate(0); } 45% { transform: rotate(150deg); } 85% { transform: rotate(40deg); } }
+  @keyframes lb-tuck-r { 0%, 15%, 70%, 100% { transform: rotate(0); } 45% { transform: rotate(-150deg); } 85% { transform: rotate(-40deg); } }
+  @keyframes lb-tuck-leg { 0%, 15%, 70%, 100% { transform: rotate(0); } 45% { transform: rotate(-55deg); } }
+  @keyframes lb-tuck-leg-r { 0%, 15%, 70%, 100% { transform: rotate(0); } 45% { transform: rotate(55deg); } }
+}
