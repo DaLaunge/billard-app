@@ -148,7 +148,9 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
         const r = rows[i]; const name = nameOf(r);
         return (
           <button key={name} type="button" className={"lb-pod lb-pod-" + (i + 1) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
-            <span className="lb-pod-medal"><Emoji e={MEDAL_EMOJI[i]} /></span>
+            <span className="lb-confetti" aria-hidden="true">
+              {Array.from({ length: 9 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
+            </span>
             <span className="lb-fig" aria-hidden="true">
               <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
               <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
@@ -161,7 +163,7 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
             </span>
             <span className="lb-pod-name">{name}</span>
             <span className="lb-pod-val">{podiumVal(r)}</span>
-            <span className="lb-pod-step"><b>{i + 1}</b></span>
+            <span className="lb-pod-step"><Emoji e={MEDAL_EMOJI[i]} /></span>
           </button>
         );
       })}

@@ -4832,3 +4832,40 @@ span.ws-b-av { cursor: default; }
   @keyframes lb-kick-l { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
   @keyframes lb-kick-r { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(28deg); } }
 }
+
+/* 449.10: Medaille auf der Stufe, ausgelassener Jubel, Konfetti */
+.lb-pod { position: relative; }
+.lb-pod-step { font-size: 30px; }
+.lb-pod-1 .lb-pod-step { font-size: 36px; }
+.lb-confetti { position: absolute; left: 0; right: 0; top: 0; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.lb-confetti i { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .lb-confetti i { display: block; position: absolute; top: 0; left: calc(8% + var(--k) * 10%); width: 6px; height: 10px; border-radius: 1px; opacity: 0;
+    background: hsl(calc(var(--k) * 41deg), 85%, 60%); animation: lb-fall 1.8s linear infinite; animation-delay: calc(var(--k) * -.2s); }
+  .lb-confetti i:nth-child(even) { width: 8px; height: 5px; border-radius: 50%; animation-duration: 2.2s; }
+  .lb-pod-2 .lb-confetti i { animation-delay: calc(var(--k) * -.23s - .4s); }
+  .lb-pod-3 .lb-confetti i { animation-delay: calc(var(--k) * -.17s - .8s); }
+  @keyframes lb-fall {
+    0% { transform: translateY(-6px) rotate(0) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(150px) rotate(560deg) translateX(14px); opacity: 0; }
+  }
+  .lb-fig { animation: lb-jump2 .8s cubic-bezier(.3,.7,.4,1) infinite; transform-origin: 50% 100%; }
+  .lb-pod-1 .lb-fig { animation-duration: .7s; }
+  .lb-arm-l { animation: lb-cheer-l2 .3s ease-in-out infinite alternate; }
+  .lb-arm-r { animation: lb-cheer-r2 .3s ease-in-out infinite alternate; }
+  .lb-leg-l { animation: lb-kick-l2 .8s ease-in-out infinite; }
+  .lb-leg-r { animation: lb-kick-r2 .8s ease-in-out infinite; }
+  .lb-pod-1 .lb-leg-l, .lb-pod-1 .lb-leg-r { animation-duration: .7s; }
+  @keyframes lb-jump2 {
+    0% { transform: translateY(0) scale(1.04, .94) rotate(-4deg); }
+    25% { transform: translateY(-14px) scale(.97, 1.05) rotate(5deg); }
+    50% { transform: translateY(-30px) rotate(-6deg); }
+    75% { transform: translateY(-14px) rotate(5deg); }
+    100% { transform: translateY(0) scale(1.04, .94) rotate(-4deg); }
+  }
+  @keyframes lb-cheer-l2 { from { transform: rotate(-30deg); } to { transform: rotate(50deg); } }
+  @keyframes lb-cheer-r2 { from { transform: rotate(30deg); } to { transform: rotate(-50deg); } }
+  @keyframes lb-kick-l2 { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-45deg); } }
+  @keyframes lb-kick-r2 { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(45deg); } }
+}
