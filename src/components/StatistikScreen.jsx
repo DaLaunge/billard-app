@@ -82,14 +82,17 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   const visible = showNearby ? rows.slice(sliceStart, myIndex + 3) : rows.slice(0, limit);
   const pinMyRow = !showNearby && myIndex >= limit;
   const rest = showNearby ? 0 : rows.length - limit;
+  // Top 3 groesser, Plaetze 4+ etwas kleiner (nur in Listen mit Medaillen)
+  const tier = (rank) => (!medals ? "" : rank < 3 ? " top" : " low");
+  const ballSize = (rank) => (!medals ? 34 : rank < 3 ? 46 : 28);
   const card = (r, rank) => {
     const name = nameOf(r);
     const canDuel = onChallenge && challengeable?.(name);
     const btn = (
-      <button key={name} type="button" className={"stat-card-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
+      <button key={name} type="button" className={"stat-card-row as-btn" + tier(rank) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
         <span className="scr-head">
           <span className="medal">{medals && rank < 3 ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
-          <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
+          <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={ballSize(rank)} />
           <span className="stat-name">{name}</span>
           <NickClubTag nickname={name} />
           {extra && <span className="stat-decay-slot">{extra(r)}</span>}
@@ -115,9 +118,9 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
     const name = nameOf(r);
     const canDuel = onChallenge && challengeable?.(name);
     const btn = (
-      <button key={name} className={"stat-row as-btn" + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
+      <button key={name} className={"stat-row as-btn" + tier(rank) + (name === me?.nickname ? " mine" : "")} onClick={() => onOpenProfile(name)}>
         <span className="medal">{medals && rank < 3 ? <Emoji e={MEDAL_EMOJI[rank]} /> : `${rank + 1}.`}</span>
-        <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={34} />
+        <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={ballSize(rank)} />
         <span className="stat-name">{name}</span>
         <NickClubTag nickname={name} />
         {cols
