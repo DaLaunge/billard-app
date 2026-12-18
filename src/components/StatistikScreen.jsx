@@ -66,25 +66,65 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // view (448.1/448.2, NUR neues Layout, Nutzer: Tabellen unuebersichtlich): "cards" zeigt jede Zeile als eigene Karte mit allen Spalten
 // als beschriftete Werte (+ cardExtra, z. B. Spiele; ohne Spalten der eine Wert mit cardLabel). Die Wahl steht global in den
 // Einstellungen (getListView in lib/uiPrefs.js), Standard sind Karten.
-// Jubelndes Stichmaennchen (Podest): Kopf = Avatar; nach jedem Durchlauf wechselt die Bewegung zufaellig
-const POD_MOVES = 5;
-function PodFig({ rank, head, big }) {
-  const [mv, setMv] = useState(rank);
-  const next = (e) => {
-    if (e.target !== e.currentTarget) return;
-    if (Math.random() < 0.65) setMv((m) => { let n = m; while (n === m) n = 1 + Math.floor(Math.random() * POD_MOVES); return n; });
+// Jubelndes Figuerchen (Podest): Kopf = Avatar, Koerperfarbe = gewaehlte Avatarfarbe.
+// Bewegung = zufaellige Folge von Posen (Anlauf/Hocke -> Sprung -> Landung, ab und zu Tanzschritt); CSS-Transitions
+// ueberblenden die Posen, daher gibt es keinen Sprung beim Wechsel. Winkel: linke Seite, rechts wird gespiegelt.
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+const between = (a, b) => a + Math.random() * (b - a);
+// [Oberarm links, Unterarm links, Oberarm rechts, Unterarm rechts]
+const ARM_AIR = [[172, 4, 172, 4], [140, 10, 140, 10], [172, -4, 45, -105], [45, -105, 172, -4], [120, 70, 120, 70], [90, 85, 90, 85], [105, 5, 105, 5], [165, -25, 120, 60], [150, 40, 175, 0]];
+const ARM_GROUND = [[25, 8, 25, 8], [40, -30, 40, -30], [60, 5, 60, 5], [20, 20, 55, -20]];
+// [Oberschenkel l, Unterschenkel l, Oberschenkel r, Unterschenkel r]
+const LEG_GROUND = [[12, -30, 12, -30], [20, -55, 20, -55], [8, -6, 8, -6], [16, -40, 10, -20]];
+const LEG_AIR = [[30, -85, 30, -85], [26, -12, 26, -12], [34, -60, 6, 10], [18, -20, 40, -90], [22, -50, 22, -50]];
+const LEG_DANCE = [[22, -75, 5, -6], [5, -6, 22, -75], [18, -30, 18, 6]];
+function nextPose(kind) {
+  const r = Math.random();
+  if (kind !== "dance" && r < 0.18) {
+    const side = rnd([-1, 1]);
+    return { kind: "dance", y: -4, x: side * between(5, 9), r: -side * between(4, 9), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_DANCE), dur: between(280, 380), ease: "cubic-bezier(.4,0,.2,1)" };
+  }
+  if (kind === "air" || (kind === "dance" && r < 0.5)) {
+    return { kind: "ground", y: 7, x: 0, r: rnd([-5, 0, 5]), sx: 1.05, sy: 0.92, arms: Math.random() < 0.3 ? rnd(ARM_AIR) : rnd(ARM_GROUND), legs: rnd(LEG_GROUND), dur: between(260, 340), ease: "cubic-bezier(.5,0,.9,.55)" };
+  }
+  return { kind: "air", y: -between(22, 36), x: between(-4, 4), r: between(-9, 9), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_AIR), dur: between(340, 470), ease: "cubic-bezier(.1,.7,.3,1)" };
+}
+const POSE0 = { kind: "ground", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: ARM_AIR[0], legs: LEG_GROUND[2], dur: 300, ease: "ease-out" };
+function PodFig({ head, big, color }) {
+  const [pose, setPose] = useState(POSE0);
+  useEffect(() => {
+    if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let t; let kind = "ground"; let dead = false;
+    const step = () => {
+      if (dead) return;
+      const np = nextPose(kind); kind = np.kind; setPose(np);
+      t = setTimeout(step, np.dur + 20);
+    };
+    t = setTimeout(step, between(0, 700));
+    return () => { dead = true; clearTimeout(t); };
+  }, []);
+  const [ual, fal, uar, far] = pose.arms; const [thl, shl, thr, shr] = pose.legs;
+  const st = {
+    color: color || undefined,
+    "--dur": pose.dur + "ms", "--ease": pose.ease,
+    "--bx": pose.x + "px", "--by": pose.y + "px", "--br": pose.r + "deg", "--sx": pose.sx, "--sy": pose.sy,
+    "--ua-l": ual + "deg", "--fa-l": fal + "deg", "--ua-r": -uar + "deg", "--fa-r": -far + "deg",
+    "--th-l": thl + "deg", "--sh-l": shl + "deg", "--th-r": -thr + "deg", "--sh-r": -shr + "deg",
   };
   return (
-    <span className={"lb-fig lb-m" + mv} aria-hidden="true" onAnimationIteration={next}>
+    <span className="lb-fig" aria-hidden="true" style={st}>
       {head}
-      <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" style={big ? { width: 72, height: 84 } : undefined}>
-        <line x1="30" y1="0" x2="30" y2="30" />
-        {["l", "r"].map((sd) => (
-          <g key={sd}>
-            <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="11" /><circle cx="0" cy="12" r="2.4" fill="currentColor" stroke="none" /></g></g></g></g>
-            <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="13" /></g></g></g></g>
-          </g>
-        ))}
+      <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" style={big ? { width: 72, height: 84 } : undefined}>
+        <path d="M22 3 Q30 -1 38 3 L36.5 29 Q30 33 23.5 29 Z" fill="currentColor" strokeWidth="2" />
+        {["l", "r"].map((sd) => {
+          const f = sd === "l" ? -1 : 1;
+          return (
+            <g key={sd}>
+              <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="10" strokeWidth="4.5" /><circle cx="0" cy="11.5" r="3.2" fill="currentColor" stroke="none" /></g></g></g></g>
+              <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="12" strokeWidth="4.5" /><line x1="0" y1="13" x2={f * 5.5} y2="13" strokeWidth="4.5" /></g></g></g></g>
+            </g>
+          );
+        })}
       </svg>
     </span>
   );
@@ -175,7 +215,7 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
             <span className="lb-confetti" aria-hidden="true">
               {Array.from({ length: 9 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
             </span>
-            <PodFig rank={i + 1} big={i === 0} head={<Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />} />
+            <PodFig color={colorOf(name)} big={i === 0} head={<Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />} />
             <span className="lb-pod-step"><Emoji e={MEDAL_EMOJI[i]} /><span className="lb-pod-name">{name}</span><span className="lb-pod-val">{podiumVal(r)}</span></span>
           </button>
         );
