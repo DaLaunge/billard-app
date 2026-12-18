@@ -4781,3 +4781,18 @@ span.ws-b-av { cursor: default; }
 .match-card .mc-score { display: flex; align-items: center; gap: 3px; font-size: calc(22px * var(--fs, 1)); font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: 10px; background: var(--felt-2); }
 .match-card .mc-score .m-win { color: var(--win); }
 .match-card .mc-colon { opacity: .6; }
+
+/* Rangliste: Top 3 groesser, Plaetze 4+ kleiner (Nutzerwunsch 449.x) */
+.stat-row.top { padding: 12px 0; font-size: calc(17px * var(--fs, 1)); font-weight: 700; }
+.stat-row.top .medal { width: 30px; font-size: 1.35em; }
+.stat-row.low { padding: 4px 0; font-size: calc(12.5px * var(--fs, 1)); }
+.stat-row.low .medal { font-size: .95em; }
+.stat-card-row.top { padding: 14px 14px; }
+.stat-card-row.top .scr-head .stat-name { font-size: calc(18px * var(--fs, 1)); }
+.stat-card-row.top .medal { font-size: 1.5em; width: 32px; }
+.stat-card-row.top .scr-val b { font-size: calc(19px * var(--fs, 1)); }
+.stat-card-row.low { padding: 6px 10px; gap: 4px; }
+.stat-card-row.low .scr-head .stat-name { font-size: calc(13px * var(--fs, 1)); }
+.stat-card-row.low .scr-val { padding: 3px 2px; }
+.stat-card-row.low .scr-val b { font-size: calc(13px * var(--fs, 1)); }
+.stat-card-row.low .scr-val small { font-size: calc(10px * var(--fs, 1)); }
