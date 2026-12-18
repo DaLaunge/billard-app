@@ -4811,17 +4811,22 @@ span.ws-b-av { cursor: default; }
 .lb-pod-3 .lb-pod-step { height: 38px; background: var(--medal-3); }
 .lb-pod.mine .lb-pod-name { color: var(--accent); }
 
-/* Stichmaennchen auf dem Podest (449.12): Kopf = Avatar, Gelenke an Ellbogen und Knie, Formel-1-Jubel */
-.lb-fig { display: flex; flex-direction: column; align-items: center; color: var(--ivory); position: relative; z-index: 1; transform-origin: 50% 100%; }
+/* Figuerchen auf dem Podest (449.14): Posen per JS (zufaellig), CSS blendet zwischen den Posen ueber */
+.lb-fig { display: flex; flex-direction: column; align-items: center; color: var(--ivory); position: relative; z-index: 1; transform-origin: 50% 100%;
+  transform: translate(var(--bx, 0), var(--by, 0)) rotate(var(--br, 0deg)) scale(var(--sx, 1), var(--sy, 1));
+  filter: drop-shadow(0 0 1.5px rgba(255,255,255,.55)) drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .lb-fig-body { display: block; overflow: visible; margin-top: -2px; }
 .lb-pod { position: relative; }
 .lb-confetti { position: absolute; left: 0; right: 0; top: 0; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
 .lb-confetti i { display: none; }
-/* Ruhestellung: Arme locker seitlich, Beine leicht gespreizt */
-.lb-ua-l { transform: rotate(155deg); } .lb-ua-r { transform: rotate(-155deg); }
-.lb-fa-l { transform: rotate(20deg); } .lb-fa-r { transform: rotate(-20deg); }
-.lb-th-l { transform: rotate(8deg); } .lb-th-r { transform: rotate(-8deg); }
+.lb-ua-l { transform: rotate(var(--ua-l, 160deg)); } .lb-ua-r { transform: rotate(var(--ua-r, -160deg)); }
+.lb-fa-l { transform: rotate(var(--fa-l, 5deg)); } .lb-fa-r { transform: rotate(var(--fa-r, -5deg)); }
+.lb-th-l { transform: rotate(var(--th-l, 8deg)); } .lb-th-r { transform: rotate(var(--th-r, -8deg)); }
+.lb-sh-l { transform: rotate(var(--sh-l, -5deg)); } .lb-sh-r { transform: rotate(var(--sh-r, 5deg)); }
 @media (prefers-reduced-motion: no-preference) {
+  .lb-fig { transition: transform var(--dur, .3s) var(--ease, ease-in-out); }
+  .lb-ua, .lb-th { transition: transform calc(var(--dur, .3s) * 1.1) cubic-bezier(.3, 1.35, .5, 1); }
+  .lb-fa, .lb-sh { transition: transform calc(var(--dur, .3s) * 1.15) cubic-bezier(.3, 1.5, .5, 1) .04s; }
   .lb-confetti i { display: block; position: absolute; top: 0; left: calc(8% + var(--k) * 10%); width: 6px; height: 10px; border-radius: 1px; opacity: 0;
     background: hsl(calc(var(--k) * 41deg), 85%, 60%); animation: lb-fall 1.8s linear infinite; animation-delay: calc(var(--k) * -.2s); }
   .lb-confetti i:nth-child(even) { width: 8px; height: 5px; border-radius: 50%; animation-duration: 2.2s; }
@@ -4832,102 +4837,6 @@ span.ws-b-av { cursor: default; }
     10% { opacity: 1; }
     100% { transform: translateY(150px) rotate(560deg) translateX(14px); opacity: 0; }
   }
-  .lb-fig *, .lb-fig { animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-  /* Platz 1: Siegerjubel - Sprung mit gebeugten Knien, beide Fausthochreisser abwechselnd */
-  .lb-m1 { animation-name: lb-p1; animation-duration: .9s; }
-  .lb-m1 .lb-ua-l { animation: lb-p1-ua-l .9s ease-in-out infinite; }
-  .lb-m1 .lb-ua-r { animation: lb-p1-ua-r .9s ease-in-out infinite; }
-  .lb-m1 .lb-fa-l { animation: lb-p1-fa-l .45s ease-in-out infinite alternate; }
-  .lb-m1 .lb-fa-r { animation: lb-p1-fa-r .45s ease-in-out infinite alternate -.22s; }
-  .lb-m1 .lb-th-l { animation: lb-p1-th-l .9s ease-in-out infinite; }
-  .lb-m1 .lb-th-r { animation: lb-p1-th-r .9s ease-in-out infinite; }
-  .lb-m1 .lb-sh-l { animation: lb-p1-sh-l .9s ease-in-out infinite; }
-  .lb-m1 .lb-sh-r { animation: lb-p1-sh-r .9s ease-in-out infinite; }
-  @keyframes lb-p1 { 0%, 100% { transform: translateY(4px) scale(1.03, .94); } 20% { transform: translateY(6px) scale(1.04, .92); } 50% { transform: translateY(-26px); } 80% { transform: translateY(0); } }
-  @keyframes lb-p1-ua-l { 0%, 100% { transform: rotate(125deg); } 50% { transform: rotate(165deg); } }
-  @keyframes lb-p1-ua-r { 0%, 100% { transform: rotate(-125deg); } 50% { transform: rotate(-165deg); } }
-  @keyframes lb-p1-fa-l { from { transform: rotate(10deg); } to { transform: rotate(60deg); } }
-  @keyframes lb-p1-fa-r { from { transform: rotate(-10deg); } to { transform: rotate(-60deg); } }
-  @keyframes lb-p1-th-l { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(10deg); } }
-  @keyframes lb-p1-th-r { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(-10deg); } }
-  @keyframes lb-p1-sh-l { 0%, 100% { transform: rotate(-30deg); } 20% { transform: rotate(-50deg); } 50% { transform: rotate(-70deg); } }
-  @keyframes lb-p1-sh-r { 0%, 100% { transform: rotate(30deg); } 20% { transform: rotate(50deg); } 50% { transform: rotate(70deg); } }
-  /* Platz 2: Faustpumpen im Wechsel (eine Faust ueber dem Kopf, die andere angewinkelt vor der Brust), kleine Huepfer */
-  .lb-m2 { animation: lb-p2 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-ua-l { animation: lb-p2-ua-l 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-ua-r { animation: lb-p2-ua-r 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-fa-l { animation: lb-p2-fa-l 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-fa-r { animation: lb-p2-fa-r 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-th-l { animation: lb-p2-th-l 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-th-r { animation: lb-p2-th-r 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-sh-l { animation: lb-p2-sh-l 1.2s ease-in-out infinite; }
-  .lb-m2 .lb-sh-r { animation: lb-p2-sh-r 1.2s ease-in-out infinite; }
-  @keyframes lb-p2 { 0%, 100% { transform: translateY(3px) rotate(-4deg); } 25% { transform: translateY(-12px) rotate(0); } 50% { transform: translateY(3px) rotate(4deg); } 75% { transform: translateY(-12px) rotate(0); } }
-  @keyframes lb-p2-ua-l { 0%, 50%, 100% { transform: rotate(170deg); } 25% { transform: rotate(175deg); } 60%, 90% { transform: rotate(40deg); } }
-  @keyframes lb-p2-fa-l { 0%, 100% { transform: rotate(5deg); } 25% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } 60%, 90% { transform: rotate(-110deg); } }
-  @keyframes lb-p2-ua-r { 0%, 50%, 100% { transform: rotate(-40deg); } 10%, 40% { transform: rotate(-40deg); } 75% { transform: rotate(-175deg); } }
-  @keyframes lb-p2-fa-r { 0%, 50%, 100% { transform: rotate(110deg); } 75% { transform: rotate(5deg); } }
-  @keyframes lb-p2-th-l { 0%, 50%, 100% { transform: rotate(6deg); } 25% { transform: rotate(14deg); } 75% { transform: rotate(6deg); } }
-  @keyframes lb-p2-th-r { 0%, 50%, 100% { transform: rotate(-6deg); } 75% { transform: rotate(-14deg); } }
-  @keyframes lb-p2-sh-l { 0%, 50%, 100% { transform: rotate(-8deg); } 25% { transform: rotate(-45deg); } }
-  @keyframes lb-p2-sh-r { 0%, 50%, 100% { transform: rotate(8deg); } 75% { transform: rotate(45deg); } }
-  /* Platz 3: Strecksprung mit angezogenen Knien, Arme im V, Landung mit Federn */
-  .lb-m3 { animation: lb-p3 1s cubic-bezier(.3,.7,.4,1) infinite; }
-  .lb-m3 .lb-ua-l { animation: lb-p3-ua-l 1s ease-in-out infinite; }
-  .lb-m3 .lb-ua-r { animation: lb-p3-ua-r 1s ease-in-out infinite; }
-  .lb-m3 .lb-fa-l { animation: lb-p3-fa-l 1s ease-in-out infinite; }
-  .lb-m3 .lb-fa-r { animation: lb-p3-fa-r 1s ease-in-out infinite; }
-  .lb-m3 .lb-th-l { animation: lb-p3-th-l 1s ease-in-out infinite; }
-  .lb-m3 .lb-th-r { animation: lb-p3-th-r 1s ease-in-out infinite; }
-  .lb-m3 .lb-sh-l { animation: lb-p3-sh-l 1s ease-in-out infinite; }
-  .lb-m3 .lb-sh-r { animation: lb-p3-sh-r 1s ease-in-out infinite; }
-  @keyframes lb-p3 { 0%, 100% { transform: translateY(5px) scale(1.05, .9); } 15% { transform: translateY(6px) scale(1.05, .9); } 50% { transform: translateY(-24px); } 85% { transform: translateY(2px); } }
-  @keyframes lb-p3-ua-l { 0%, 100% { transform: rotate(70deg); } 50% { transform: rotate(160deg); } }
-  @keyframes lb-p3-ua-r { 0%, 100% { transform: rotate(-70deg); } 50% { transform: rotate(-160deg); } }
-  @keyframes lb-p3-fa-l { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(15deg); } }
-  @keyframes lb-p3-fa-r { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(-15deg); } }
-  @keyframes lb-p3-th-l { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(32deg); } }
-  @keyframes lb-p3-th-r { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(-32deg); } }
-  @keyframes lb-p3-sh-l { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(-80deg); } }
-  @keyframes lb-p3-sh-r { 0%, 100% { transform: rotate(35deg); } 50% { transform: rotate(80deg); } }
-  /* Bewegung 4: Hampelmann - Arme und Beine oeffnen und schliessen */
-  .lb-m4 { animation: lb-p4 .7s ease-in-out infinite; }
-  .lb-m4 .lb-ua-l { animation: lb-p4-ua-l .7s ease-in-out infinite; }
-  .lb-m4 .lb-ua-r { animation: lb-p4-ua-r .7s ease-in-out infinite; }
-  .lb-m4 .lb-fa-l { animation: lb-p4-fa-l .7s ease-in-out infinite; }
-  .lb-m4 .lb-fa-r { animation: lb-p4-fa-r .7s ease-in-out infinite; }
-  .lb-m4 .lb-th-l { animation: lb-p4-th-l .7s ease-in-out infinite; }
-  .lb-m4 .lb-th-r { animation: lb-p4-th-r .7s ease-in-out infinite; }
-  .lb-m4 .lb-sh-l { animation: lb-p4-sh-l .7s ease-in-out infinite; }
-  .lb-m4 .lb-sh-r { animation: lb-p4-sh-r .7s ease-in-out infinite; }
-  @keyframes lb-p4 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-  @keyframes lb-p4-ua-l { 0%, 100% { transform: rotate(150deg); } 50% { transform: rotate(178deg); } }
-  @keyframes lb-p4-ua-r { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-178deg); } }
-  @keyframes lb-p4-fa-l { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(0); } }
-  @keyframes lb-p4-fa-r { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(0); } }
-  @keyframes lb-p4-th-l { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(26deg); } }
-  @keyframes lb-p4-th-r { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-26deg); } }
-  @keyframes lb-p4-sh-l { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-12deg); } }
-  @keyframes lb-p4-sh-r { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(12deg); } }
-  /* Bewegung 5: in die Knie federn, Arme hoch mit wedelnden Haenden */
-  .lb-m5 { animation: lb-p5 .6s ease-in-out infinite; }
-  .lb-m5 .lb-ua-l { animation: lb-p5-ua-l .6s ease-in-out infinite; }
-  .lb-m5 .lb-ua-r { animation: lb-p5-ua-r .6s ease-in-out infinite; }
-  .lb-m5 .lb-fa-l { animation: lb-p5-fa-l .3s ease-in-out infinite alternate; }
-  .lb-m5 .lb-fa-r { animation: lb-p5-fa-r .3s ease-in-out infinite alternate; }
-  .lb-m5 .lb-th-l { animation: lb-p5-th-l .6s ease-in-out infinite; }
-  .lb-m5 .lb-th-r { animation: lb-p5-th-r .6s ease-in-out infinite; }
-  .lb-m5 .lb-sh-l { animation: lb-p5-sh-l .6s ease-in-out infinite; }
-  .lb-m5 .lb-sh-r { animation: lb-p5-sh-r .6s ease-in-out infinite; }
-  @keyframes lb-p5 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px) scale(1.03, .94); } }
-  @keyframes lb-p5-ua-l { 0%, 100% { transform: rotate(168deg); } 50% { transform: rotate(150deg); } }
-  @keyframes lb-p5-ua-r { 0%, 100% { transform: rotate(-168deg); } 50% { transform: rotate(-150deg); } }
-  @keyframes lb-p5-fa-l { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
-  @keyframes lb-p5-fa-r { from { transform: rotate(12deg); } to { transform: rotate(-14deg); } }
-  @keyframes lb-p5-th-l { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(24deg); } }
-  @keyframes lb-p5-th-r { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-24deg); } }
-  @keyframes lb-p5-sh-l { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-50deg); } }
-  @keyframes lb-p5-sh-r { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(50deg); } }
 }
 
 /* Namen und Punkte stehen IN den Stockerln (449.13) */
