@@ -66,6 +66,30 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // view (448.1/448.2, NUR neues Layout, Nutzer: Tabellen unuebersichtlich): "cards" zeigt jede Zeile als eigene Karte mit allen Spalten
 // als beschriftete Werte (+ cardExtra, z. B. Spiele; ohne Spalten der eine Wert mit cardLabel). Die Wahl steht global in den
 // Einstellungen (getListView in lib/uiPrefs.js), Standard sind Karten.
+// Jubelndes Stichmaennchen (Podest): Kopf = Avatar; nach jedem Durchlauf wechselt die Bewegung zufaellig
+const POD_MOVES = 5;
+function PodFig({ rank, head, big }) {
+  const [mv, setMv] = useState(rank);
+  const next = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (Math.random() < 0.65) setMv((m) => { let n = m; while (n === m) n = 1 + Math.floor(Math.random() * POD_MOVES); return n; });
+  };
+  return (
+    <span className={"lb-fig lb-m" + mv} aria-hidden="true" onAnimationIteration={next}>
+      {head}
+      <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" style={big ? { width: 72, height: 84 } : undefined}>
+        <line x1="30" y1="0" x2="30" y2="30" />
+        {["l", "r"].map((sd) => (
+          <g key={sd}>
+            <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="11" /><circle cx="0" cy="12" r="2.4" fill="currentColor" stroke="none" /></g></g></g></g>
+            <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="13" /></g></g></g></g>
+          </g>
+        ))}
+      </svg>
+    </span>
+  );
+}
+
 function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
   const asCards = view === "cards";
   const cardVals = [
@@ -151,21 +175,8 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
             <span className="lb-confetti" aria-hidden="true">
               {Array.from({ length: 9 }, (_, k) => <i key={k} style={{ "--k": k }} />)}
             </span>
-            <span className="lb-fig" aria-hidden="true">
-              <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />
-              <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="30" y1="0" x2="30" y2="30" />
-                {[["l", 1], ["r", -1]].map(([sd]) => (
-                  <g key={sd}>
-                    <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="11" /><circle cx="0" cy="12" r="2.4" fill="currentColor" stroke="none" /></g></g></g></g>
-                    <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="13" /></g></g></g></g>
-                  </g>
-                ))}
-              </svg>
-            </span>
-            <span className="lb-pod-name">{name}</span>
-            <span className="lb-pod-val">{podiumVal(r)}</span>
-            <span className="lb-pod-step"><Emoji e={MEDAL_EMOJI[i]} /></span>
+            <PodFig rank={i + 1} big={i === 0} head={<Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={i === 0 ? 64 : 50} />} />
+            <span className="lb-pod-step"><Emoji e={MEDAL_EMOJI[i]} /><span className="lb-pod-name">{name}</span><span className="lb-pod-val">{podiumVal(r)}</span></span>
           </button>
         );
       })}
