@@ -112,6 +112,8 @@ const ROUTINES = [
   () => rep(5, (i) => B({ arms: [90, 85, 90, 85], legs: [14, -8, 14, -8], r: i % 2 ? 3 : -3, sy: i % 2 ? 0.97 : 1, dur: between(380, 480) })),
   // Twist: schnelles Wackeln, Fauste seitlich
   () => rep(8, (i) => B({ arms: [60, 80, 60, 80], legs: [10, -20, 10, -20], r: i % 2 ? 8 : -8, x: i % 2 ? 3 : -3, dur: between(170, 220) })),
+  // Moonwalk: gleitet seitlich, die Beine wechseln zwischen Zehenstand und flachem Fuss, Oberkoerper leicht nach hinten, am Ende Hutkrempe
+  () => { const d = rnd([-1, 1]); return [...rep(9, (i) => B({ arms: [30, 65, 30, 65], legs: i % 2 ? [3, -3, 3, -36] : [3, -36, 3, -3], x: d * (-10 + i * 2.5), r: -d * 3, y: i % 2 ? -1 : 0, dur: 330, ease: "linear" })), B({ arms: [170, 0, 30, 65], legs: [4, -4, 4, -4], x: d * 10, r: -d * 3, dur: 420 })]; },
   // Luftgitarre: eine Hand am Hals, die andere schrubbt
   () => rep(8, (i) => B({ arms: [75, -30, i % 2 ? 25 : 60, i % 2 ? 20 : 5], legs: [14, -30, 14, -30], r: -6, y: i % 2 ? 1 : 3, dur: between(190, 240) })),
 ];
