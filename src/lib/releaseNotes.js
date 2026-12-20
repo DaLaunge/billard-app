@@ -22,6 +22,15 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "449.5", icon: "🐇",
+    items: ["Regelkunde und Quiz: Wähle dein Lesetempo – langsam, normal, schnell oder „per Tipp“ – mit dem Knopf rechts unter der Animation. Die Pause nach jedem Schritt richtet sich weiter nach der Länge des Textes, ist jetzt aber standardmäßig kürzer."],
+    en: ["Rules and quiz: choose your reading speed – slow, normal, fast or “on tap” – with the button below the animation. The pause after each step still follows the length of the text, but is shorter by default now."] },
+  { version: "449.4", icon: "⏱️", popup: false,
+    items: ["Regelkunde und Quiz: Je länger der Text zu einem Schritt ist, desto länger wartet die Animation, bevor sie weiterläuft – im Schnitt gut 5 Sekunden, bei langen Texten bis zu 15."],
+    en: ["Rules and quiz: the longer the text of a step, the longer the animation waits before moving on – about 5 seconds on average, up to 15 for long texts."] },
+  { version: "449.3", icon: "📖",
+    items: ["Regelkunde und Quiz: Mehr Zeit zum Lesen. Der Knopf rechts unter der Animation stellt die Lesezeit nach jedem Schritt ein – kurz, normal, lang oder „per Tipp“ (die Animation wartet, bis du weitertippst). Die Bewegung der Kugeln bleibt im natürlichen Tempo."],
+    en: ["Rules and quiz: more time to read. The button below the animation sets the reading time after each step – short, normal, long or “on tap” (the animation waits until you tap on). The balls keep moving at their natural speed."] },
   { version: "448.3", icon: "🃏",
     items: ["Neues Layout: Auch „Letzte Matches“ zeigt jedes Match als Karte – beide Seiten mit Kugel, das Ergebnis groß in der Mitte."],
     en: ["New layout: “Recent matches” also shows every match as a card – both sides with their ball, the score large in the middle."] },

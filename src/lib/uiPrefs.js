@@ -89,6 +89,14 @@ export function storeMatchFly(on) {
   try { localStorage.setItem(MATCH_FLY_KEY, on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+/* Podest-Jubel in der Rangliste: Standard AN, nur ein ausdrueckliches Aus wird gespeichert */
+export function getPodiumAnim() {
+  try { return localStorage.getItem("podiumAnim") !== "0"; } catch { return true; }
+}
+export function storePodiumAnim(on) {
+  try { localStorage.setItem("podiumAnim", on ? "1" : "0"); } catch { /* ignore */ }
+}
+
 /* Uhrzeit in Listen (Letzte Matches, Turnier-Spielverlauf): Standard AUS, dort steht nur das Datum - die Uhrzeit
    steht im Protokoll. Das Protokoll, PDFs, Chat- und Admin-Zeiten zeigen sie immer. */
 const SHOW_TIMES_KEY = "showTimes";
@@ -186,4 +194,30 @@ export function getListView() {
 }
 export function storeListView(v) {
   try { if (v === "table") localStorage.setItem(LIST_VIEW_KEY, "table"); else localStorage.removeItem(LIST_VIEW_KEY); } catch { /* Privatmodus */ }
+}
+
+/* Lesetempo der Regel-Animationen (Regelkunde + Quiz; 449.3 Lesezeit, seit 449.5
+   Lesetempo in Woertern pro Minute, Nutzer: Pause dynamisch nach Textlaenge, aber
+   das Tempo selbst waehlen). Pro Geraet; der Knopf im Player schaltet reihum durch
+   RULE_READS. "manual" = nach jedem Schritt anhalten, weiter per Tipp.
+   Alle offenen Player folgen ueber das Fenster-Ereignis "rule-read".
+   Nur ein von "normal" abweichender Wert wird gespeichert. */
+const RULE_READ_KEY = "ruleRead";
+export const RULE_READS = ["normal", "fast", "manual", "slow"];
+export const RULE_READ_WPM = { slow: 180, normal: 300, fast: 420 };
+const RULE_READ_OLD = { short: "fast", long: "slow" }; // Werte aus 449.3/449.4
+export function getRuleRead() {
+  try {
+    const raw = localStorage.getItem(RULE_READ_KEY);
+    const v = RULE_READ_OLD[raw] || raw;
+    return RULE_READS.includes(v) ? v : "normal";
+  } catch { return "normal"; }
+}
+export function storeRuleRead(v) {
+  try {
+    localStorage.removeItem("ruleSpeed"); // Altlast aus 449.2
+    if (v === "normal") localStorage.removeItem(RULE_READ_KEY);
+    else localStorage.setItem(RULE_READ_KEY, v);
+  } catch { /* ignore */ }
+  try { window.dispatchEvent(new CustomEvent("rule-read", { detail: v })); } catch { /* ignore */ }
 }
