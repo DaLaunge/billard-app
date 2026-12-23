@@ -217,7 +217,7 @@ export const CARD_SCREENS = [
     // saessen beide Karten je nach Ausblendung ploetzlich uebereinander in
     // einer Spalte und die anderen blieben leer.
     decks: [
-      { id: "zahlen", label: "Meine Zahlen", ids: ["ratings", "verlauf", "rekorde", "headToHead", "fun"] },
+      { id: "zahlen", label: "Meine Zahlen", ids: ["ratings", "verlauf", "rekorde", "headToHead", "fun", "ghost"] },
     ],
     cards: [
       // "Erfolge (Fortschritt)" ("Als Naechstes") ist seit 2026-10-03 keine eigene
@@ -229,6 +229,7 @@ export const CARD_SCREENS = [
       { id: "rekorde", label: "Rekorde", col: "left" },
       { id: "headToHead", label: "Head-to-Head", col: "left" },
       { id: "fun", label: "Fun & Tempo", col: "left" },
+      { id: "ghost", label: "Ghost-Training", col: "left" },
       // "Anmeldung & Sicherheit", "Feedback" und "Meine Tickets" waren bis
       // 2026-09-25 ebenfalls frei anordenbare Karten hier. Sie stehen jetzt
       // fest unter "Profil bearbeiten": das Profil selbst zeigt nur noch,
