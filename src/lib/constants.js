@@ -36,7 +36,7 @@ export function normalizeListCount(v) {
 <<<<<<< HEAD
 export const APP_VERSION = "450";
 =======
-export const APP_VERSION = "451";
+export const APP_VERSION = "451.0";
 >>>>>>> origin/test
 
 /* Erfolgs-Katalog wird zur Laufzeit aus der Datenbank geladen (Tabelle
