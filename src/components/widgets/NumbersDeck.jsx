@@ -1,14 +1,15 @@
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import SegmentBar from "./SegmentBar";
 import InfoButton from "./InfoButton";
-import { BarChart3, History, Trophy, Star, Swords, Clock, PartyPopper } from "lucide-react";
+import { BarChart3, History, Trophy, Star, Swords, Clock, PartyPopper, Ghost } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { fmtDuration, fmtRating } from "../../lib/format";
 import { computeAchievementExtras } from "../../lib/achievements";
 import { computeSpeedStats } from "../../lib/runLog";
 import { computeFunForPlayer } from "../../lib/funStats";
 import { useMatchCounters } from "../../lib/useMatchCounters";
-import { COUNTER_KEYS } from "../../lib/matchCounters";
+import { ALL_KEYS, COUNTER_KEYS } from "../../lib/matchCounters";
+import { loadGhostGames, computeGhostStats } from "../../lib/ghostStats";
 import { META as COUNTER_META } from "./ExtraCounters";
 import CardDeck from "./CardDeck";
 import RecordsCard from "./RecordsCard";
@@ -57,11 +58,20 @@ export default function NumbersDeck({ nickname, isMe = true, parts, matches, ran
   // Tempo erscheint der Reiter erst, wenn es etwas zu zeigen gibt.
   const counterRows = useMatchCounters(matches.length);
   const fun = useMemo(() => computeFunForPlayer(matches, counterRows, nickname), [matches, counterRows, nickname]);
+  // Ghost-Training: nur die eigene Statistik, nur wenn es Spiele gibt (und die Migration eingespielt ist).
+  const [ghostRows, setGhostRows] = useState(null);
+  useEffect(() => {
+    if (!isMe) return undefined;
+    let alive = true;
+    loadGhostGames().then((r) => { if (alive) setGhostRows(r); });
+    return () => { alive = false; };
+  }, [isMe, matches.length]);
+  const ghost = useMemo(() => computeGhostStats(ghostRows), [ghostRows]);
   const [tab, setTab] = useState(readTab);
 
   // Ein Reiter ohne Inhalt (weder Zusatzzaehler noch Tempo-Daten) taucht gar nicht erst
   // auf - sonst fuehrte er ins Leere.
-  const shown = parts.filter((id) => (id !== "fun" || fun || hasTempo));
+  const shown = parts.filter((id) => (id !== "fun" || fun || hasTempo) && (id !== "ghost" || (isMe && ghost)));
   if (shown.length === 0) return null;
   const activeId = shown.includes(tab) ? tab : shown[0];
 
@@ -124,6 +134,33 @@ export default function NumbersDeck({ nickname, isMe = true, parts, matches, ran
       </>
     ),
   };
+  const pct = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
+  bodies.ghost = ghost && (
+    <>
+      <p className="hint">{t("Ghost-Training zählt nicht fürs Rating. Die Angaben trägst du selbst ein – wer hier schwindelt, betrügt nur sich selbst.")}</p>
+      <div className="stat-row"><span className="stat-name">{t("Trainings gesamt")}</span><span className="stat-val">{ghost.total}</span></div>
+      {ghost.discs.map((d) => (
+        <div key={d.name} className="stat-row">
+          <span className="stat-name">{t(d.name)}</span>
+          <span className="rank-meta" style={{ marginRight: 10 }}>
+            {d.wins}/{d.games} {t("gewonnen")} · Ø {pct(d.avg)} · max {d.best}
+          </span>
+          <span className="stat-val">{d.games}</span>
+        </div>
+      ))}
+      {ghost.withCounters > 0 && <p className="hint fun-note">{t("Zusatzzähler aus {n} Trainings (deine Seite)", { n: ghost.withCounters })}</p>}
+      {ghost.withCounters > 0 && ALL_KEYS.filter((k) => ghost.counters[k] > 0).map((k) => {
+        const Icon = COUNTER_META[k].icon;
+        return (
+          <div key={k} className="stat-row">
+            <span className="stat-name"><Icon size={14} style={{ marginRight: 6, verticalAlign: -2, color: "var(--accent)" }} />{t(COUNTER_META[k].label)}</span>
+            <span className="rank-meta" style={{ marginRight: 10 }}>Ø {pct(ghost.counters[k] / ghost.withCounters)} {t("pro Training")}</span>
+            <span className="stat-val">{ghost.counters[k]}</span>
+          </div>
+        );
+      })}
+    </>
+  );
   const meta = {
     ratings: { tab: t("Ratings"), title: t("Ratings nach Disziplin"), icon: <Trophy size={15} /> },
     verlauf: { tab: t("Historie"), title: t("Match-Historie"), icon: <History size={15} />,
@@ -132,6 +169,8 @@ export default function NumbersDeck({ nickname, isMe = true, parts, matches, ran
     headToHead: { tab: t("Gegner"), title: t("Head-to-Head (Match-Siege)"), icon: <Swords size={15} /> },
     fun: { tab: t("Fun"), title: t("Fun & Tempo"), icon: <PartyPopper size={15} />,
       info: t("Aus den optionalen Zusatzzählern (Fluke, Runout, Scratch, Foul): Summe, Schnitt pro Match, Bestwert in einem Match und dein Platz unter allen, die den Zähler benutzt haben. Zählt nur Einzel-Matches, in denen die Zähler benutzt wurden – reiner Spaß, ohne Einfluss auf Rating und Erfolge.") },
+    ghost: { tab: t("Ghost"), title: t("Ghost-Training"), icon: <Ghost size={15} />,
+      info: t("Deine Trainings gegen den Ghost: Spiele, Siege, Schnitt und Bestwert je Disziplin sowie deine Zusatzzähler. Nur du siehst das. Ghost-Spiele zählen nicht fürs Rating – die Werte gibst du selbst ein, wer schummelt, betrügt nur sich selbst.") },
   };
 
   // Tab-Freak auf der Seite "Meine Zahlen": dieselbe Gestalt wie die Statistik - Kapitel-Leiste (Pillen) und darunter EINE Karte mit

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "451", icon: "👻",
+    items: ["Meine Zahlen: Neuer Reiter „Ghost“ mit deiner persönlichen Statistik gegen den Ghost – Trainings, Siege, Schnitt und Bestwert je Disziplin. Die Angaben trägst du selbst ein; wer schummelt, betrügt nur sich selbst."],
+    en: ["My numbers: new “Ghost” tab with your personal stats against the Ghost – trainings, wins, average and best score per discipline. You enter the results yourself; if you cheat, you only cheat yourself."] },
   { version: "449.5", icon: "🐇",
     items: ["Regelkunde und Quiz: Wähle dein Lesetempo – langsam, normal, schnell oder „per Tipp“ – mit dem Knopf rechts unter der Animation. Die Pause nach jedem Schritt richtet sich weiter nach der Länge des Textes, ist jetzt aber standardmäßig kürzer."],
     en: ["Rules and quiz: choose your reading speed – slow, normal, fast or “on tap” – with the button below the animation. The pause after each step still follows the length of the text, but is shorter by default now."] },
