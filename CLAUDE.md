@@ -6,6 +6,37 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 "Break & Rank" — a PWA (React + Vite) for tracking a billiards club's matches and ranking. German-language app and codebase (comments, UI strings, commit messages).
 
+## Übergabe / Stand (2026-12-27)
+
+Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht in den Absätzen darunter.
+
+**Wer, wie, wo.** Eigentümer/Nutzer: STefan (GitHub `DaLaunge`), schreibt Deutsch, Antworten auf Deutsch. Repo `DaLaunge/billard-app` (privat), Deploy GitHub → Vercel (jeder Push baut). Supabase: ein Test- und ein Prod-Projekt, SQL spielt der Nutzer selbst ein (Claude hat nur Lesezugriff).
+
+**Versionen.** `main` = Prod **451**, `test` = **451.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
+
+**Arbeitsregeln (verbindlich).**
+1. Entwickeln auf `test` bzw. Feature-Branches mit PR gegen `test`. **PRs gegen `test` werden nach Fertigstellung ohne Rückfrage selbst gemergt** (Projektanweisung). Nach `main` nur auf ausdrückliche Anweisung.
+2. PR-Beschreibung beginnt mit den Attributionszeilen des Projekts; danach `DaLaunge` als Assignee setzen und Review anfragen (je ein eigener Aufruf, best effort). Nach dem Anlegen `subscribe_pr_activity`.
+3. SQL nur als Datei `supabase/YYYY-MM-DD_name.sql` (idempotent, neue Tabellen mit `GRANT`), nie direkt ausführen. Erst Test, dann Prod.
+4. Vor jedem Commit mit UI-Text `node scripts/checkI18n.mjs`; bei Regelfällen zusätzlich `node scripts/checkRules.mjs` und `node scripts/checkSearch.mjs` (und `RULES_TOTAL` erhöhen); bei neuen Emoji `node scripts/buildEmojiSprite.mjs`. Deutsch und Englisch müssen gleich gut bedienbar sein.
+5. Spieler-spürbare Neuerungen: Eintrag in `src/lib/releaseNotes.js` (nur Features). Neue Funktion für Spieler: ggf. Tutorial-Schritt in `src/lib/tutorial/steps.js` (neue Id am Ende).
+6. Keine automatischen Tests, kein Lint: im Browser prüfen (Vite-Dev-Server, 375 px und Desktop) und die Prüfskripte laufen lassen. Anzeige von Emoji immer über `<Emoji>`/`<EmojiText>`. Neue Ratings immer über `fmtRating()`.
+7. Nutzerwünsche zu Animation/Tempo genau nachfragen: Beim Lesetempo (449.2 → 449.3) wurde zuerst die falsche Sache gebaut (Abspielgeschwindigkeit statt Lesezeit).
+
+**Erledigt seit 2026-12-17 (alles auf `main`).** Lesetempo in Regelkunde/Quiz (449.3–449.6, siehe unten „Lesezeit der Regel-Animationen“); Siegerpodest für die Top 3 der Ranglisten mit Jubel-/Tanzfiguren (449.x, PR 7–17, siehe „Siegerpodest“); Release 450 und 451; Ghost-Statistik (450.1, siehe „Ghost-Statistik“).
+
+**Siegerpodest (449.x, `StatistikScreen.jsx`, `LeaderboardRows`).** Bei Listen mit Medaillen, ohne „Meine Umgebung“ und mit mindestens 3 Zeilen stehen Platz 1–3 als Podest (2 links, 1 mittig erhöht, 3 rechts, `.lb-podium`, Stufe mit Medaille, Name, Wert in der aktuellen Sortierspalte), der Rest folgt kompakt darunter (`listRows`, Indexversatz 3). Die Figuren („jubelnde Männchen“: Kopf = Avatar, Körperfarbe = gewählte Avatarfarbe) tanzen in verschiedenen Routinen (u. a. Stepptanz, Moonwalk; ohne Springen). Schalter pro Gerät `podiumAnim` (`getPodiumAnim`/`storePodiumAnim` in `uiPrefs.js`, Standard AN, nur ein ausdrückliches Aus wird gespeichert), als Knopf `.lb-podium-wrap`. Wie jede Animation nur im `prefers-reduced-motion: no-preference`-Block von App.css. Browser-Prüfung der Tanz-Animationen steht aus (siehe offene Punkte).
+
+**Ghost-Statistik (450.1, `lib/ghostStats.js`, `supabase/2026-12-23_my_ghost_games.sql`).** „Ghost“ = Trainingsspiele gegen den Geist (Tabelle `ghost_games`, RLS ohne Policies, vom Client nicht direkt lesbar). Die RPC `my_ghost_games()` (`SECURITY DEFINER`, nur eigene Zeilen, max. 2000) liefert sie; `loadGhostGames()` merkt sich das Ergebnis 60 s, `computeGhostStats()` rechnet je Disziplin Spiele/Siege/Schnitt/Bestwert und summiert die Zähler (Fluke, Runout, Scratch, Foul). Anzeige: Reiter „Ghost“ in „Meine Zahlen“ (`NumbersDeck`, nur eigenes Profil, nur wenn Spiele vorhanden und Migration eingespielt; Katalogeintrag in `cardLayout.js`). **Ghost-Spiele zählen weder als Match noch fürs Rating und unterbrechen den Verfall bei Inaktivität nicht.** Ob das geändert werden soll, ist offen (dem Nutzer angeboten, keine Antwort) – nicht eigenmächtig ändern.
+
+**Offene Punkte (Stand 2026-12-27, unbeantwortet beim Nutzer).**
+1. Ghost-SQL `2026-12-23_my_ghost_games.sql`: Nutzer sagt „eingespielt“, aber nicht ob Test, Prod oder beide → vor Annahmen nachfragen.
+2. Testturniere auf der Testumgebung beenden: Skript `sql/testturniere_beenden.sql` liegt in den Projektdateien (nicht im Repo), Ausführung nicht bestätigt.
+3. Nicht im Browser geprüft: Ghost-Reiter und die Podest-Animationen.
+4. Weitere in diesem Dokument als „vom Nutzer einzuspielen“ markierte Migrationen (z. B. `2026-12-15b_quiz.sql`, `2026-12-15_season_skins.sql`, `2026-12-08_records_menu.sql`, `2026-12-05f_card_layout_screens.sql`) sind nicht bestätigt eingespielt; Stand erfragen. Die Client-Funktionen fallen ohne Migration meist still zurück.
+
+**Wo anfangen.** `src/App.jsx` (Hub, State, Navigation), `src/components/` (ein Screen pro Menüpunkt), `src/lib/` (Logik, Caches, Prefs), `supabase/` (Migrationen), `scripts/` (Prüf-/Generatorskripte), `TESTKATALOG.md`, `REGELKUNDE_*.md`, `ANLEITUNG.md`, `PUSH_ANLEITUNG.md`, `ANDROID_ANLEITUNG.md`, `KONZEPT_CLUBS.md`.
+
 ## Commands
 
 ```bash
