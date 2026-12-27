@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "451.2", icon: "🏆",
+    items: ["Einstellungen: Du kannst jetzt wählen, ob die Statistiken die Stockerlplätze zeigen oder die ersten drei als normale Zeilen."],
+    en: ["Settings: choose whether statistics show the podium or list the top three as regular rows."] },
   { version: "451", icon: "👻",
     items: ["Meine Zahlen: Neuer Reiter „Ghost“ mit deiner persönlichen Statistik gegen den Ghost – Trainings, Siege, Schnitt und Bestwert je Disziplin. Die Angaben trägst du selbst ein; wer schummelt, betrügt nur sich selbst."],
     en: ["My numbers: new “Ghost” tab with your personal stats against the Ghost – trainings, wins, average and best score per discipline. You enter the results yourself; if you cheat, you only cheat yourself."] },
