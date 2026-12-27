@@ -89,6 +89,15 @@ export function storeMatchFly(on) {
   try { localStorage.setItem(MATCH_FLY_KEY, on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+/* Stockerlplaetze (Siegerpodest) in den Ranglisten: Standard AN; aus = Platz 1-3 stehen als normale Zeilen in der Liste.
+   Einstellbar unter Einstellungen -> App-Verhalten. */
+export function getShowPodium() {
+  try { return localStorage.getItem("showPodium") !== "0"; } catch { return true; }
+}
+export function storeShowPodium(on) {
+  try { localStorage.setItem("showPodium", on ? "1" : "0"); } catch { /* ignore */ }
+}
+
 /* Podest-Jubel in der Rangliste: Standard AN, nur ein ausdrueckliches Aus wird gespeichert */
 export function getPodiumAnim() {
   try { return localStorage.getItem("podiumAnim") !== "0"; } catch { return true; }

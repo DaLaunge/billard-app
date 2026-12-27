@@ -1717,6 +1717,8 @@ const TRANSLATIONS = {
     "Highscore": "High score",
     "Siege, Quote, Serie": "Wins, rate, run",
     "Sortieren nach": "Sort by",
+    "Stockerlplätze in den Statistiken anzeigen": "Show podium in statistics",
+    "Zeigt die ersten drei der Ranglisten auf einem Siegerpodest. Ausgeschaltet stehen sie als normale Zeilen in der Liste. Gilt nur auf diesem Gerät.": "Shows the top three of the leaderboards on a winners' podium. When off, they appear as regular rows in the list. Applies to this device only.",
     "Podest-Animation ausschalten": "Turn podium animation off",
     "Podest-Animation einschalten": "Turn podium animation on",
     "Tippe auf eine Spaltenüberschrift, um danach zu sortieren.": "Tap a column heading to sort by it.",

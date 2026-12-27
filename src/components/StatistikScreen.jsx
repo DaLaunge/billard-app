@@ -24,7 +24,7 @@ import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
 import { useClubData } from "../lib/clubStore";
-import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView, getPodiumAnim, storePodiumAnim } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView, getPodiumAnim, storePodiumAnim, getShowPodium } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -239,7 +239,7 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   // Siegerpodest: Plaetze 1-3 als Podest (2 links, 1 Mitte erhoeht, 3 rechts), Rest darunter kompakt
   const [podAnim, setPodAnim] = useState(getPodiumAnim);
   const togglePodAnim = () => { const v = !podAnim; setPodAnim(v); storePodiumAnim(v); };
-  const podium = !!medals && !showNearby && rows.length >= 3;
+  const podium = getShowPodium() && !!medals && !showNearby && rows.length >= 3;
   const podiumVal = (r) => (cols ? colVal(r, sortId ?? cols[0].id) : valOf(r));
   const podiumNode = podium && (
     <div className="lb-podium-wrap">
