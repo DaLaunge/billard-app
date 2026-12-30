@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
+import useAutoFlip from "../lib/useAutoFlip";
 import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords } from "lucide-react";
 import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
@@ -637,8 +638,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     rangliste.forEach((r) => { if (r.discipline === ratingDisc && baseByNick.has(r.nickname)) out.set(r.nickname, Math.round((r.rating - baseByNick.get(r.nickname)) * 10) / 10); });
     return out;
   }, [snapshots, players, rangliste, ratingDisc]);
-  // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger")
-  const [ratingSort, setRatingSort] = useState(() => (readTabPref() === "aufsteiger" ? "gain" : "rating"));
+  // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
+  // bis jemand eine Spalte antippt (452.5, Nutzer).
+  const [ratingSort, setRatingSort] = useAutoFlip("rating", "gain", readTabPref() === "aufsteiger" ? "gain" : "rating", gain30.size > 0);
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
@@ -694,7 +696,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       sortId: ratingSort, onSort: setRatingSort,
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Tippe auf die Spaltenüberschrift, um danach zu sortieren – so siehst du die größten Aufsteiger.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Tippe auf die Spaltenüberschrift, um danach zu sortieren – so siehst du die größten Aufsteiger.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Ein Tipp auf eine Spaltenüberschrift hält sie dort an."),
     },
     meisteSiege: {
       id: "meisteSiege", tab: t("Siege"), title: t("Meiste Siege"), icon: <Trophy size={15} />,

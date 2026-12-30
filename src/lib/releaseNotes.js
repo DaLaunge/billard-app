@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.5", icon: "🔁",
+    items: ["Die Rating-Liste wechselt von selbst zwischen Gesamt-Rating und den letzten 30 Tagen. Ein Tipp auf eine Spalte hält sie an."],
+    en: ["The rating list now switches between overall rating and the last 30 days on its own. Tap a column to keep it."] },
   { version: "452.3", icon: "🌍",
     items: ["Die Top 10 sind jetzt auch ohne Konto sichtbar, Namen gekürzt. Wer mit vollem Spitznamen erscheinen will, schaltet das unter Einstellungen → Profil ein."],
     en: ["The top 10 are now visible without an account, with shortened names. To appear with your full nickname, switch it on under Settings → Profile."] },
