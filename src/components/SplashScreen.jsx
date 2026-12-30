@@ -31,9 +31,8 @@ function Champion({ row, avatarOf }) {
   const a = avatarOf?.(row.name) || { color: hashColor(row.name), badge: null, photo: null };
   return (
     <>
-      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={52} />
+      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={68} />
       <span className="splash-title">{d.title}</span>
-      <span className="splash-name">{row.name}</span>
       <span className="splash-value">{d.value} <small>{d.unit}</small></span>
     </>
   );
@@ -203,7 +202,7 @@ export default function SplashScreen({ ready, userId, avatarOf, onDone }) {
           </div>
         ) : <Flight rows={list} avatarOf={avatarOf} />}
       <div className="splash-foot">
-        {!still && <span className="hint">{t("Tipp auf den Bildschirm und wirbel die Karten durcheinander.")}</span>}
+        {!still && <span className="hint">{t("Tipp auf den Bildschirm und wirbel alles durcheinander.")}</span>}
         <button type="button" className="btn primary" onClick={onDone}>{t("Los geht's")}</button>
       </div>
     </div>
