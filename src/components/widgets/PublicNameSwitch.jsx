@@ -28,7 +28,7 @@ export default function PublicNameSwitch({ playerId, toast }) {
         <span className="settings-switch-label">{label}</span>
       </label>
       <InfoButton title={label}>
-        {t("Die Top 10 sind auch ohne Konto sichtbar. Ausgeschaltet steht dort nur der Anfang deines Namens (z. B. „St…“), eingeschaltet dein ganzer Spitzname.")}
+        {t("Die Top 10 und die Ersten im Startbild sind auch ohne Konto sichtbar. Ausgeschaltet steht dort nur der Anfang deines Namens (z. B. „St…“), eingeschaltet dein ganzer Spitzname.")}
       </InfoButton>
     </div>
   );

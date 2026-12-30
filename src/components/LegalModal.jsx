@@ -21,7 +21,7 @@ export default function LegalModal({ onClose }) {
           <h4>{t("Zweck und Rechtsgrundlage")}</h4>
           <p>{t("Die Verarbeitung erfolgt zur Bereitstellung der Rangliste und der App-Funktionen (Art. 6 Abs. 1 lit. b DSGVO) sowie zur fairen, nachvollziehbaren Ranglistenführung im Verein (Art. 6 Abs. 1 lit. f DSGVO, berechtigtes Interesse).")}</p>
 
-          <p>{t("Die ersten zehn der Gesamtwertung sind auch ohne Anmeldung sichtbar (Platz, Rating, Anzahl Spiele). Der Spielername ist dort auf die ersten Zeichen gekürzt, außer du stimmst in den Einstellungen der Anzeige zu.")}</p>
+          <p>{t("Die ersten zehn der Gesamtwertung sind auch ohne Anmeldung sichtbar (Platz, Rating, Anzahl Spiele). Der Spielername ist dort auf die ersten Zeichen gekürzt, außer du stimmst in den Einstellungen der Anzeige zu. Das Startbild zeigt außerdem die jeweils Ersten aller Bestenlisten (Rating je Wertung, Aufstieg in 30 Tagen, Siege, Siegquote, Serie), mit denselben gekürzten Namen.")}</p>
 
           <h4>{t("Hosting")}</h4>
           <p>{t("Die Daten werden bei Supabase als Auftragsverarbeiter gehostet.")}</p>

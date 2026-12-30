@@ -43,6 +43,7 @@ import { getPlanRemind, isPlanDue, isPlanSeen, markPlanSeen } from "./lib/planRe
 import { getNotifyMode, storeNotifyMode, enablePush, disablePush, syncPush, safeNav, readUrlNav, POPUP_KINDS } from "./lib/notifications";
 
 import LoginScreen from "./components/LoginScreen";
+import SplashScreen from "./components/SplashScreen";
 import useShowcase from "./lib/useShowcase";
 import TurnierInviteScreen from "./components/TurnierInviteScreen";
 import GuestTournamentScreen from "./components/GuestTournamentScreen";
@@ -185,6 +186,9 @@ export default function App() {
   // Turnier-Einladung ohne Konto: Wahl "Anmelden / Gast" (TurnierInviteScreen); turnierLogin = hat "Anmelden" gewaehlt
   const [turnierInvite, setTurnierInvite] = useState(() => getTurnierInvite());
   const [turnierLogin, setTurnierLogin] = useState(false);
+  // Startbild (452.6): einmal je App-Start; ein Neuladen (Update, Ziehen zum Aktualisieren) zeigt es nicht erneut
+  const [splash, setSplash] = useState(() => { try { return !sessionStorage.getItem("splashSeen"); } catch { return true; } });
+  const closeSplash = () => { setSplash(false); try { sessionStorage.setItem("splashSeen", "1"); } catch { /* ignore */ } };
   const showcase = useShowcase();   // Schnupperbereich ohne Konto (Regelkunde + Quiz)
   const [wsInvite, setWsInvite] = useState(() => getWsInvite());   // Winner-Stays-Einladung ohne Konto
   const [guestSess, setGuestSess] = useState(() => getGuestSession());   // Gast ohne Konto: Token fuer sein Turnier-Dashboard
@@ -1783,7 +1787,8 @@ export default function App() {
   };
 
   if (!authReady) {
-    return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div></div>);
+    return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div>
+      {splash && <SplashScreen ready={false} onDone={closeSplash} />}</div>);
   }
 
   const menuMeta = {
@@ -1811,8 +1816,12 @@ export default function App() {
       active={tab} onChange={(id) => { if (id !== tab) navReplace({ tab: id }); }} label={t("Bereich")} />
   ) : null;
 
+  // Avatare im Startbild: nur fuer Mitglieder, sobald die Spielerliste da ist; ohne Konto Kugel aus dem gekuerzten Namen
+  const splashAvatar = (nick) => (players.some((p) => p.nickname === nick) ? { color: colorOf(nick), badge: badgeOf(nick), photo: photoOf(nick) } : null);
+
   return (
     <div className="stage">
+      {splash && <SplashScreen ready userId={session?.user?.id ?? null} avatarOf={splashAvatar} onDone={closeSplash} />}
       <div className={"phone" + (session && player && !player.must_change_password ? " app" : "")}>
         {!session && (turnierLogin ? <LoginScreen />
           : showcase.page ? (
