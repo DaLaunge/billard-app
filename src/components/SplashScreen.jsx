@@ -31,8 +31,8 @@ function Champion({ row, avatarOf }) {
   const a = avatarOf?.(row.name) || { color: hashColor(row.name), badge: null, photo: null };
   return (
     <>
-      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={68} />
       <span className="splash-title">{d.title}</span>
+      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={68} />
       <span className="splash-value">{d.value}</span>
     </>
   );
