@@ -113,7 +113,7 @@ export default function QuizScreen({ isAdmin, me, colorOf, badgeOf, photoOf, onO
             <BrainCircuit size={18} /> {t("Quiz starten")}
           </button>
         </section>
-        <QuizLeaderboard n={count} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} />
+        {me && <QuizLeaderboard n={count} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={onOpenProfile} />}
       </div>
       <ImprintFooter />
     </div>

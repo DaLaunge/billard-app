@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, X, Mail, Lock, ArrowRight } from "lucide-react";
+import { Check, X, Mail, Lock, ArrowRight, BookOpen } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { getRef, getTurnierInvite, getWsInvite } from "../lib/session";
@@ -26,7 +26,7 @@ const suggestMail = (v) => {
   return fix ? m[1] + "@" + fix : null;
 };
 
-export default function LoginScreen() {
+export default function LoginScreen({ onShowcase }) {
   const [mode, setMode] = useState("magic"); // Standard: gewohnter Magic-Link; Passwort ist ein Tipp entfernt
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -227,6 +227,12 @@ export default function LoginScreen() {
             </>
           )}
         </div>
+      )}
+
+      {onShowcase && !sent && (
+        <button type="button" className="btn ghost showcase-open" onClick={onShowcase}>
+          <BookOpen size={18} /> {t("Ohne Konto reinschnuppern: Regelkunde & Quiz")}
+        </button>
       )}
 
       <p className="hint center" style={{ marginTop: 14 }}>
