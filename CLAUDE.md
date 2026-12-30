@@ -34,7 +34,6 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 2. Testturniere auf der Testumgebung beenden: Skript `sql/testturniere_beenden.sql` liegt in den Projektdateien (nicht im Repo), Ausführung nicht bestätigt.
 3. Nicht im Browser geprüft: Ghost-Reiter und die Podest-Animationen.
 4. Weitere in diesem Dokument als „vom Nutzer einzuspielen“ markierte Migrationen (z. B. `2026-12-15b_quiz.sql`, `2026-12-15_season_skins.sql`, `2026-12-08_records_menu.sql`, `2026-12-05f_card_layout_screens.sql`) sind nicht bestätigt eingespielt; Stand erfragen. Die Client-Funktionen fallen ohne Migration meist still zurück.
-
 5. `2026-12-30_lock_internal_functions.sql` (Sperre interner Funktionen, sicherheitsrelevant): vom Nutzer einzuspielen, erst Test, dann Prod; noch nicht bestätigt.
 
 **Wo anfangen.** `src/App.jsx` (Hub, State, Navigation), `src/components/` (ein Screen pro Menüpunkt), `src/lib/` (Logik, Caches, Prefs), `supabase/` (Migrationen), `scripts/` (Prüf-/Generatorskripte), `TESTKATALOG.md`, `REGELKUNDE_*.md`, `ANLEITUNG.md`, `PUSH_ANLEITUNG.md`, `ANDROID_ANLEITUNG.md`, `KONZEPT_CLUBS.md`.
