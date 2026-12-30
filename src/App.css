@@ -4878,9 +4878,9 @@ span.ws-b-av { cursor: default; }
 .splash-head span { color: var(--accent); font-size: 14px; font-weight: 700; }
 .splash-field { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; }
 .splash-card { position: absolute; top: 0; left: 0; width: 156px; visibility: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 10px 8px; text-align: center; background: var(--felt-2); border: 1.5px solid var(--accent-line); border-radius: 16px; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); will-change: transform; }
-.splash-title { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--accent); }
-.splash-name { font-size: 16px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  padding: 4px; text-align: center; text-shadow: 0 1px 4px var(--felt), 0 0 10px var(--felt); will-change: transform; }
+.splash-card .ball { text-shadow: none; }
+.splash-title { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
 .splash-value { font-size: 20px; font-weight: 800; line-height: 1.15; }
 .splash-value small { display: block; font-size: 11px; font-weight: 500; opacity: .75; }
 .splash-field.still { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 10px; overflow-y: auto; padding: 8px; touch-action: auto; }
