@@ -4880,7 +4880,7 @@ span.ws-b-av { cursor: default; }
 .splash-card { position: absolute; top: 0; left: 0; width: 156px; visibility: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 4px; text-align: center; text-shadow: 0 1px 4px var(--felt), 0 0 10px var(--felt); will-change: transform; }
 .splash-card .ball { text-shadow: none; }
-.splash-title { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
+.splash-title { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
 .splash-value { font-size: 20px; font-weight: 800; line-height: 1.15; }
 .splash-field.still { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 10px; overflow-y: auto; padding: 8px; touch-action: auto; }
 .splash-field.still .splash-card { position: static; visibility: visible; }
