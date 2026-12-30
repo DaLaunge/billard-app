@@ -11,6 +11,7 @@ import SeasonFxSwitches from "./widgets/SeasonFxSwitches";
 import { pushAvailability } from "../lib/notifications";
 import Ball from "./Ball";
 import PasswordSection from "./PasswordSection";
+import PublicNameSwitch from "./widgets/PublicNameSwitch";
 import MyFeedbackTickets from "./MyFeedbackTickets";
 import ChangelogRow from "./widgets/ChangelogRow";
 import InfoButton from "./widgets/InfoButton";
@@ -348,6 +349,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               onBlur={() => { if (nickValid && cleanNick !== nickname) persist(); }} />
           </div>
           {taken && <p className="nick-status err"><X size={14} /> {t("Dieser Name ist schon vergeben.")}</p>}
+          <PublicNameSwitch playerId={me.id} toast={toast} />
           {!taken && cleanNick !== nickname && nickValid && (
             <p className="nick-status ok"><Check size={14} /> "{cleanNick}" {t("ist verfügbar.")}</p>
           )}

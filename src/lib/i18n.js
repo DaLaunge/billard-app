@@ -2371,9 +2371,14 @@ const TRANSLATIONS = {
     "Das knappste Einzel-Match des Monats: mit einem Punkt bzw. Rack Abstand entschieden, bei Gleichstand das längste Rennen.": "The closest singles match of the month: decided by one point or rack; on a tie, the longest race.",
     "Das Fernseher-Symbol oben in der Statistik zeigt die Rangliste groß für Beamer oder TV im Lokal – mit Wochenveränderung, Auszeichnungen des Monats und Club-Auswahl. Sie aktualisiert sich von selbst.": "The TV icon at the top of statistics shows the ranking in large type for a projector or TV at the venue – with weekly change, awards of the month and club selection. It refreshes by itself.",
     "Jeden Monat gibt es neue Auszeichnungen: Siegeskönig, größter Sprung, Riesentöter, Krimi des Monats und mehr. Am Monatsersten beginnt alles von vorn – jeder hat jeden Monat eine neue Chance.": "Every month brings new awards: win leader, biggest jump, giant slayer, thriller of the month and more. On the first of the month everything starts over – everyone gets a new chance every month.",
-    "Ohne Konto reinschnuppern: Regelkunde & Quiz": "Try it without an account: rules & quiz",
-    "Rangliste, Statistiken und Duelle mit deinem Verein:": "Rankings, stats and duels with your club:",
     "Jetzt mitmachen": "Join now",
+    "Ohne Konto ansehen: Rangliste, Regeln & Quiz": "Look around without an account: ranking, rules & quiz",
+    "Dein eigenes Rating, Statistiken und Duelle:": "Your own rating, stats and duels:",
+    "Die Top 10 über alle Disziplinen": "Top 10 across all disciplines",
+    "Namen sind gekürzt, außer die Person hat der Anzeige zugestimmt.": "Names are shortened unless the player has agreed to show them.",
+    "Meinen Namen öffentlich zeigen": "Show my name publicly",
+    "Die Top 10 sind auch ohne Konto sichtbar. Ausgeschaltet steht dort nur der Anfang deines Namens (z. B. „St…“), eingeschaltet dein ganzer Spitzname.": "The top 10 are visible without an account. When off, only the start of your name appears there (e.g. “St…”); when on, your full nickname.",
+    "Die ersten zehn der Gesamtwertung sind auch ohne Anmeldung sichtbar (Platz, Rating, Anzahl Spiele). Der Spielername ist dort auf die ersten Zeichen gekürzt, außer du stimmst in den Einstellungen der Anzeige zu.": "The top ten of the overall ranking are also visible without signing in (rank, rating, number of matches). Player names are shortened to their first characters unless you agree in the settings to show yours.",
   },
 };
 export function setLangGlobal(l) {

@@ -231,7 +231,7 @@ export default function LoginScreen({ onShowcase }) {
 
       {onShowcase && !sent && (
         <button type="button" className="btn ghost showcase-open" onClick={onShowcase}>
-          <BookOpen size={18} /> {t("Ohne Konto reinschnuppern: Regelkunde & Quiz")}
+          <BookOpen size={18} /> {t("Ohne Konto ansehen: Rangliste, Regeln & Quiz")}
         </button>
       )}
 
