@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.6", icon: "🏆",
+    items: ["Neues Startbild: Die Ersten aller Bestenlisten fliegen durch den Bildschirm. Tipp hin und wirbel sie durcheinander."],
+    en: ["New start screen: the leaders of all rankings fly across the screen. Tap to stir them up."] },
   { version: "452.5", icon: "🔁",
     items: ["Die Rating-Liste wechselt von selbst zwischen Gesamt-Rating und den letzten 30 Tagen. Ein Tipp auf eine Spalte hält sie an."],
     en: ["The rating list now switches between overall rating and the last 30 days on its own. Tap a column to keep it."] },
