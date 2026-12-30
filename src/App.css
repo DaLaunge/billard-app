@@ -4864,3 +4864,4 @@ span.ws-b-av { cursor: default; }
 .showcase-cta { display: flex; flex-direction: column; gap: 6px; text-align: center; border-top: 1px solid var(--line);
   padding: 8px 12px max(10px, env(safe-area-inset-bottom)); font-size: calc(12.5px * var(--fs, 1)); color: var(--ivory-dim); }
 .showcase-open { width: 100%; margin-top: 12px; }
+.public-row.top { font-size: calc(17px * var(--fs, 1)); font-weight: 700; }

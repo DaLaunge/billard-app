@@ -1,12 +1,24 @@
+import { useEffect, useState } from "react";
 import { ChevronLeft, ArrowRight } from "lucide-react";
+import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
+import PublicRanking from "./widgets/PublicRanking";
 import RulesScreen from "./RulesScreen";
 import QuizScreen from "./QuizScreen";
 import SegmentBar from "./widgets/SegmentBar";
 
-/* Schnupperbereich ohne Konto: Regelkunde und Quiz, beide laufen ganz im Browser (keine Daten aus der Datenbank, nichts von
-   Mitgliedern sichtbar). Unten fuehrt ein fester Knopf zur Anmeldung. */
+/* Schnupperbereich ohne Konto: die Top 10 (nur das Ergebnis von public_ranking(), Namen ohne Zustimmung gekuerzt), dazu
+   Regelkunde und Quiz, die ganz im Browser laufen. Fehlt die Migration oder ist die Liste leer, gibt es den Reiter nicht. Unten fuehrt ein fester Knopf zur Anmeldung. */
 export default function ShowcaseScreen({ page, onPage, onClose, lang, onLang }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc("public_ranking").then(({ data, error }) => { if (alive) setRows(error ? [] : data || []); });
+    return () => { alive = false; };
+  }, []);
+  const hasRanking = rows === null || rows.length > 0;
+  const active = page === "rang" && !hasRanking ? "regeln" : page;
+  const segments = [...(hasRanking ? [{ id: "rang", label: t("Rangliste") }] : []), { id: "regeln", label: t("Regelkunde") }, { id: "quiz", label: t("Quiz") }];
   return (
     <>
       <div className="showcase-top">
@@ -19,13 +31,13 @@ export default function ShowcaseScreen({ page, onPage, onClose, lang, onLang }) 
         </span>
       </div>
       <div className="showcase-tabs">
-        <SegmentBar segments={[{ id: "regeln", label: t("Regelkunde") }, { id: "quiz", label: t("Quiz") }]} active={page} onChange={onPage} label={t("Bereich")} />
+        <SegmentBar segments={segments} active={active} onChange={onPage} label={t("Bereich")} />
       </div>
       <main className="content no-tabbar">
-        {page === "quiz" ? <QuizScreen /> : <RulesScreen />}
+        {active === "rang" ? <PublicRanking rows={rows} /> : active === "quiz" ? <QuizScreen /> : <RulesScreen />}
       </main>
       <div className="showcase-cta">
-        <span>{t("Rangliste, Statistiken und Duelle mit deinem Verein:")}</span>
+        <span>{t("Dein eigenes Rating, Statistiken und Duelle:")}</span>
         <button type="button" className="btn primary" onClick={onClose}>{t("Jetzt mitmachen")} <ArrowRight size={18} /></button>
       </div>
     </>

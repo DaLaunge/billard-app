@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.3", icon: "🌍",
+    items: ["Die Top 10 sind jetzt auch ohne Konto sichtbar, Namen gekürzt. Wer mit vollem Spitznamen erscheinen will, schaltet das unter Einstellungen → Profil ein."],
+    en: ["The top 10 are now visible without an account, with shortened names. To appear with your full nickname, switch it on under Settings → Profile."] },
   { version: "452.2", icon: "🎱",
     items: ["Regelkunde und Quiz gehen jetzt auch ohne Konto – gib Freunden einfach den Link mit „?entdecken“ am Ende weiter."],
     en: ["Rules and quiz now work without an account – just share the link ending in “?entdecken” with friends."] },
