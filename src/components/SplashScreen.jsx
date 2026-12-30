@@ -27,12 +27,13 @@ function describe(r) {
 }
 
 function Champion({ row, avatarOf }) {
+  const size = window.innerWidth < 600 ? 52 : 68;   // am Handy kleiner, damit 6 Platz haben
   const d = describe(row);
   const a = avatarOf?.(row.name) || { color: hashColor(row.name), badge: null, photo: null };
   return (
     <>
       <span className="splash-title">{d.title}</span>
-      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={68} />
+      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={size} />
       <span className="splash-value">{d.value}</span>
     </>
   );
@@ -72,7 +73,7 @@ function Flight({ rows, avatarOf }) {
 
   useEffect(() => {
     const box = field.current;
-    const n = Math.min(rows.length, Math.max(4, Math.min(8, Math.round((box.clientWidth * box.clientHeight) / 75000))));
+    const n = Math.min(rows.length, Math.max(6, Math.min(8, Math.round((box.clientWidth * box.clientHeight) / 75000))));
     next.current = n % rows.length;
     bodies.current = [];
     setSlots(Array.from({ length: n }, (_, i) => i));
