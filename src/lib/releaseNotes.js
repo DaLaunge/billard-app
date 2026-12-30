@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.2", icon: "🎱",
+    items: ["Regelkunde und Quiz gehen jetzt auch ohne Konto – gib Freunden einfach den Link mit „?entdecken“ am Ende weiter."],
+    en: ["Rules and quiz now work without an account – just share the link ending in “?entdecken” with friends."] },
   { version: "451.2", icon: "🏆",
     items: ["Einstellungen: Du kannst jetzt wählen, ob die Statistiken die Stockerlplätze zeigen oder die ersten drei als normale Zeilen."],
     en: ["Settings: choose whether statistics show the podium or list the top three as regular rows."] },

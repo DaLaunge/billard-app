@@ -4855,3 +4855,12 @@ span.ws-b-av { cursor: default; }
 .lb-pod-toggle { position: absolute; top: 0; right: 0; z-index: 3; width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--ivory-dim); }
 .lb-pod-toggle.on { color: var(--accent); }
 .lb-pod-toggle:not(.on) { opacity: .6; }
+
+/* Schnupperbereich ohne Konto (ShowcaseScreen.jsx): Kopf und Anmelde-Knopf stehen fest, nur die Mitte scrollt. */
+.showcase-top { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 8px; }
+.showcase-brand { flex: 1; font-family: 'Bricolage Grotesque', 'Archivo', sans-serif; font-size: calc(17px * var(--fs, 1)); }
+.showcase-lang { display: flex; gap: 6px; }
+.showcase-tabs { padding: 0 12px; }
+.showcase-cta { display: flex; flex-direction: column; gap: 6px; text-align: center; border-top: 1px solid var(--line);
+  padding: 8px 12px max(10px, env(safe-area-inset-bottom)); font-size: calc(12.5px * var(--fs, 1)); color: var(--ivory-dim); }
+.showcase-open { width: 100%; margin-top: 12px; }

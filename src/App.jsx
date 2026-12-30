@@ -43,6 +43,7 @@ import { getPlanRemind, isPlanDue, isPlanSeen, markPlanSeen } from "./lib/planRe
 import { getNotifyMode, storeNotifyMode, enablePush, disablePush, syncPush, safeNav, readUrlNav, POPUP_KINDS } from "./lib/notifications";
 
 import LoginScreen from "./components/LoginScreen";
+import useShowcase from "./lib/useShowcase";
 import TurnierInviteScreen from "./components/TurnierInviteScreen";
 import GuestTournamentScreen from "./components/GuestTournamentScreen";
 import GuestWsScreen from "./components/GuestWsScreen";
@@ -70,6 +71,7 @@ import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
 // Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
 const QuizScreen = lazy(() => import("./components/QuizScreen"));
+const ShowcaseScreen = lazy(() => import("./components/ShowcaseScreen"));
 import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
@@ -183,6 +185,7 @@ export default function App() {
   // Turnier-Einladung ohne Konto: Wahl "Anmelden / Gast" (TurnierInviteScreen); turnierLogin = hat "Anmelden" gewaehlt
   const [turnierInvite, setTurnierInvite] = useState(() => getTurnierInvite());
   const [turnierLogin, setTurnierLogin] = useState(false);
+  const showcase = useShowcase();   // Schnupperbereich ohne Konto (Regelkunde + Quiz)
   const [wsInvite, setWsInvite] = useState(() => getWsInvite());   // Winner-Stays-Einladung ohne Konto
   const [guestSess, setGuestSess] = useState(() => getGuestSession());   // Gast ohne Konto: Token fuer sein Turnier-Dashboard
   const turnierJoinBusy = useRef(false);
@@ -1812,6 +1815,11 @@ export default function App() {
     <div className="stage">
       <div className={"phone" + (session && player && !player.must_change_password ? " app" : "")}>
         {!session && (turnierLogin ? <LoginScreen />
+          : showcase.page ? (
+              <Suspense fallback={<div className="center-load">{t("Lädt …")}</div>}>
+                <ShowcaseScreen page={showcase.page} onPage={showcase.show} onClose={showcase.close} lang={getLang()} onLang={changeLang} />
+              </Suspense>
+            )
           : turnierInvite && !(guestSess && guestSess.kind !== "ws" && guestSess.tournamentId === turnierInvite)
             ? <TurnierInviteScreen tournamentId={turnierInvite} onLogin={() => setTurnierLogin(true)}
                 onGuest={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }}
@@ -1824,7 +1832,7 @@ export default function App() {
                 ? (guestSess.kind === "ws"
                     ? <GuestWsScreen session={guestSess} onSession={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }} onLogin={() => setTurnierLogin(true)} onForget={() => { clearGuestSession(); setGuestSess(null); }} />
                     : <GuestTournamentScreen session={guestSess} onSession={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }} onLogin={() => setTurnierLogin(true)} onForget={() => { clearGuestSession(); setGuestSess(null); }} />)
-                : <LoginScreen />)}
+                : <LoginScreen onShowcase={showcase.open} />)}
 
         {session && !playerChecked && !loadErr && <div className="center-load">{t("Lade Profil ...")}</div>}
 
