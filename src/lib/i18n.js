@@ -2380,6 +2380,8 @@ const TRANSLATIONS = {
     "Die ersten zehn der Gesamtwertung sind auch ohne Anmeldung sichtbar (Platz, Rating, Anzahl Spiele). Der Spielername ist dort auf die ersten Zeichen gekürzt, außer du stimmst in den Einstellungen der Anzeige zu.": "The top ten of the overall ranking are also visible without signing in (rank, rating, number of matches). Player names are shortened to their first characters unless you agree in the settings to show yours.",
     "Match eintragen": "Enter a match",
     "Um ein Match einzutragen, melde dich an. Ein Konto hast du in einer Minute – nur mit deiner E-Mail-Adresse.": "Sign in to enter a match. Creating an account takes a minute – all you need is your email address.",
+    "Punkte der letzten 30 Tage": "Points from the last 30 days",
+    "Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Ein Tipp auf eine Spaltenüberschrift hält sie dort an.": "The list switches between rating and 30 days on its own. Tap a column heading to keep it there.",
   },
 };
 export function setLangGlobal(l) {

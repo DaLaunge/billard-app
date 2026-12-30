@@ -4865,3 +4865,7 @@ span.ws-b-av { cursor: default; }
   padding: 8px 12px max(10px, env(safe-area-inset-bottom)); font-size: calc(12.5px * var(--fs, 1)); color: var(--ivory-dim); }
 .showcase-open { width: 100%; margin-top: 12px; }
 .public-row.top { font-size: calc(17px * var(--fs, 1)); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .flip-in { animation: flip-in .35s ease-out; }
+}
+@keyframes flip-in { from { opacity: .2; } to { opacity: 1; } }
