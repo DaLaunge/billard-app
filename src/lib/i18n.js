@@ -2383,13 +2383,10 @@ const TRANSLATIONS = {
     "Punkte der letzten 30 Tage": "Points from the last 30 days",
     "Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Ein Tipp auf eine Spaltenüberschrift hält sie dort an.": "The list switches between rating and 30 days on its own. Tap a column heading to keep it there.",
     "Alle Disziplinen§Splash": "All disciplines",
-    "Punkte§Splash": "points",
     "Größter Aufstieg": "Biggest climb",
-    "Punkte in 30 Tagen": "points in 30 days",
     "Längste Serie": "Longest streak",
-    "Siege in Folge": "wins in a row",
     "Die Besten": "The best",
-    "Tipp auf den Bildschirm und wirbel alles durcheinander.": "Tap the screen to stir things up.",
+    "Holst du dir ihren Platz?": "Can you take their spot?",
   },
 };
 export function setLangGlobal(l) {

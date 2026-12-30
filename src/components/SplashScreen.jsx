@@ -18,12 +18,12 @@ function sortChampions(rows) {
 function describe(r) {
   if (r.kategorie === "rating") {
     const disc = r.disziplin === "Gesamt" ? t("Alle Disziplinen§Splash") : t(r.disziplin);
-    return { title: `${t("Rating")} · ${disc}`, value: fmtRating(r.wert), unit: t("Punkte§Splash") };
+    return { title: `${t("Rating")} · ${disc}`, value: fmtRating(r.wert) };
   }
-  if (r.kategorie === "gewinn30") return { title: t("Größter Aufstieg"), value: "+" + fmtRating(r.wert), unit: t("Punkte in 30 Tagen") };
-  if (r.kategorie === "siege") return { title: t("Meiste Siege"), value: Number(r.wert), unit: t("Siege") };
-  if (r.kategorie === "quote") return { title: t("Beste Siegquote"), value: `${Number(r.wert)} %`, unit: t("gewonnen") };
-  return { title: t("Längste Serie"), value: Number(r.wert), unit: t("Siege in Folge") };
+  if (r.kategorie === "gewinn30") return { title: t("Größter Aufstieg"), value: "+" + fmtRating(r.wert) };
+  if (r.kategorie === "siege") return { title: t("Meiste Siege"), value: Number(r.wert) };
+  if (r.kategorie === "quote") return { title: t("Beste Siegquote"), value: `${Number(r.wert)} %` };
+  return { title: t("Längste Serie"), value: Number(r.wert) };
 }
 
 function Champion({ row, avatarOf }) {
@@ -33,7 +33,7 @@ function Champion({ row, avatarOf }) {
     <>
       <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(row.name.replace("…", ""))} size={68} />
       <span className="splash-title">{d.title}</span>
-      <span className="splash-value">{d.value} <small>{d.unit}</small></span>
+      <span className="splash-value">{d.value}</span>
     </>
   );
 }
@@ -194,7 +194,7 @@ export default function SplashScreen({ ready, userId, avatarOf, onDone }) {
   const list = ready && rows && rows.uid === userId ? rows.rows : null;
   return (
     <div className="splash" role="dialog" aria-label={t("Die Besten")}>
-      <div className="splash-head"><b>Break &amp; Rank</b><span>{t("Die Besten")}</span></div>
+      <div className="splash-head"><b>Break &amp; Rank</b><span>{t("Holst du dir ihren Platz?")}</span></div>
       {!list ? <div className="splash-field" />
         : still ? (
           <div className="splash-field still">
@@ -202,7 +202,6 @@ export default function SplashScreen({ ready, userId, avatarOf, onDone }) {
           </div>
         ) : <Flight rows={list} avatarOf={avatarOf} />}
       <div className="splash-foot">
-        {!still && <span className="hint">{t("Tipp auf den Bildschirm und wirbel alles durcheinander.")}</span>}
         <button type="button" className="btn primary" onClick={onDone}>{t("Los geht's")}</button>
       </div>
     </div>
