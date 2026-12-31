@@ -171,7 +171,7 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Neigen/Schuetteln der Saison-Effekte ist abgeschaltet (452.14, Nutzer 2026-12-31; ersetzt die Absaetze zu Neigung oben).** `TILT_AVAILABLE = false` in `lib/seasonFx.js`: kein Sensor, keine Erlaubnis-Abfrage, kein Hinweis, kein Schalter. Erst wieder einschalten, wenn es eine vollstaendige Android-App gibt, und nur auf Wunsch. Die Maus am PC wirkt weiter.
 
-**Einstellungen -> Kapitel "Admin" (452.15, Nutzer).** Nur fuer Admins: die ganze Verwaltung (`<AdminScreen embedded>`, ohne Kopf und Impressum) als eigenes Kapitel in der Leiste, erst beim Oeffnen eingehaengt; ersetzt den Schild-Knopf in "Konto & Hilfe". Der Menuepunkt "Verwaltung" bleibt. Neue Admin-Funktionen gehoeren weiter in `AdminScreen`, sie erscheinen an beiden Stellen.
+**Einstellungen -> Kapitel "Admin" (452.15, Nutzer).** Nur fuer Admins: die ganze Verwaltung (`<AdminScreen embedded>`, ohne Kopf und Impressum) als eigenes Kapitel in der Leiste, erst beim Oeffnen eingehaengt; ersetzt den Schild-Knopf in "Konto & Hilfe". Seit 452.16 gibt es KEINEN Menuepunkt und keinen Tab "Verwaltung" mehr (Nutzer); die offenen Matches stehen als Zahl an "Einstellungen". Neue Admin-Funktionen gehoeren weiter in `AdminScreen`.
 
 ## Known gotchas
 

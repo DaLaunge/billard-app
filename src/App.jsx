@@ -5,7 +5,7 @@ import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
+import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -849,7 +849,6 @@ export default function App() {
           navReplace(urlNavAtStart);
           try { window.history.replaceState(urlNavAtStart, "", window.location.pathname); } catch { /* ignore */ }
         } else if (target === "settings") { navReplace({ tab: "einstellungen" }); }
-        else if (target === "admin" && data.role !== "admin") { /* keine Admin-Startseite fuer Nicht-Admins */ }
         else if (target && target !== "stats") navReplace({ tab: target });
         // Trigger D: direkt nachdem sich der Spieler zum ersten Mal in
         // diesem Seitenaufruf angemeldet hat (egal ob frischer Login oder
@@ -1112,11 +1111,13 @@ export default function App() {
   // Wischreihenfolge = die in der Leiste unten angehefteten Menuepunkte in ihrer Reihenfolge (nicht mehr fest Statistik <
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
-  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
+  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen" };
   // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
-  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin")).slice(0, MAX_PINNED)
+  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id)).slice(0, MAX_PINNED)
     .filter((id) => SWIPE_TAB_OF[id]);
   const swipeTabs = swipeIds.map((id) => SWIPE_TAB_OF[id]);
+  // Die Verwaltung ist kein eigener Bildschirm mehr (452.16): ein gemerkter alter Stand landet in den Einstellungen
+  useEffect(() => { if (tab === "admin") navReplace({ tab: "einstellungen" }); }, [tab]);
   usePageTransition(contentEl, tab, swipeTabs);
   useStuckHeads(contentEl, tab);
   const swipeIdx = swipeTabs.indexOf(tab);
@@ -1810,10 +1811,9 @@ export default function App() {
     regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
     quiz: { icon: BrainCircuit, label: "Quiz", tour: "tab-quiz", on: tab === "quiz", run: () => navPush({ tab: "quiz" }) },
     tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
-    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: newsDot ? t("Neu") : 0 },
-    admin: { icon: Shield, label: "Verwaltung", on: tab === "admin", run: () => navPush({ tab: "admin" }), badge: player?.role === "admin" ? unconfirmed.length : 0 },
+    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0 },
   };
-  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
+  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
   const pinnedEntries = orderedEntries.slice(0, MAX_PINNED);
   // Neues Layout: "Ich" = Identitaet, Zahlen und Erfolge als drei Kapitel EINES Bereichs (445.4). Jedes Kapitel bleibt ein eigener Tab
   // (Deep-Links wie "zahlen"/"erfolge" funktionieren weiter), die Leiste wechselt per navReplace.
@@ -2105,7 +2105,7 @@ export default function App() {
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
+              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "einstellungen"].includes(tab)) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2207,7 +2207,7 @@ export default function App() {
                   lang={lang} onLang={changeLang} onSaveProfile={saveProfile} onSelectBadge={selectBadge} onSetTheme={setTheme}
                   onSetStartTab={setStartTab} onResetCardLayout={resetCardLayout} onSetCardLayout={setCardLayout} onResetMenu={resetMenuLocal}
                   adminPanel={player.role === "admin" ? (
-                    <AdminScreen embedded allPending={unconfirmed} players={players} onConfirm={confirmMatch}
+                    <AdminScreen allPending={unconfirmed} players={players} onConfirm={confirmMatch}
                       me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                       toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
                   ) : null}
@@ -2237,16 +2237,11 @@ export default function App() {
                   earnedBadges={badgesOfId((players.find((x) => x.nickname === profileName) || {}).id)}
                   onSelectBadge={selectBadge} catalog={catalogShown} onChallenge={createChallenge} onStartMatch={startMatchVs} challenges={challenges}
                   achievementCounters={achievementCounters}
-                  onOpenAdmin={() => navPush({ tab: "admin" })} onInvite={() => navPush({ tab: "invite" })} toast={toast}
+                  onInvite={() => navPush({ tab: "invite" })} toast={toast}
                   lang={lang} onLang={changeLang} onSetTheme={setTheme}
                   onSubmitFeedback={submitFeedback} onDeleteAccount={deleteAccount} onReload={loadData}
                   onSetCardLayout={setCardLayout}
                   onOpenProfile={openProfile} />
-              )}
-              {tab === "admin" && player.role === "admin" && (
-                <AdminScreen allPending={unconfirmed} players={players} onConfirm={confirmMatch}
-                  me={player} onBack={() => window.history.back()} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                  toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
