@@ -182,7 +182,7 @@ export default function AppDrawer({
   const page = (
     <>
       {open && <div className="app-drawer-scrim" onClick={onClose} aria-hidden="true" />}
-      <aside data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
+      <aside data-tour="burger" className={"app-drawer" + (open ? " open" : "") + (dragId ? " arranging" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
         <div className="app-drawer-top">
           {/* Avatar + Name sind der erste Einstieg ins eigene Profil (Nutzer 2026-11-13) */}
           <button type="button" className="app-drawer-me" onClick={go(onOpenProfile)} aria-label={t("Mein Profil")} title={t("Mein Profil")}>
@@ -250,7 +250,7 @@ export default function AppDrawer({
           </span>
         </button>
       </aside>
-      {open && !wide && <BottomBar inMenu Slot={BarSlot} entries={pinnedList.map((e) => ({ ...e, run: go(e.id === "tutorial" ? () => onTutorial(null) : e.run) }))} onNewMatch={go(onNewMatch)} />}
+      {open && !wide && <BottomBar inMenu arranging={!!dragId} Slot={BarSlot} entries={pinnedList.map((e) => ({ ...e, run: go(e.id === "tutorial" ? () => onTutorial(null) : e.run) }))} onNewMatch={go(onNewMatch)} />}
     </>
   );
   if (wide) return page;

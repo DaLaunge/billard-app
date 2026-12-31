@@ -4949,3 +4949,12 @@ span.ws-b-av { cursor: default; }
 @media (min-width: 900px) {
   .all-grid { grid-template-columns: 1fr 1fr; }
 }
+/* Wackeln wie beim Sortieren am iPhone (452.21, Nutzer): nur solange eine Kachel/ein Leistenplatz gehalten wird */
+@media (prefers-reduced-motion: no-preference) {
+  .app-drawer.arranging .all-tile { animation: jiggle .26s ease-in-out infinite alternate; }
+  .tabbar.in-menu.arranging .tab:not(.fab) { animation: jiggle-bar .24s ease-in-out infinite alternate; }
+  .app-drawer.arranging .all-tile:nth-child(even) { animation-delay: -.26s; animation-duration: .29s; }
+  .tabbar.in-menu.arranging .tab:nth-child(even) { animation-delay: -.24s; }
+}
+@keyframes jiggle { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+@keyframes jiggle-bar { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
