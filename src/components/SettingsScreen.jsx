@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
 import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
 import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
@@ -43,7 +43,7 @@ import { ChevronDown } from "lucide-react";
 /* EINSTELLUNGEN als eigener Bildschirm (Tab "einstellungen", 417.5; vorher ein Zustand von ProfilScreen). Kapitel: Profil, Aussehen, Allgemein,
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
-  onResetCardLayout, onSetCardLayout, onResetMenu, onOpenAdmin, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
+  onResetCardLayout, onSetCardLayout, onResetMenu, adminPanel, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
   hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
@@ -125,6 +125,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     { id: "allgemein", label: t("Allgemein") },
     { id: "geraet", label: t("App-Verhalten") },
     { id: "konto", label: t("Konto & Hilfe") },
+    ...(adminPanel ? [{ id: "admin", label: t("Admin") }] : []),   // 452.15: die ganze Verwaltung als eigenes Kapitel
   ], layoutByScreen.einstellungen.order, (id) => id));
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackCat, setFeedbackCat] = useState("bug");
@@ -710,15 +711,17 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             </div>
             <MyFeedbackTickets playerId={meRow.id} toast={toast} refreshKey={ticketsRefresh} />
             <div className="acct-sub acct-actions">
-              {meRow?.role === "admin" && (
-                <button type="button" className="icon-btn" onClick={onOpenAdmin}
-                  aria-label={t("Verwaltung oeffnen")} title={t("Verwaltung oeffnen")}><Shield size={18} /></button>
-              )}
               <button type="button" className="icon-btn" onClick={onLogout}
                 aria-label={t("Abmelden")} title={t("Abmelden")}><LogOut size={18} /></button>
             </div>
           </section>
           </CardItem>
+        {/* Admin: erst beim Oeffnen des Kapitels eingehaengt, damit die Verwaltung nicht bei jedem Aufruf laedt */}
+        {adminPanel && (
+          <CardItem id="admin" chap="admin">
+            {(!editChap.chaptered || editChap.active === "admin") ? adminPanel : null}
+          </CardItem>
+        )}
         </SortableCards>
         </div>
 
