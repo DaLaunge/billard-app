@@ -4933,12 +4933,19 @@ span.ws-b-av { cursor: default; }
 .all-tile.on { border-color: var(--accent); background: var(--felt-3); }
 .all-tile:hover { border-color: var(--accent-line); }
 .all-tile .app-drawer-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
-.all-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.all-bar .all-tile { font-size: calc(11.5px * var(--fs, 1)); padding-inline: 2px; width: 100%; }
-.all-fab { display: flex; }
 .all-tile { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.all-tile.dragging { background: var(--felt-3); box-shadow: 0 8px 22px #00000080; opacity: .92; }
-.all-tile.over { border-color: var(--accent); border-style: dashed; }
+.all-tile.dragging { opacity: .4; }
+.all-ghost { display: flex; }
+.all-ghost .all-tile { flex: 1; background: var(--felt-3); box-shadow: 0 8px 22px #00000080; }
+/* Leiste auf der Menueseite: liegt ueber der Seite, Plaetze sind Ziehziele */
+.tabbar.in-menu { z-index: 62; }
+.tabbar.in-menu .tab { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tabbar.in-menu .tab:not(.fab) { border-radius: 16px; }
+.tabbar.in-menu .tab:not(.fab).over { background: var(--accent-soft); outline: 1.5px dashed var(--accent); outline-offset: -1px; color: var(--accent); }
+.tabbar.in-menu .tab.dragging { opacity: .4; }
+@media (max-width: 899px) {
+  .app-drawer { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
 @media (min-width: 900px) {
   .all-grid { grid-template-columns: 1fr 1fr; }
 }
