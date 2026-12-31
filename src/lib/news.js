@@ -66,8 +66,23 @@ export function circles({ me, matches, rangliste, clubNicks }) {
   return (nick) => (nick === mine ? 0 : clubNicks.has(nick) ? 1 : near.has(nick) ? 2 : 3);
 }
 
-// Nur die besonderen Erfolge: hoechstens ein Viertel der Spieler (mindestens 3) hat sie. Je Person und Tag der seltenste, der Rest als Zahl.
-const badgeHits = ({ awards, holders, nickById, known }) => {
+/* Herausragend = sehr schwer zu erreichen (452.27, Nutzer): die zwei hoechsten Stufen einer Erfolgs-Familie bzw. die grossen Marken
+   ohne Familie. Solche Erfolge stehen ganz oben, auch wenn die Person nicht zu meinem Kreis gehoert. */
+const HARD_KEYS = /^(wins(100|250|500)|streak(10|15|20)|matches250|shutout(25|50|100)|king12|rules_all|quiz_all)$/;
+export function hardBadges(catalog) {
+  const families = new Map();
+  catalog.filter((b) => b.family).forEach((b) => {
+    const k = b.family + "|" + (b.discipline || b.subcategory || "");
+    if (!families.has(k)) families.set(k, []);
+    families.get(k).push(b);
+  });
+  const hard = new Set(catalog.filter((b) => !b.family && HARD_KEYS.test(b.badge_key)).map((b) => b.badge_key));
+  families.forEach((list) => list.sort((a, b) => b.threshold - a.threshold).slice(0, 2).forEach((b) => hard.add(b.badge_key)));
+  return hard;
+}
+
+// Nur die besonderen Erfolge: hoechstens ein Viertel der Spieler (mindestens 3) hat sie. Je Person und Tag der schwerste bzw. seltenste, der Rest als Zahl.
+const badgeHits = ({ awards, holders, nickById, known, hard }) => {
   const limit = Math.max(3, Math.ceil(nickById.size * 0.25));
   const map = new Map();
   awards.forEach((a) => {
@@ -75,17 +90,18 @@ const badgeHits = ({ awards, holders, nickById, known }) => {
     if (!nick || !a.awarded_at || !known.has(a.badge_key) || (holders.get(a.badge_key) || 1) > limit) return;
     const key = dayKey(a.awarded_at), id = key + "|" + nick;
     const cur = map.get(id);
-    const hit = { type: "badge", nick, key, badge: a.badge_key, holders: holders.get(a.badge_key) || 1, more: cur ? cur.more + 1 : 0 };
-    map.set(id, !cur || hit.holders < cur.holders ? hit : { ...cur, more: cur.more + 1 });
+    const hit = { type: "badge", nick, key, badge: a.badge_key, holders: holders.get(a.badge_key) || 1, big: hard.has(a.badge_key), more: cur ? cur.more + 1 : 0 };
+    const better = !cur || (hit.big !== cur.big ? hit.big : hit.holders < cur.holders);
+    map.set(id, better ? hit : { ...cur, more: cur.more + 1 });
   });
   return [...map.values()];
 };
 
-export function computeNews({ matches, players, snapshots, awards = [], holders = new Map(), known = new Set(), circle = () => 3 }) {
+export function computeNews({ matches, players, snapshots, awards = [], holders = new Map(), known = new Set(), hard = new Set(), circle = () => 3 }) {
   const { list, snaps, lastPlayed } = prepare(matches, players, snapshots);
   if (!list.length) return [];
   const nickById = new Map(players.filter((p) => !p.is_guest).map((p) => [p.id, p.nickname]));
-  const badges = badgeHits({ awards, holders, nickById, known });
+  const badges = badgeHits({ awards, holders, nickById, known, hard });
   const newDay = (key) => ({ key, matches: [], hits: [], perPlayer: new Map(), records: {}, hot: new Map(), upset: null });
   const first = new Date(list[0].played_at).getTime();
   const streak = new Map();
@@ -152,9 +168,9 @@ export function computeNews({ matches, players, snapshots, awards = [], holders 
     }
     const hits = [...Object.values(d.records), ...rises.slice(0, 3), ...(d.upset ? [d.upset] : []),
       ...[...d.hot.entries()].filter(([n]) => d.records.streak?.nick !== n).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([nick, value]) => ({ type: "streak", nick, value })),
-      ...d.hits].map((h) => ({ ...h, circle: closeness(h) })).sort((x, y) => x.circle - y.circle || ORDER[x.type] - ORDER[y.type]);
+      ...d.hits].map((h) => ({ ...h, circle: closeness(h) })).sort((x, y) => !!y.big - !!x.big || x.circle - y.circle || ORDER[x.type] - ORDER[y.type]);
     // Zugeklappt: mein Kreis; von allen anderen nur, was fuer die ganze Gruppe zaehlt
-    const top = hits.filter((h) => h.circle < 3 || ["record", "rank", "upset", "debut"].includes(h.type));
+    const top = hits.filter((h) => h.big || h.circle < 3 || ["record", "rank", "upset", "debut"].includes(h.type));
     return { key: d.key, matches: [...d.matches].reverse().sort((x, y) => matchCircle(x) - matchCircle(y)), hits, top };
   });
 }

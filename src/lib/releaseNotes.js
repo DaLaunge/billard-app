@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.27", icon: "🌟",
+    items: ["Sehr schwere Erfolge stehen in „Aktuell“ als „Herausragend“ ganz oben."],
+    en: ["Very hard achievements now appear at the top of “News” as “Outstanding”."] },
   { version: "452.26", icon: "🏅",
     items: ["„Aktuell“ zeigt jetzt auch seltene Erfolge – zuerst dein Club und Leute in deiner Nähe."],
     en: ["“News” now shows rare achievements too – your club and people close to you come first."] },

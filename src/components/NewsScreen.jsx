@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
 import { t, getLang } from "../lib/i18n";
 import { fmtRating, initials, mSide } from "../lib/format";
-import { circles, computeNews, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
+import { circles, computeNews, hardBadges, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
 import { loadBadgeAwards } from "../lib/badgeAwards";
 import { useClubData, clubsOfPlayer } from "../lib/clubStore";
 import Emoji from "./Emoji";
@@ -56,8 +56,8 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
     const clubNicks = new Set(clubs.members.filter((m) => ids.has(m.club_id)).map((m) => clubs.nickById?.[m.player_id]).filter(Boolean));
     return circles({ me, matches, rangliste, clubNicks });
   }, [clubs, me, matches, rangliste]);
-  const days = useMemo(() => computeNews({ matches, players, snapshots, awards, holders, known: badges, circle }),
-    [matches, players, snapshots, awards, holders, badges, circle]);
+  const days = useMemo(() => computeNews({ matches, players, snapshots, awards, holders, known: badges, hard: hardBadges(catalog), circle }),
+    [matches, players, snapshots, awards, holders, badges, catalog, circle]);
   const mine = useMemo(() => computeSince({ matches, players, snapshots, me, since }), [matches, players, snapshots, me, since]);
   const [limit, setLimit] = useState(DAYS_STEP);
   const [open, setOpen] = useState({});
@@ -78,7 +78,7 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
         <div>
           <h2>{t("Aktuell")}</h2>
           <span className="head-note">{t("Was ist passiert?")}
-            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind.")}</InfoButton>
+            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind; sehr schwere stehen als „Herausragend“ ganz oben, egal von wem.")}</InfoButton>
           </span>
         </div>
       </header>
@@ -109,10 +109,10 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
                 const Icon = ICON[h.type];
                 const proto = h.match?.run_log?.length > 0;
                 return (
-                  <button type="button" key={i} className={"news-row news-main" + (h.nick === me.nickname ? " mine" : "")}
+                  <button type="button" key={i} className={"news-row news-main" + (h.nick === me.nickname ? " mine" : "") + (h.big ? " big" : "")}
                     onClick={() => (proto ? onOpenProtokoll(h.match) : onOpenProfile(h.nick))}>
                     {h.type === "badge" ? <span className="news-emoji"><Emoji e={badges.get(h.badge).emoji} /></span> : <Icon size={20} className="news-ico" />}
-                    <span>{hitText(h, badges)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
+                    <span>{h.big && <em className="news-big">{t("Herausragend")}</em>}{hitText(h, badges)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
                     {ball(h.nick, 28)}
                   </button>
                 );

@@ -2440,10 +2440,11 @@ const TRANSLATIONS = {
     "{n} Herausforderungen warten auf dich": "{n} challenges are waiting for you",
     "1 neues Match seit deinem letzten Besuch": "1 new match since your last visit",
     "{n} neue Matches seit deinem letzten Besuch": "{n} new matches since your last visit",
-    "Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind.": "The highlights of each day: records, climbers in the ranking, upsets (a win against a clearly higher rating), winning streaks and new players. Only confirmed matches without guests count; records and streaks come from singles only. You, your club and people close to you (ranking, opponents) come first; achievements and streaks of others appear when you expand a day. Only rare achievements are shown.",
+    "Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind; sehr schwere stehen als „Herausragend“ ganz oben, egal von wem.": "The highlights of each day: records, climbers in the ranking, upsets (a win against a clearly higher rating), winning streaks and new players. Only confirmed matches without guests count; records and streaks come from singles only. You, your club and people close to you (ranking, opponents) come first; achievements and streaks of others appear when you expand a day. Only rare achievements are shown; very hard ones appear at the top as “Outstanding”, whoever earned them.",
     "Neu im Menü: „Aktuell“ zeigt Tag für Tag, was passiert ist – neue Rekorde, Aufsteiger, Überraschungen und alle Matches. Ganz oben steht, was dich betrifft.": "New in the menu: “News” shows what happened day by day – new records, climbers, upsets and every match. What concerns you is at the top.",
     "{name}: Erfolg „{badge}“": "{name}: achievement “{badge}”",
-    "und {n} weitere": "and {n} more"
+    "und {n} weitere": "and {n} more",
+    "Herausragend": "Outstanding"
   },
 };
 export function setLangGlobal(l) {
