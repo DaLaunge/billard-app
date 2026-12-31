@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.23", icon: "🧩",
+    items: ["Das Menü ist jetzt eine freie Fläche: Alle Funktionen auf einen Blick, und du ordnest die Kacheln an, wie du willst (gedrückt halten und ziehen)."],
+    en: ["The menu is now one free canvas: every feature at a glance, and you arrange the tiles any way you like (hold and drag)."] },
   { version: "452.22", icon: "⚙️",
     items: ["Die Einstellungen sind jetzt eine übersichtliche Liste mit Unterseiten. Die Suche im Menü findet auch einzelne Schalter und führt direkt hin."],
     en: ["Settings are now a clear list with subpages. The search in the menu also finds single switches and takes you straight there."] },
