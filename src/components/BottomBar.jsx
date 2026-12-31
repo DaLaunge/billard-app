@@ -18,13 +18,13 @@ function Tab({ e, drag, tour }) {
   );
 }
 
-export default function BottomBar({ entries, onNewMatch, hidden, inMenu, Slot }) {
+export default function BottomBar({ entries, onNewMatch, hidden, inMenu, arranging, Slot }) {
   const split = Math.ceil(entries.length / 2);
   const btn = (e) => (Slot
     ? <Slot key={e.id} e={e}>{(drag) => <Tab e={e} drag={drag} />}</Slot>
     : <Tab key={e.id} e={e} tour={e.tour} />);
   return (
-    <nav className={"tabbar" + (hidden ? " tabbar-off" : "") + (inMenu ? " in-menu" : "")}>
+    <nav className={"tabbar" + (hidden ? " tabbar-off" : "") + (inMenu ? " in-menu" : "") + (arranging ? " arranging" : "")}>
       {entries.slice(0, split).map(btn)}
       <button data-tour={inMenu ? undefined : "tab-fab"} className="tab fab" onClick={onNewMatch} aria-label={t("Neues Match")}>
         <span className="fab-shine" />
