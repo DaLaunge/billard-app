@@ -2208,7 +2208,7 @@ export default function App() {
                   onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
               )}
               {tab === "aktuell" && (
-                <NewsScreen matches={matches} players={players} snapshots={snapshots} me={player} pendingCount={pendingForMe.length}
+                <NewsScreen matches={matches} players={players} snapshots={snapshots} rangliste={rangliste} catalog={catalogShown} badgesByPlayer={badgesByPlayer} me={player} pendingCount={pendingForMe.length}
                   challengeCount={openChallengesAll.filter((c) => c.challenged_id === player.id).length} challenges={challenges}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
                   onOpenStats={() => navPush({ tab: "stats" })} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge} />

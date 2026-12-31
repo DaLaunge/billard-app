@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
 import { t, getLang } from "../lib/i18n";
 import { fmtRating, initials, mSide } from "../lib/format";
-import { computeNews, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
+import { circles, computeNews, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
+import { loadBadgeAwards } from "../lib/badgeAwards";
+import { useClubData, clubsOfPlayer } from "../lib/clubStore";
+import Emoji from "./Emoji";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
 import InfoButton from "./widgets/InfoButton";
 import ImprintFooter from "./widgets/ImprintFooter";
 
 const DAYS_STEP = 14;
-const HITS = 3;
+const HITS = 4;
 const RECORD = {
   streak: ["Neuer Rekord: {name}, {n} Siege in Folge"],
   margin: ["Neuer Rekord: {name} gewinnt mit {n} Vorsprung"],
@@ -25,7 +28,8 @@ const dayLabel = (key) => {
   const d = new Date(key + "T12:00:00");
   return d.toLocaleDateString(getLang() === "en" ? "en-US" : "de-AT", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
 };
-const hitText = (h) => {
+const hitText = (h, badges) => {
+  if (h.type === "badge") return t("{name}: Erfolg „{badge}“", { name: h.nick, badge: t(badges.get(h.badge).name) }) + (h.more ? " " + t("und {n} weitere", { n: h.more }) : "");
   if (h.type === "record") return t(RECORD[h.kind][0], { name: h.nick, n: h.kind === "rating" ? fmtRating(h.value) : h.value });
   if (h.type === "rank") return t("{name} steigt von Platz {a} auf {b}", { name: h.nick, a: h.from, b: h.to });
   if (h.type === "upset") return t("Überraschung: {name} schlägt {other}", { name: h.nick, other: h.other });
@@ -33,12 +37,27 @@ const hitText = (h) => {
   return t("Neu dabei: {name}", { name: h.nick });
 };
 
-export default function NewsScreen({ matches, players, snapshots, me, pendingCount, challengeCount, challenges, colorOf, badgeOf, photoOf,
+export default function NewsScreen({ matches, players, snapshots, rangliste, catalog, badgesByPlayer, me, pendingCount, challengeCount, challenges, colorOf, badgeOf, photoOf,
   onOpenProfile, onOpenProtokoll, onOpenStats, onOpenLive, onChallenge }) {
   // Stand des letzten Besuchs beim Oeffnen merken (ohne Vorgeschichte: die letzten 7 Tage), dann als gesehen speichern
   const [since] = useState(() => readNewsSeen(me.id) || new Date(Date.now() - 7 * 86400000).toISOString());
   useEffect(() => { storeNewsSeen(me.id); }, [me.id]);
-  const days = useMemo(() => computeNews({ matches, players, snapshots }), [matches, players, snapshots]);
+  const [awards, setAwards] = useState([]);
+  useEffect(() => { let on = true; loadBadgeAwards().then((r) => { if (on) setAwards(r); }); return () => { on = false; }; }, []);
+  const badges = useMemo(() => new Map(catalog.map((b) => [b.badge_key, b])), [catalog]);
+  const holders = useMemo(() => {
+    const map = new Map();
+    Object.values(badgesByPlayer).forEach((set) => set.forEach((k) => map.set(k, (map.get(k) || 0) + 1)));
+    return map;
+  }, [badgesByPlayer]);
+  const clubs = useClubData();
+  const circle = useMemo(() => {
+    const ids = new Set(clubsOfPlayer(clubs, me.id).map((c) => c.id));
+    const clubNicks = new Set(clubs.members.filter((m) => ids.has(m.club_id)).map((m) => clubs.nickById?.[m.player_id]).filter(Boolean));
+    return circles({ me, matches, rangliste, clubNicks });
+  }, [clubs, me, matches, rangliste]);
+  const days = useMemo(() => computeNews({ matches, players, snapshots, awards, holders, known: badges, circle }),
+    [matches, players, snapshots, awards, holders, badges, circle]);
   const mine = useMemo(() => computeSince({ matches, players, snapshots, me, since }), [matches, players, snapshots, me, since]);
   const [limit, setLimit] = useState(DAYS_STEP);
   const [open, setOpen] = useState({});
@@ -59,7 +78,7 @@ export default function NewsScreen({ matches, players, snapshots, me, pendingCou
         <div>
           <h2>{t("Aktuell")}</h2>
           <span className="head-note">{t("Was ist passiert?")}
-            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln.")}</InfoButton>
+            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind.")}</InfoButton>
           </span>
         </div>
       </header>
@@ -82,7 +101,7 @@ export default function NewsScreen({ matches, players, snapshots, me, pendingCou
         {days.length === 0 && <p className="hint">{t("Noch keine Matches.")}</p>}
         {days.slice(0, limit).map((d) => {
           const all = !!open[d.key];
-          const hits = all ? d.hits : d.hits.slice(0, HITS);
+          const hits = all ? d.hits : d.top.slice(0, HITS);
           return (
             <section className="stat-block" key={d.key}>
               <div className="stat-block-head"><h3><CalendarDays size={17} /> {dayLabel(d.key)}</h3></div>
@@ -92,16 +111,18 @@ export default function NewsScreen({ matches, players, snapshots, me, pendingCou
                 return (
                   <button type="button" key={i} className={"news-row news-main" + (h.nick === me.nickname ? " mine" : "")}
                     onClick={() => (proto ? onOpenProtokoll(h.match) : onOpenProfile(h.nick))}>
-                    <Icon size={20} className="news-ico" />
-                    <span>{hitText(h)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
+                    {h.type === "badge" ? <span className="news-emoji"><Emoji e={badges.get(h.badge).emoji} /></span> : <Icon size={20} className="news-ico" />}
+                    <span>{hitText(h, badges)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
                     {ball(h.nick, 28)}
                   </button>
                 );
               })}
-              <button type="button" className="news-more" aria-expanded={all} onClick={() => setOpen((o) => ({ ...o, [d.key]: !all }))}>
-                <span>{d.matches.length === 1 ? t("1 Match") : t("{n} Matches", { n: d.matches.length })}</span>
-                <ChevronDown size={16} className={all ? "up" : ""} />
-              </button>
+              {(d.matches.length > 0 || d.hits.length > Math.min(HITS, d.top.length)) && (
+                <button type="button" className="news-more" aria-expanded={all} onClick={() => setOpen((o) => ({ ...o, [d.key]: !all }))}>
+                  <span>{d.matches.length === 1 ? t("1 Match") : d.matches.length ? t("{n} Matches", { n: d.matches.length }) : t("Mehr anzeigen")}</span>
+                  <ChevronDown size={16} className={all ? "up" : ""} />
+                </button>
+              )}
               {all && d.matches.map((m) => (
                 <button type="button" key={m.id} className="news-match" onClick={() => (m.run_log?.length ? onOpenProtokoll(m) : onOpenProfile(m.p1.nickname))}>
                   <span className={m.score1 > m.score2 ? "won" : ""}>{mSide(m, 1)}</span>

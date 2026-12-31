@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.26", icon: "🏅",
+    items: ["„Aktuell“ zeigt jetzt auch seltene Erfolge – zuerst dein Club und Leute in deiner Nähe."],
+    en: ["“News” now shows rare achievements too – your club and people close to you come first."] },
   { version: "452.25", icon: "📰",
     items: ["Neu im Menü: „Aktuell“. Tag für Tag die Höhepunkte – Rekorde, Aufsteiger, Überraschungen, alle Matches – und oben, wer dich überholt hat."],
     en: ["New in the menu: “News”. The highlights day by day – records, climbers, upsets, every match – and at the top, who has passed you."] },
