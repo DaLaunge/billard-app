@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.24", icon: "📊",
+    items: ["Die Statistik hat nur noch drei Tabs: Rangliste, Verlauf und Matches. Siege, Quote, Serie und Tempo wählst du in der Rangliste über „Sortiert nach“."],
+    en: ["Statistics now has just three tabs: Ranking, History and Matches. Wins, rate, streak and pace are picked in the ranking via “Sorted by”."] },
   { version: "452.23", icon: "🧩",
     items: ["Das Menü ist jetzt eine freie Fläche: Alle Funktionen auf einen Blick, und du ordnest die Kacheln an, wie du willst (gedrückt halten und ziehen)."],
     en: ["The menu is now one free canvas: every feature at a glance, and you arrange the tiles any way you like (hold and drag)."] },

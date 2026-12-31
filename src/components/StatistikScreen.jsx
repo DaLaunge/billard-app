@@ -46,7 +46,6 @@ const LEADERBOARD_ID_LIST = deckIds("stats", "bestenlisten");
 // nicht aufs Profil (siehe uiPrefs.js / CLAUDE.md).
 const LEADERBOARD_TAB_KEY = "statLeaderboardTab";
 const readTabPref = () => { try { return localStorage.getItem(LEADERBOARD_TAB_KEY) || null; } catch { return null; } };
-const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v); } catch { /* Privatmodus */ } };
 
 // Gemeinsamer Listenkoerper aller Bestenlisten - stand bis 2026-09-30
 // zweimal fast wortgleich da (LeaderboardBlock und RankingBlock).
@@ -68,7 +67,7 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // view (448.1/448.2, NUR neues Layout, Nutzer: Tabellen unuebersichtlich): "cards" zeigt jede Zeile als eigene Karte mit allen Spalten
 // als beschriftete Werte (+ cardExtra, z. B. Spiele; ohne Spalten der eine Wert mit cardLabel). Die Wahl steht global in den
 // Einstellungen (getListView in lib/uiPrefs.js), Standard sind Karten.
-function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
+function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
   const asCards = view === "cards";
   const cardVals = [
     ...(cols ? cols.map((c) => ({ id: c.id, label: c.label, val: (r) => colVal(r, c.id), on: c.id === sortId })) : [{ id: "v", label: cardLabel, val: valOf, on: true }]),
@@ -173,12 +172,9 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   const listRows = podium ? visible.slice(3 - sliceStart) : visible;
   return (
     <>
-      {cols && (
-        <div className={"stat-colhead" + (asCards ? " as-sort" : "")} role="group" aria-label={t("Sortieren nach")}>
-          {cols.map((c) => (
-            <button key={c.id} type="button" className={"stat-colbtn" + (c.id === sortId ? " active" : "")}
-              aria-pressed={c.id === sortId} onClick={() => onSort(c.id)}>{c.label}</button>
-          ))}
+      {cols && !asCards && (
+        <div className="stat-colhead">
+          {cols.map((c) => <span key={c.id} className={"stat-colbtn" + (c.id === sortId ? " active" : "")}>{c.label}</span>)}
         </div>
       )}
       {myIndex < 0 && rows.length > 0 && <p className="stat-my-rank hint">{t("Du bist in dieser Liste nicht vertreten.")}</p>}
@@ -548,7 +544,6 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
-  const [leaderboardTab, setLeaderboardTab] = useState(readTabPref);
   const [globalNearby, setGlobalNearby] = useState(() => !!savedFilters?.nearby);
   useEffect(() => { saveStatFilters({ disc: globalDisc, mode: globalMode, nearby: globalNearby }); }, [globalDisc, globalMode, globalNearby]);
   // Spieler-Filter (443.3, Nutzer: die gewaehlten Spieler sollen immer gleich bleiben): IMMER gespeichert, unabhaengig von "Filter merken"
@@ -563,8 +558,28 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const [barEl, setBarEl] = useState(null);
   // "Spieler waehlen" im Verlauf-Diagramm oeffnet dieselbe Auswahl in der Filterleiste
   const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
-  // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
-  const [siegeSort, setSiegeSort] = useState("siege");
+  // EINE Rangliste mit "Sortiert nach" (452.24, Nutzer: zu viele Tabs) statt der Kapitel Rating / Siege / Tempo. Was waehlbar ist,
+  // folgt den sichtbaren Katalog-Teilen; "gain" (30 Tage) steckt in ratingSort (wechselt von selbst, 452.5).
+  const [sortPick, setSortPick] = useState(() => {
+    try { const v = localStorage.getItem("statSort"); if (v) return v; } catch { /* ignore */ }
+    const old = readTabPref();
+    return old === "siege" || old === "tempo" ? old : "rating";
+  });
+  const boardParts = foldedDeck(cards.visibleOrder, LEADERBOARD_ID_LIST).parts;
+  const sortOptions = [
+    ["rating", "Rating", ["rangliste"]], ["gain", "30 Tage", ["rangliste"]], ["siege", "Siege", ["meisteSiege"]],
+    ["quote", "Quote", ["besteSiegquote"]], ["streak", "Serie", ["aktuelleSerien"]], ["tempo", "Tempo", ["schnellstesTempo", "schnellste141"]],
+  ].filter(([, , ids]) => ids.some((id) => boardParts.includes(id)));
+  const rankSort = sortOptions.some(([id]) => id === sortPick) ? sortPick : sortOptions[0]?.[0] || "rating";
+  const sortGroup = rankSort === "tempo" ? "tempo" : ["siege", "quote", "streak"].includes(rankSort) ? "siege" : "rangliste";
+  const sortValue = sortGroup === "rangliste" ? (ratingSort === "gain" ? "gain" : "rating") : rankSort;
+  const pickSort = (v) => {
+    const stored = v === "gain" ? "rating" : v;
+    if (v === "rating" || v === "gain") setRatingSort(v);
+    setSortPick(stored);
+    try { localStorage.setItem("statSort", stored); } catch { /* ignore */ }
+  };
+  const siegeSort = sortGroup === "siege" ? rankSort : "siege";
   // Bestenlisten als Karten oder Liste (448.2, nur neues Layout, global in den Einstellungen, Standard Karten)
   const [listView] = useState(() => (isNewLayout() ? getListView() : "table"));
   const siegeRows = useMemo(() => {
@@ -597,10 +612,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         const g = gain30.get(r.nickname);
         return g == null ? "–" : (g > 0 ? "+" : "") + fmtRating(g);
       },
-      sortId: ratingSort, onSort: setRatingSort,
+      sortId: ratingSort,
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Tippe auf die Spaltenüberschrift, um danach zu sortieren – so siehst du die größten Aufsteiger.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Ein Tipp auf eine Spaltenüberschrift hält sie dort an."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Sortiere nach „30 Tage“, um die größten Aufsteiger zu sehen.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Sobald du selbst eine Sortierung wählst, bleibt sie stehen."),
     },
     meisteSiege: {
       id: "meisteSiege", tab: t("Siege"), title: t("Meiste Siege"), icon: <Trophy size={15} />,
@@ -654,18 +669,6 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // unveraendert - die Karte laesst sich ziehen wie jede andere, und
   // @dnd-kit sieht weiterhin genau die ids, die auch wirklich als Knoten im
   // DOM stehen.
-  // Vier Reiter statt sieben: Siege/Quote/Serien sind EINE Tabelle mit sortierbaren Spalten, die beiden
-  // Tempo-Listen EINE (14/1 -> Zeit pro Kugel, sonst Zeit pro Spiel). Die sieben Katalog-ids bleiben
-  // (gespeicherte Reihenfolgen), ein Reiter steht an der Stelle seines ersten Teils.
-  const TAB_GROUPS = {
-    rangliste: ["rangliste"],
-    siege: ["meisteSiege", "besteSiegquote", "aktuelleSerien"],
-    tempo: ["schnellstesTempo", "schnellste141"],
-  };
-  const groupOf = (id) => Object.keys(TAB_GROUPS).find((g) => g === id || TAB_GROUPS[g].includes(id));
-  const groupIds = [];
-  deckParts.forEach((id) => { const g = groupOf(id); if (g && !groupIds.includes(g)) groupIds.push(g); });
-  const deckActive = groupIds.includes(groupOf(leaderboardTab)) ? groupOf(leaderboardTab) : groupIds[0];
   const is141 = globalDisc === "14/1 Endlos";
   const SIEGE_COLS = [{ id: "siege", label: t("Siege") }, { id: "quote", label: t("Quote") }, { id: "streak", label: t("Serie") }];
   const siegeVal = (p, id) => (id === "siege" ? p.siege : id === "quote" ? (p.spiele >= 10 ? `${p.quote} %` : "–") : p.streak);
@@ -673,9 +676,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     rangliste: () => ({ ...leaderboardById.rangliste, tab: t("Rating") }),
     siege: () => ({
       id: "siege", tab: t("Siege"), title: t("Siege, Quote, Serie"), icon: <Trophy size={15} />,
-      rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort, onSort: setSiegeSort,
+      rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort,
       cardExtra: [{ label: t("Spiele"), val: (p) => p.spiele }],
-      info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel.") + " " + t("Tippe auf eine Spaltenüberschrift, um danach zu sortieren."),
+      info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel."),
     }),
     tempo: () => (is141 ? { ...leaderboardById.schnellste141, tab: t("Tempo"), icon: <Timer size={15} /> }
       : { ...leaderboardById.schnellstesTempo, tab: t("Tempo") }),
@@ -686,23 +689,23 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
+  const board = groupTab[sortGroup]();
   const segOfBase = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "fleissTopf" ? "jackpot" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
-  // Fuenf Kapitel seit 445.1 (Nutzer: die Statistik war mit neun unuebersichtlich): Rating, Siege, Tempo, Verlauf, Matches. Rekorde und
-  // Auszeichnungen des Monats sind ins Menue "Rekorde" gezogen, Aufsteiger ist die Spalte "30 Tage" der Rating-Liste, und der Jackpot
-  // (Rating-Bonus, bis 444 eigenes Kapitel) steht im Kapitel Rating ueber der Rangliste.
-  groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
+  // Drei Kapitel seit 452.24 (Nutzer: zu viele Tabs): Rangliste, Verlauf, Matches. Siege, Quote, Serie und Tempo sind Sortierungen der
+  // Rangliste; Rekorde und Auszeichnungen stehen im Menue "Rekorde".
+  if (deckAnchor) segments.push({ id: "rangliste", label: t("Rangliste") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOfBase(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   const activeSeg = segments.some((x) => x.id === segPick) ? segPick : segments[0]?.id;
-  const listSeg = groupIds.includes(activeSeg);
-  // Der Jackpot zaehlt zur Liste, aber nur, solange das Kapitel Rating offen ist (sonst stuende er auch ueber Siege und Tempo).
-  const segOf = (id) => (id === "fleissTopf" ? (activeSeg === "rangliste" ? "listen" : "jackpot") : segOfBase(id));
+  const listSeg = activeSeg === "rangliste";
+  // Der Jackpot ist ein Rating-Bonus: er steht nur ueber der Rangliste, solange nach Rating sortiert ist.
+  const segOf = (id) => (id === "fleissTopf" ? (sortGroup === "rangliste" ? "listen" : "jackpot") : segOfBase(id));
   // Highscore / Meine Umgebung (Nutzer-Wunsch 422.5: in die Filterleiste) sind nur dann bedienbar, wenn sie etwas aendern:
   // es muss eine Liste zu sehen sein, in der man selbst vorkommt und die laenger ist als die 5 Zeilen der Umgebung.
-  const nearbyRelevant = (g) => { const b = groupTab[g](); const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
+  const nearbyRelevant = (b) => { const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
   // Doomscroller (Nutzer-Wunsch 424.1): Leiste haftet oben und der Umschalter ist immer bedienbar.
-  const nearbyUsable = chaptersMode ? (listSeg && nearbyRelevant(activeSeg)) : true;
+  const nearbyUsable = chaptersMode ? (listSeg && nearbyRelevant(board)) : true;
   useEffect(() => {
     if (!barEl || chaptersMode) return undefined;
     const screen = barEl.closest(".screen");
@@ -727,19 +730,23 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         onChallenge(p.id);
       },
     } : {};
-    const tabOf = (g) => { const b = groupTab[g](); return { ...b, id: g, render: () => <LeaderboardRows key={g + (is141 ? "141" : "")} {...rowProps} {...(g === "rangliste" ? duelProps : {})} {...b} /> }; };
-    cardsById[deckAnchor] = chaptersMode ? (
-      <CardDeck icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={groupIds.map(tabOf)}
-        activeId={listSeg ? activeSeg : deckActive} onActive={(id) => { setLeaderboardTab(id); writeTabPref(id); }} hideTabs />
-    ) : (
-      // Doomscroller (422.5): jede Liste ist eine eigene Karte, gleichrangig mit Verlauf, Matches und Rekorden - keine Unterkapitel.
-      // Sie teilen sich den Platz (und den Ziehgriff) des Bestenlisten-Ankers.
-      <div className="deck-split">
-        {groupIds.map((g) => (
-          <CardDeck key={g} icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={[tabOf(g)]}
-            activeId={g} onActive={() => {}} onHide={() => cards.setDeckHidden(TAB_GROUPS[g], true)} />
-        ))}
-      </div>
+    const tab = {
+      ...board, id: "liste",
+      render: () => (
+        <>
+          <label className="stat-sort">
+            <span>{t("Sortiert nach")}</span>
+            <select value={sortValue} onChange={(e) => pickSort(e.target.value)}>
+              {sortOptions.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
+            </select>
+          </label>
+          <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
+        </>
+      ),
+    };
+    cardsById[deckAnchor] = (
+      <CardDeck icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={[tab]} activeId="liste" onActive={() => {}}
+        onHide={chaptersMode ? undefined : () => cards.setDeckHidden(LEADERBOARD_IDS, true)} />
     );
   }
   const showChapterBar = segments.length > 1 && chaptersMode;
