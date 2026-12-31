@@ -2211,7 +2211,8 @@ export default function App() {
                 <NewsScreen matches={matches} players={players} snapshots={snapshots} rangliste={rangliste} catalog={catalogShown} badgesByPlayer={badgesByPlayer} me={player} pendingCount={pendingForMe.length}
                   challengeCount={openChallengesAll.filter((c) => c.challenged_id === player.id).length} challenges={challenges}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
-                  onOpenStats={() => navPush({ tab: "stats" })} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge} />
+                  onOpenStats={() => navPush({ tab: "stats" })}
+                  onOpenMatches={() => { try { localStorage.setItem("statSeg", "matches"); } catch { /* ignore */ } navPush({ tab: "stats" }); }} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge} />
               )}
               {tab === "rekorde" && (
                 <RecordsScreen matches={matches} players={players} challenges={challenges} snapshots={snapshots} rangliste={rangliste} me={player}

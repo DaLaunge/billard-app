@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.28", icon: "🎱", popup: false,
+    items: ["„Aktuell“ zeigt je Tag nur einige Matches; ein Tipp führt zum Protokoll."],
+    en: ["“News” shows just a few matches per day; tap one to open its protocol."] },
   { version: "452.27", icon: "🌟",
     items: ["Sehr schwere Erfolge stehen in „Aktuell“ als „Herausragend“ ganz oben."],
     en: ["Very hard achievements now appear at the top of “News” as “Outstanding”."] },

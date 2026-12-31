@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
 import { t, getLang } from "../lib/i18n";
 import { fmtRating, initials, mSide } from "../lib/format";
 import { circles, computeNews, hardBadges, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
@@ -13,6 +13,7 @@ import ImprintFooter from "./widgets/ImprintFooter";
 
 const DAYS_STEP = 14;
 const HITS = 4;
+const MATCHES = 3; // nie alle Matches eines Tages (Nutzer: zu viel); der Rest steht in der Statistik
 const RECORD = {
   streak: ["Neuer Rekord: {name}, {n} Siege in Folge"],
   margin: ["Neuer Rekord: {name} gewinnt mit {n} Vorsprung"],
@@ -38,7 +39,7 @@ const hitText = (h, badges) => {
 };
 
 export default function NewsScreen({ matches, players, snapshots, rangliste, catalog, badgesByPlayer, me, pendingCount, challengeCount, challenges, colorOf, badgeOf, photoOf,
-  onOpenProfile, onOpenProtokoll, onOpenStats, onOpenLive, onChallenge }) {
+  onOpenProfile, onOpenProtokoll, onOpenStats, onOpenMatches, onOpenLive, onChallenge }) {
   // Stand des letzten Besuchs beim Oeffnen merken (ohne Vorgeschichte: die letzten 7 Tage), dann als gesehen speichern
   const [since] = useState(() => readNewsSeen(me.id) || new Date(Date.now() - 7 * 86400000).toISOString());
   useEffect(() => { storeNewsSeen(me.id); }, [me.id]);
@@ -117,20 +118,27 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
                   </button>
                 );
               })}
-              {(d.matches.length > 0 || d.hits.length > Math.min(HITS, d.top.length)) && (
+              {d.hits.length > Math.min(HITS, d.top.length) && (
                 <button type="button" className="news-more" aria-expanded={all} onClick={() => setOpen((o) => ({ ...o, [d.key]: !all }))}>
-                  <span>{d.matches.length === 1 ? t("1 Match") : d.matches.length ? t("{n} Matches", { n: d.matches.length }) : t("Mehr anzeigen")}</span>
+                  <span>{all ? t("Weniger anzeigen") : t("Mehr Höhepunkte")}</span>
                   <ChevronDown size={16} className={all ? "up" : ""} />
                 </button>
               )}
-              {all && d.matches.map((m) => (
-                <button type="button" key={m.id} className="news-match" onClick={() => (m.run_log?.length ? onOpenProtokoll(m) : onOpenProfile(m.p1.nickname))}>
+              {d.matches.slice(0, MATCHES).map((m) => (
+                <button type="button" key={m.id} className="news-match" onClick={() => onOpenProtokoll(m)}>
                   <span className={m.score1 > m.score2 ? "won" : ""}>{mSide(m, 1)}</span>
                   <b>{m.score1}:{m.score2}</b>
                   <span className={m.score2 > m.score1 ? "won" : ""}>{mSide(m, 2)}</span>
+                  <ChevronRight size={15} />
                   <small>{t(m.discipline)}{m.tournament?.name ? " · " + m.tournament.name : ""}</small>
                 </button>
               ))}
+              {d.matches.length > MATCHES && (
+                <button type="button" className="news-more" onClick={onOpenMatches}>
+                  <span>{t("{n} weitere Matches", { n: d.matches.length - MATCHES })}</span>
+                  <ChevronRight size={16} />
+                </button>
+              )}
             </section>
           );
         })}
