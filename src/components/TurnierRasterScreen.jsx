@@ -83,7 +83,6 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
   // trotzdem einklappbar, falls die Liste mal aus dem Weg soll (siehe
   // addPlayers/removePlayer unten sowie
   // tournament_organizer_add_players()/_remove_player()).
-  const [showAddPlayers, setShowAddPlayers] = useState(true);
   const [showQr, setShowQr] = useState(false);
   const wide = useWideScreen(); // am PC steht der Anmelde-QR offen in der Kopfzeile
   const [showLive, setShowLive] = useState(false);   // Live-Ansicht fuer den Beamer (alle sehen den Knopf, nicht nur die Leitung)
@@ -370,7 +369,6 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
     setBusyId(null);
     if (error) { toast(t("Fehler: ") + error.message); return false; }
     toast(t("Spieler hinzugefügt."));
-    setShowAddPlayers(false);
     await load();
     return true;
   };
@@ -505,8 +503,6 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
             <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
               description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
             {isOrganizer && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
-            {isOrganizer && <ToolBtn icon={UserPlus} label={t("Spieler hinzufügen")} active={showAddPlayers} onClick={() => setShowAddPlayers((s) => !s)} />}
-            {isOrganizer && <ToolBtn icon={Play} label={t("Turnier starten")} disabled={busyId === "start" || missingPlayers > 0} onClick={startTournament} />}
             {isOrganizer && <ToolBtn icon={Trash2} label={t("Turnier löschen")} disabled={busyId === "delete"} onClick={deleteTournament} />}
           </TurnierToolbar>
           <div className="head-info">
@@ -528,26 +524,13 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
         {!wide && <ToolPanel open={showQr}><TurnierQrPanel tour={tour} toast={toast} /></ToolPanel>}
         {infoPanel}
 
-        {isOrganizer && (
-          <ToolPanel open={showAddPlayers}>
-            <QuickAddPlayers players={players} matches={matches} me={me} exclude={rosterIds}
-              colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} busy={busyId === "addPlayers" || busyId === "addGuest"}
-              onAdd={addPlayers} onAddGuest={addGuest} />
-          </ToolPanel>
-        )}
-
-        {isOrganizer && missingPlayers > 0 && (
-          <p className="ghost-sub" style={{ margin: "0 0 10px" }}>
-            {t("Für dieses Format braucht es mindestens {n} Spieler - es fehlen noch {m}. Spieler hinzufügen oder das Turnier löschen.", { n: minStartPlayers, m: missingPlayers })}
-          </p>
-        )}
-
+        {/* Anmeldung in zwei Schritten (452.34, Nutzer: auch ohne Erfahrung bedienbar): 1. wer spielt mit, 2. der grosse Start-Knopf */}
         <section className="stat-block">
           <div className="stat-block-head">
-            <h3><Users size={17} /> {t("Angemeldet")} ({(roster || []).length})</h3>
+            <h3><Users size={17} /> {t("Wer spielt mit?")} ({(roster || []).length})</h3>
           </div>
           {(roster || []).length === 0 ? (
-            <p className="hint">{t("Noch niemand angemeldet.")}</p>
+            <p className="hint">{isOrganizer ? t("Noch niemand. Tippe unten auf einen Namen oder lass den QR-Code scannen.") : t("Noch niemand angemeldet.")}</p>
           ) : (
             <div className="pmp-grid">
               {(roster || []).map((r) => {
@@ -569,11 +552,33 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
               })}
             </div>
           )}
-          <button className="btn primary" style={{ marginTop: 14 }} disabled={busyId === "register"}
-            onClick={isRegistered ? unregister : register}>
-            {isRegistered ? t("Abmelden§Turnier") : t("Anmelden§Turnier")}
-          </button>
+          {!isOrganizer && (
+            <button type="button" className={"btn setup-join " + (isRegistered ? "ghost small" : "primary")} disabled={busyId === "register"}
+              onClick={isRegistered ? unregister : register}>
+              {isRegistered ? t("Abmelden§Turnier") : t("Anmelden§Turnier")}
+            </button>
+          )}
+          {isOrganizer && (
+            <div className="setup-add">
+              <QuickAddPlayers instant players={players} matches={matches} me={me} exclude={rosterIds}
+                colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} busy={busyId === "addPlayers" || busyId === "addGuest"}
+                onAdd={addPlayers} onAddGuest={addGuest} />
+            </div>
+          )}
         </section>
+
+        {isOrganizer && (
+          <div className="sticky-cta with-preview setup-start">
+            <p className={"setup-status" + (missingPlayers > 0 ? "" : " ready")} aria-live="polite">
+              {missingPlayers > 0
+                ? (missingPlayers === 1 ? t("Noch 1 Spieler, dann kann es losgehen.") : t("Noch {n} Spieler, dann kann es losgehen.", { n: missingPlayers }))
+                : t("{n} Spieler angemeldet. Alles bereit!", { n: (roster || []).length })}
+            </p>
+            <button type="button" className="btn primary" disabled={busyId === "start" || missingPlayers > 0} onClick={startTournament}>
+              <Play size={18} /> {t("Turnier starten")}
+            </button>
+          </div>
+        )}
 
         </div>
       </div>

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.34", icon: "🏆", popup: false,
+    items: ["Turnier anlegen ist einfacher: Namen antippen, um Leute hinzuzufügen, und ein großer Knopf zum Starten."],
+    en: ["Setting up a tournament is easier: tap a name to add someone, and one big button to start."] },
   { version: "452.33", icon: "🔳", popup: false,
     items: ["Turniere am PC: Der Anmelde-QR-Code steht jetzt direkt oben neben dem Turniernamen."],
     en: ["Tournaments on a computer: the sign-up QR code now sits right next to the tournament name."] },

@@ -2453,6 +2453,12 @@ const TRANSLATIONS = {
     "{n} weitere Ankündigungen": "{n} more announcements",
     "Standort freigeben, um Ankündigungen in deiner Nähe zu sehen": "Share your location to see announcements near you",
     "Scannen und mitspielen": "Scan to join",
+    "Wer spielt mit?": "Who's playing?",
+    "Antippen zum Hinzufügen": "Tap to add",
+    "Noch niemand. Tippe unten auf einen Namen oder lass den QR-Code scannen.": "No one yet. Tap a name below or have people scan the QR code.",
+    "Noch 1 Spieler, dann kann es losgehen.": "1 more player, then you can start.",
+    "Noch {n} Spieler, dann kann es losgehen.": "{n} more players, then you can start.",
+    "{n} Spieler angemeldet. Alles bereit!": "{n} players signed up. All set!",
   },
 };
 export function setLangGlobal(l) {

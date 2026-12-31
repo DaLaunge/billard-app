@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, X, Check, UserPlus } from "lucide-react";
+import { Search, X, Check, Plus, UserPlus } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { recentOpponentFreq } from "../../lib/frequency";
 import { initials } from "../../lib/format";
@@ -36,7 +36,7 @@ export function ToolPanel({ open, children }) {
    nimmt zurueck). Gewaehlte bleiben sichtbar, auch wenn die Suche sie ausblendet. Findet die Suche kein Mitglied mit genau diesem Namen,
    steht der getippte Name als Gast zur Wahl (Personen ohne App). Enter waehlt den ersten Treffer. onAdd(ids) / onAddGuest(name) liefern
    true bei Erfolg; erst dann wird die Auswahl geleert. */
-export function QuickAddPlayers({ players, matches, me, exclude = [], colorOf, badgeOf, photoOf, busy, onAdd, onAddGuest, suggestions = 8, team = false }) {
+export function QuickAddPlayers({ players, matches, me, exclude = [], colorOf, badgeOf, photoOf, busy, onAdd, onAddGuest, suggestions = 8, team = false, instant = false }) {
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState([]);
   const freq = useMemo(() => recentOpponentFreq(matches, me), [matches, me]);
@@ -55,7 +55,8 @@ export function QuickAddPlayers({ players, matches, me, exclude = [], colorOf, b
   const list = [...pinned, ...shown.filter((p) => !sel.includes(p.id))];
   const showGuest = !!onAddGuest && !!q && !pool.some((p) => p.nickname.toLowerCase() === q);
   // team: genau zwei Personen bilden ein Team - eine dritte Wahl ersetzt die aeltere, so bleibt die Auswahl immer ein Paar.
-  const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : team ? [...s, id].slice(-2) : [...s, id]));
+  // instant: ein Tipp fuegt sofort hinzu (Anmeldeliste eines Turniers) - kein zweiter Knopf, den man erst suchen muss
+  const toggle = (id) => instant ? (busy ? null : onAdd([id])) : setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : team ? [...s, id].slice(-2) : [...s, id]));
   const submit = async () => { if (sel.length && (await onAdd(sel))) { setSel([]); setQuery(""); } };
   const submitGuest = async () => {
     const r = await onAddGuest(query.trim());
@@ -78,16 +79,17 @@ export function QuickAddPlayers({ players, matches, me, exclude = [], colorOf, b
         <input placeholder={t("Spieler suchen oder Gast eingeben …")} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKey} />
         {query && <button type="button" className="clear-btn" onClick={() => setQuery("")} aria-label={t("Löschen")}><X size={15} /></button>}
       </div>
-      {!q && list.length > 0 && <p className="hint quick-add-label">{t("Vorschläge")}</p>}
+      {!q && list.length > 0 && <p className="hint quick-add-label">{instant ? t("Antippen zum Hinzufügen") : t("Vorschläge")}</p>}
       {list.length > 0 && (
         <div className="pmp-grid quick-add-grid">
           {list.map((p) => {
             const on = sel.includes(p.id);
             return (
-              <button key={p.id} type="button" className={"pmp-chip" + (on ? " sel" : "")} onClick={() => toggle(p.id)} aria-pressed={on}>
+              <button key={p.id} type="button" className={"pmp-chip" + (on ? " sel" : "")} onClick={() => toggle(p.id)} aria-pressed={instant ? undefined : on}>
                 <Ball nick={p.nickname} color={colorOf(p.nickname)} label={initials(p.nickname)} badge={badgeOf(p.nickname)} photo={photoOf(p.nickname)} size={32} />
                 <span className="pmp-name">{p.nickname}</span>
                 {on && <Check size={15} className="pmp-check" />}
+                {instant && <Plus size={15} className="pmp-add" />}
               </button>
             );
           })}
@@ -109,9 +111,11 @@ export function QuickAddPlayers({ players, matches, me, exclude = [], colorOf, b
           })}
         </div>
       )}
-      <button type="button" className="btn primary quick-add-go" disabled={busy || (team ? sel.length !== 2 : sel.length === 0)} onClick={submit}>
-        <Check size={15} /> {team ? t("Team hinzufügen") : t("{n} Spieler hinzufügen", { n: sel.length })}
-      </button>
+      {!instant && (
+        <button type="button" className="btn primary quick-add-go" disabled={busy || (team ? sel.length !== 2 : sel.length === 0)} onClick={submit}>
+          <Check size={15} /> {team ? t("Team hinzufügen") : t("{n} Spieler hinzufügen", { n: sel.length })}
+        </button>
+      )}
     </div>
   );
 }
