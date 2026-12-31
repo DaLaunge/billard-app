@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.35", icon: "🖱️", popup: false,
+    items: ["Turnierbaum am PC: Er lässt sich mit der Maus ziehen, und Strg + Mausrad zoomt in kleinen Schritten."],
+    en: ["Bracket on a computer: drag it with the mouse, and Ctrl + wheel now zooms in small steps."] },
   { version: "452.34", icon: "🏆", popup: false,
     items: ["Turnier anlegen ist einfacher: Namen antippen, um Leute hinzuzufügen, und ein großer Knopf zum Starten."],
     en: ["Setting up a tournament is easier: tap a name to add someone, and one big button to start."] },
