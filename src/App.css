@@ -4934,6 +4934,9 @@ span.ws-b-av { cursor: default; }
 .all-tile:hover { border-color: var(--accent-line); }
 .all-tile .app-drawer-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
 .all-tile { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.all-grid.free { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.all-cell { display: flex; min-width: 0; }
+.all-cell .all-tile { flex: 1; min-width: 0; font-size: calc(11.5px * var(--fs, 1)); padding-inline: 1px; }
 .all-tile.dragging { opacity: .4; }
 .all-ghost { display: flex; }
 .all-ghost .all-tile { flex: 1; background: var(--felt-3); box-shadow: 0 8px 22px #00000080; }

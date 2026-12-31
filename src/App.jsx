@@ -1098,7 +1098,7 @@ export default function App() {
   // Menuepunkte: EINE Liste fuer Hamburger-Menue und Leiste unten. Reihenfolge und Anheften (lib/menuPrefs.js)
   // bestimmen, was wo steht; die Leiste zeigt die angehefteten in derselben Reihenfolge wie das Menue.
   const [menuPrefs, setMenuPrefs] = useState(loadMenuPrefs);
-  const updateMenuPrefs = (p) => { setMenuPrefs(p); storeMenuPrefs(p); };
+  const updateMenuPrefs = (p) => { const next = { ...menuPrefs, ...p }; setMenuPrefs(next); storeMenuPrefs(next); };
   // "Alle Einstellungen zuruecksetzen" (Profil -> Einstellungen): Menue-Reihenfolge, angeheftete Punkte, Segment-Reihenfolgen.
   const resetMenuLocal = () => {
     clearListPrefs();
@@ -2102,6 +2102,11 @@ export default function App() {
                 onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                 entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
+                grid={menuPrefs.grid}
+                onGrid={(ids) => { // sichtbare Kacheln in neuer Folge auf die Plaetze der sichtbaren legen, ausgeblendete behalten ihren
+                  const seen = new Set(ids); let k = 0;
+                  updateMenuPrefs({ grid: menuPrefs.grid.map((id) => (seen.has(id) ? ids[k++] : id)) });
+                }}
                 admin={player.role === "admin"} onOpenSetting={(section, find) => navPush({ tab: "einstellungen", settingsSection: section, settingsFind: find })}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten

@@ -20,7 +20,9 @@ export function sanitizeMenuPrefs(raw) {
   const uniq = [...new Set(order)];
   const top = uniq.filter((id) => pinned.includes(id));
   const nextOrder = [...top, ...uniq.filter((id) => !top.includes(id))];
-  return { order: nextOrder, pinned: nextOrder.slice(0, MAX_PINNED) };
+  // Anordnung der Kacheln auf der Menueseite (452.23), unabhaengig von der Leiste; neue Funktionen kommen hinten dazu
+  const grid = [...new Set([...(Array.isArray(raw?.grid) ? raw.grid.filter((id) => MENU_IDS.includes(id)) : []), ...MENU_IDS])];
+  return { order: nextOrder, pinned: nextOrder.slice(0, MAX_PINNED), grid };
 }
 
 export function loadMenuPrefs() {

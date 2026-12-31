@@ -3,7 +3,7 @@ import { FEATURES, FEATURE_BY_ID, GROUPS, matchesQuery } from "../lib/features";
 import { useWideScreen } from "../lib/useWideScreen";
 import { Plus, X, ChevronDown, RefreshCw, Check, Search } from "lucide-react";
 import { DndContext, DragOverlay, closestCenter, pointerWithin, MouseSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable } from "@dnd-kit/core";
-import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
+import { SortableContext, arrayMove, rectSortingStrategy, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { TUTORIAL_STEPS } from "../lib/tutorial/steps";
 import Ball from "./Ball";
@@ -13,10 +13,10 @@ import { initials } from "../lib/format";
 import { t } from "../lib/i18n";
 import { APP_VERSION } from "../lib/constants";
 
-/* Seite "Alles" (452.18-452.20, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche und allen Funktionen als Kacheln nach Gruppen. Die
-   Kacheln stehen IMMER in Katalog-Reihenfolge (lib/features.js) - man findet sie blind. Unten liegt die gewohnte Leiste obenauf: eine Kachel nach
-   langem Druck auf einen ihrer Plaetze ziehen belegt ihn (die Kachel bleibt, wo sie ist - zwei Wege zum selben Ziel). Am PC (ab 900px, siehe
-   .app-drawer in App.css) bleibt die feste Seitenleiste mit der ziehbaren Liste, plus Suchfeld.
+/* Seite "Alles" (452.18-452.23, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche und allen Funktionen als Kacheln auf EINER freien
+   Flaeche (Nutzer: alles auf einmal sehen und schieben, wie man will; Start-Anordnung = Katalog, lib/features.js). Unten liegt die gewohnte Leiste
+   obenauf: eine Kachel nach langem Druck auf einen ihrer Plaetze ziehen belegt ihn (die Kachel bleibt - zwei Wege zum selben Ziel). Am PC (ab
+   900px, siehe .app-drawer in App.css) bleibt die feste Seitenleiste mit der ziehbaren Liste, plus Suchfeld.
    Alle Farben nur ueber die Theme-Variablen, damit Farbdesigns und eigener Akzent unveraendert greifen. */
 function Tile({ e, onClick, expanded, drag }) {
   const Icon = e.icon;
@@ -28,10 +28,21 @@ function Tile({ e, onClick, expanded, drag }) {
     </button>
   );
 }
+// Kachel im freien Raster: die Huelle traegt die Verschiebung beim Ziehen, der Knopf darin darf wackeln (beides ist "transform")
 function DragTile(props) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: "tile:" + props.e.id });
-  return <Tile {...props} drag={{ ref: setNodeRef, props: { ...attributes, ...listeners }, className: isDragging ? " dragging" : "" }} />;
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: "tile:" + props.e.id });
+  return (
+    <div ref={setNodeRef} className="all-cell" style={{ transform: CSS.Translate.toString(transform), transition }}>
+      <Tile {...props} drag={{ props: { ...attributes, ...listeners }, className: isDragging ? " dragging" : "" }} />
+    </div>
+  );
 }
+// Ueber einem Leistenplatz zaehlt nur dieser; sonst ruecken die Kacheln (ein Leistenplatz laesst sich nicht ins Raster ziehen)
+const menuCollision = (args) => {
+  const bar = pointerWithin(args).filter((c) => String(c.id).startsWith("bar:"));
+  if (bar.length || String(args.active.id).startsWith("bar:")) return bar;
+  return closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => String(c.id).startsWith("tile:")) });
+};
 // Ein Platz der Leiste: Ziel fuer Kacheln und selbst ziehbar (Plaetze tauschen)
 function BarSlot({ e, children }) {
   const { attributes, listeners, setNodeRef: dragRef, isDragging } = useDraggable({ id: "bar:" + e.id });
@@ -73,7 +84,7 @@ const groupOf = (id) => FEATURE_BY_ID[id]?.group || "app";
 
 export default function AppDrawer({
   open, onClose, player, onNewMatch, onOpenProfile, onTutorial, onCheckUpdate, colorOf, badgeOf, photoOf,
-  entries, maxPinned, onReorder, grouped = false, admin = false, onOpenSetting,
+  entries, maxPinned, onReorder, grid = [], onGrid, grouped = false, admin = false, onOpenSetting,
 }) {
   const [tourOpen, setTourOpen] = useState(false);
   // Update-Zeile: idle | checking | found | current | error | unavailable (vorher im Profil)
@@ -107,16 +118,22 @@ export default function AppDrawer({
     : otherRaw;
   // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab)
   const shownIds = [...pinnedList, ...otherList].map((x) => x.id);
-  // Handy: Kacheln fest in Katalog-Reihenfolge; Ziehen auf einen Leistenplatz tauscht in der gespeicherten Liste genau diese zwei Punkte
-  const byCatalog = [...entries].sort((a, b) => FEATURES.indexOf(FEATURE_BY_ID[a.id]) - FEATURES.indexOf(FEATURE_BY_ID[b.id]));
-  const tileGroups = GROUPS.map((g) => ({ ...g, list: byCatalog.filter((e) => groupOf(e.id) === g.key) })).filter((g) => g.list.length);
+  // Handy: freie Flaeche in der selbst gewaehlten Anordnung (menuPrefs.grid); Ziehen auf einen Leistenplatz tauscht in der gespeicherten
+  // Leisten-Liste genau diese zwei Punkte
+  const tiles = [...entries].sort((a, b) => grid.indexOf(a.id) - grid.indexOf(b.id));
   const idOf = (dndId) => String(dndId).split(":")[1];
   const [dragId, setDragId] = useState(null);
   const dragged = entries.find((e) => e.id === dragId);
-  const onBarDrop = ({ active, over }) => {
+  const onPageDrop = ({ active, over }) => {
     setDragId(null);
     if (!over) return;
-    const ids = entries.map((e) => e.id);
+    if (String(over.id).startsWith("tile:")) { // Kachel umordnen
+      const ids = tiles.map((x) => x.id);
+      const from = ids.indexOf(idOf(active.id)), to = ids.indexOf(idOf(over.id));
+      if (from >= 0 && to >= 0 && from !== to) onGrid(arrayMove(ids, from, to));
+      return;
+    }
+    const ids = entries.map((x) => x.id);
     const from = ids.indexOf(idOf(active.id)), to = ids.indexOf(idOf(over.id));
     if (from < 0 || to < 0 || from === to) return;
     [ids[from], ids[to]] = [ids[to], ids[from]];
@@ -235,14 +252,11 @@ export default function AppDrawer({
           </div>
         ) : !wide ? (
           <div className="all-groups">
-            {tileGroups.map((g) => (
-              <section key={g.key}>
-                <div className="app-drawer-label">{t(g.label + "§Menü")}</div>
-                <div className="all-grid">{g.list.map((x) => tile(x, DragTile))}</div>
-                {tourList(g.list)}
-              </section>
-            ))}
-            <p className="app-drawer-hint">{t("Halte eine Kachel gedrückt und zieh sie unten auf einen Platz der Leiste.")}</p>
+            <SortableContext items={tiles.map((x) => "tile:" + x.id)} strategy={rectSortingStrategy}>
+              <div className="all-grid free">{tiles.map((x) => tile(x, DragTile))}</div>
+            </SortableContext>
+            {tourList(tiles)}
+            <p className="app-drawer-hint">{t("Halte eine Kachel gedrückt: ordne sie neu an oder zieh sie unten in die Leiste.")}</p>
           </div>
         ) : (<>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -278,8 +292,8 @@ export default function AppDrawer({
   );
   if (wide) return page;
   return (
-    <DndContext sensors={sensors} collisionDetection={pointerWithin} autoScroll={false}
-      onDragStart={({ active }) => setDragId(idOf(active.id))} onDragCancel={() => setDragId(null)} onDragEnd={onBarDrop}>
+    <DndContext sensors={sensors} collisionDetection={menuCollision} autoScroll={false}
+      onDragStart={({ active }) => setDragId(idOf(active.id))} onDragCancel={() => setDragId(null)} onDragEnd={onPageDrop}>
       {page}
       <DragOverlay dropAnimation={null}>{dragged ? <div className="all-ghost"><Tile e={dragged} /></div> : null}</DragOverlay>
     </DndContext>
