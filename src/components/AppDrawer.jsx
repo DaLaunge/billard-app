@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { FEATURE_BY_ID, GROUPS } from "../lib/features";
 import { Plus, X, ChevronDown, RefreshCw, Check } from "lucide-react";
 import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
@@ -43,12 +44,7 @@ function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
 
 /* Neues Layout (lib/uiLayout.js, 445.4): "Weitere Menues" in drei Gruppen statt einer langen Liste. Die Gruppe haengt am Punkt, nicht
    an seiner Position; innerhalb einer Gruppe gilt die gespeicherte Reihenfolge. */
-const MENU_GROUPS = [
-  { key: "play", label: "Spielen", ids: ["stats", "turnier", "live", "records", "regeln", "quiz"] },
-  { key: "community", label: "Gemeinschaft", ids: ["clubs", "invite"] },
-  { key: "app", label: "App", ids: [] },   // alles Uebrige: Ich, Einstellungen, Tutorial, Verwaltung
-];
-const groupOf = (id) => (MENU_GROUPS.find((g) => g.ids.includes(id)) || MENU_GROUPS[2]).key;
+const groupOf = (id) => FEATURE_BY_ID[id]?.group || "app";
 
 export default function AppDrawer({
   open, onClose, player, onNewMatch, onOpenProfile, onTutorial, onCheckUpdate, colorOf, badgeOf, photoOf,
@@ -79,7 +75,7 @@ export default function AppDrawer({
   const pinnedList = entries.slice(0, maxPinned);
   const otherRaw = entries.slice(maxPinned);
   const otherList = grouped
-    ? MENU_GROUPS.flatMap((g) => otherRaw.filter((e) => groupOf(e.id) === g.key))
+    ? GROUPS.flatMap((g) => otherRaw.filter((e) => groupOf(e.id) === g.key))
     : otherRaw;
   // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab)
   const shownIds = [...pinnedList, ...otherList].map((x) => x.id);
@@ -107,7 +103,7 @@ export default function AppDrawer({
   otherList.forEach((e, i) => {
     const g = groupOf(e.id);
     if (grouped && (i === 0 || groupOf(otherList[i - 1].id) !== g)) {
-      drawerItems.push(<div key={"label-" + g} className="app-drawer-label">{t(MENU_GROUPS.find((x) => x.key === g).label + "§Menü")}</div>);
+      drawerItems.push(<div key={"label-" + g} className="app-drawer-label">{t(GROUPS.find((x) => x.key === g).label + "§Menü")}</div>);
     }
     drawerItems.push(
       <Row key={e.id} e={e} pinned={false} go={go} tourOpen={tourOpen} onToggleTour={() => setTourOpen((v) => !v)} onTutorial={onTutorial} />
