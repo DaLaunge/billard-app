@@ -167,6 +167,8 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Startbild als Story (452.11, Nutzer: "wie bei Instagram"; ersetzt Bedienung und Haeufigkeit im Absatz davor).** Fuenf Folien in `SplashScreen.jsx`: Nummer 1, Podest (Figuren aus `widgets/PodFig.jsx`, angemeldet aus `rangliste`, ohne Konto aus `public_ranking()`), groesster Aufstieg, fliegende Rekorde, "Du" (Abstand zum Podest bzw. Mitmachen/Umschauen). Folien ohne Daten entfallen; die Liste steht fest, sobald die Daten da sind. Tipp rechts/links, Halten pausiert, Wischen nach unten/X/Escape schliesst; "Bewegung reduzieren" blaettert nicht von selbst. Kein Stoss-Tipp mehr. Angemeldet hoechstens einmal am Tag (`localStorage` `splashDay`), ohne Konto je Sitzung. Kein neues SQL.
 
+**Admin-Schalter fuer die Story (452.12, Nutzer: erst ausgiebig testen; `supabase/2026-12-31_splash_switch.sql`, `lib/splashFlag.js`).** Verwaltung -> System -> Funktionen; Standard AUS, ohne Migration keine Story. "Story jetzt ansehen" zeigt sie erneut. Der Schalter blendet nur die Anzeige aus, `public_champions()`/`public_ranking()` bleiben aufrufbar. Die Release-Notes zur Story stehen auf `popup: false`; beim dauerhaften Einschalten neu ankuendigen.
+
 ## Known gotchas
 
 - **Neue interne `SECURITY DEFINER`-Funktionen brauchen `revoke execute … from public, anon, authenticated` in derselben Migration.** Supabase gibt `anon`/`authenticated` eigene Ausführungsrechte; `revoke … from public` allein (oder gar kein revoke) lässt die Funktion direkt über die Data API aufrufbar. Funktionen ohne eigene Berechtigungsprüfung, die nur von anderen Funktionen, Triggern oder Cron gebraucht werden, immer so sperren (Sammel-Sperre 2026-12-30: `supabase/2026-12-30_lock_internal_functions.sql`).

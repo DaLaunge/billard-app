@@ -2401,6 +2401,13 @@ const TRANSLATIONS = {
     "Spiel mit, sammle Punkte und steig auf.": "Join in, collect points and climb.",
     "Mitmachen": "Join in",
     "Nur umschauen": "Just look around",
+    "Start-Story eingeschaltet.": "Start story switched on.",
+    "Start-Story ausgeschaltet.": "Start story switched off.",
+    "Migration 2026-12-31_splash_switch.sql fehlt noch.": "Migration 2026-12-31_splash_switch.sql is still missing.",
+    "Start-Story beim Öffnen der App": "Start story when opening the app",
+    "Start-Story": "Start story",
+    "An: alle sehen beim Start die Story, auch Besucher ohne Konto. Aus: niemand sieht ein Startbild. Angemeldete sehen sie höchstens einmal am Tag.": "On: everyone sees the story at start, including visitors without an account. Off: nobody sees a start screen. Signed-in players see it at most once a day.",
+    "Story jetzt ansehen": "View story now",
   },
 };
 export function setLangGlobal(l) {
