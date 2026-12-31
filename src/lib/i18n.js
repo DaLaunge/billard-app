@@ -2353,7 +2353,7 @@ const TRANSLATIONS = {
     "Fun-Rekorde": "Fun records",
     "Aus den optionalen Zusatzzählern (Fluke, Runout, Scratch, Foul), die man beim Erfassen eines Matches aufklappen kann. Reiner Spaß, ohne Einfluss auf Rating und Erfolge.": "From the optional extra counters (fluke, runout, scratch, foul) you can open while recording a match. Just for fun, no effect on rating or achievements.",
     "30 Tage": "30 days",
-    "Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Tippe auf die Spaltenüberschrift, um danach zu sortieren – so siehst du die größten Aufsteiger.": "The “30 days” column shows how many points someone gained or lost over the last 30 days. Tap the column header to sort by it – that shows the biggest climbers.",
+    "Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Sortiere nach „30 Tage“, um die größten Aufsteiger zu sehen.": "The “30 days” column shows how many points someone gained or lost over the last 30 days. Sort by “30 days” to see the biggest climbers.",
     "Im Menü gibt es jetzt den Punkt „Rekorde“: Allzeit-Rekorde, Fun-Rekorde und die Auszeichnungen des Monats an einem Ort. Die Statistik ist dafür schlanker – die Spalte „30 Tage“ in der Rating-Liste zeigt die Aufsteiger, der Jackpot steht über der Rangliste.": "The menu now has a “Records” entry: all-time records, fun records and the awards of the month in one place. Statistics are leaner in return – the “30 days” column in the rating list shows the climbers, and the jackpot sits above the ranking.",
     "Monat": "Month",
     "Dieser Monat": "This month",
@@ -2381,7 +2381,7 @@ const TRANSLATIONS = {
     "Match eintragen": "Enter a match",
     "Um ein Match einzutragen, melde dich an. Ein Konto hast du in einer Minute – nur mit deiner E-Mail-Adresse.": "Sign in to enter a match. Creating an account takes a minute – all you need is your email address.",
     "Punkte der letzten 30 Tage": "Points from the last 30 days",
-    "Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Ein Tipp auf eine Spaltenüberschrift hält sie dort an.": "The list switches between rating and 30 days on its own. Tap a column heading to keep it there.",
+    "Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Sobald du selbst eine Sortierung wählst, bleibt sie stehen.": "The list switches between rating and 30 days on its own. As soon as you pick a sort order yourself, it stays.",
     "Alle Disziplinen§Splash": "All disciplines",
     "Größter Aufstieg": "Biggest climb",
     "Längste Serie": "Longest streak",
@@ -2418,6 +2418,7 @@ const TRANSLATIONS = {
     "Benachrichtigungen, Listen, Updates": "Notifications, lists, updates",
     "Anmeldung, Feedback, Abmelden": "Sign-in, feedback, sign out",
     "Kugelfarbe": "Ball color",
+    "Sortiert nach": "Sorted by",
   },
 };
 export function setLangGlobal(l) {
