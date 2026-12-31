@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
 import { t, getLang } from "../lib/i18n";
-import { fmtRating, initials, mSide } from "../lib/format";
+import { fmtRating, initials } from "../lib/format";
 import { circles, computeNews, hardBadges, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
 import { loadBadgeAwards } from "../lib/badgeAwards";
 import { useClubData, clubsOfPlayer } from "../lib/clubStore";
@@ -70,6 +70,10 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
     const p = byNick.get(name);
     if (p && (await appConfirm(t("{name} zu einem Duell herausfordern?", { name })))) onChallenge(p.id);
   };
+  const side = (...list) => list.filter(Boolean).map((p, i) => (
+    <Fragment key={p.nickname}>{i > 0 && " & "}{p.nickname === me.nickname ? p.nickname
+      : <button type="button" className="news-name" onClick={(e) => { e.stopPropagation(); onOpenProfile(p.nickname); }}>{p.nickname}</button>}</Fragment>
+  ));
   const ball = (name, size = 34) => <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={size} />;
   // Der Block erscheint nur, wenn es wirklich etwas gibt, das MICH betrifft (452.30, Nutzer)
   const forMe = !!(mine.to || mine.passedBy.length || pendingCount || challengeCount);
@@ -108,10 +112,9 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
               <div className="stat-block-head"><h3><CalendarDays size={17} /> {dayLabel(d.key)}</h3></div>
               {hits.map((h, i) => {
                 const Icon = ICON[h.type];
-                const proto = h.match?.run_log?.length > 0;
                 return (
                   <button type="button" key={i} className={"news-row news-main" + (h.nick === me.nickname ? " mine" : "") + (h.big ? " big" : "")}
-                    onClick={() => (proto ? onOpenProtokoll(h.match) : onOpenProfile(h.nick))}>
+                    onClick={() => onOpenProfile(h.nick)}>
                     {h.type === "badge" ? <span className="news-emoji"><Emoji e={badges.get(h.badge).emoji} /></span> : <Icon size={20} className="news-ico" />}
                     <span>{h.big && <em className="news-big">{t("Herausragend")}</em>}{hitText(h, badges)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
                     {ball(h.nick, 28)}
@@ -125,13 +128,15 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
                 </button>
               )}
               {d.matches.slice(0, MATCHES).map((m) => (
-                <button type="button" key={m.id} className="news-match" onClick={() => onOpenProtokoll(m)}>
-                  <span className={m.score1 > m.score2 ? "won" : ""}>{mSide(m, 1)}</span>
+                // Tipp auf eine Person = ihr Profil (dort Match starten / Herausfordern), sonst ins Protokoll
+                <div key={m.id} className="news-match" onClick={() => onOpenProtokoll(m)}>
+                  <span className={m.score1 > m.score2 ? "won" : ""}>{side(m.p1, m.p1b)}</span>
                   <b>{m.score1}:{m.score2}</b>
-                  <span className={m.score2 > m.score1 ? "won" : ""}>{mSide(m, 2)}</span>
-                  <ChevronRight size={15} />
+                  <span className={m.score2 > m.score1 ? "won" : ""}>{side(m.p2, m.p2b)}</span>
+                  <button type="button" className="news-proto" aria-label={t("Protokoll")} title={t("Protokoll")}
+                    onClick={(e) => { e.stopPropagation(); onOpenProtokoll(m); }}><ChevronRight size={15} /></button>
                   <small>{t(m.discipline)}{m.tournament?.name ? " · " + m.tournament.name : ""}</small>
-                </button>
+                </div>
               ))}
               {d.matches.length > MATCHES && (
                 <button type="button" className="news-more" onClick={onOpenMatches}>
