@@ -169,6 +169,8 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Admin-Schalter fuer die Story (452.12, Nutzer: erst ausgiebig testen; `supabase/2026-12-31_splash_switch.sql`, `lib/splashFlag.js`).** Verwaltung -> System -> Funktionen; Standard AUS, ohne Migration keine Story. "Story jetzt ansehen" zeigt sie erneut. Der Schalter blendet nur die Anzeige aus, `public_champions()`/`public_ranking()` bleiben aufrufbar. Die Release-Notes zur Story stehen auf `popup: false`; beim dauerhaften Einschalten neu ankuendigen.
 
+**Neigen/Schuetteln der Saison-Effekte ist abgeschaltet (452.14, Nutzer 2026-12-31; ersetzt die Absaetze zu Neigung oben).** `TILT_AVAILABLE = false` in `lib/seasonFx.js`: kein Sensor, keine Erlaubnis-Abfrage, kein Hinweis, kein Schalter. Erst wieder einschalten, wenn es eine vollstaendige Android-App gibt, und nur auf Wunsch. Die Maus am PC wirkt weiter.
+
 ## Known gotchas
 
 - **Neue interne `SECURITY DEFINER`-Funktionen brauchen `revoke execute … from public, anon, authenticated` in derselben Migration.** Supabase gibt `anon`/`authenticated` eigene Ausführungsrechte; `revoke … from public` allein (oder gar kein revoke) lässt die Funktion direkt über die Data API aufrufbar. Funktionen ohne eigene Berechtigungsprüfung, die nur von anderen Funktionen, Triggern oder Cron gebraucht werden, immer so sperren (Sammel-Sperre 2026-12-30: `supabase/2026-12-30_lock_internal_functions.sql`).
