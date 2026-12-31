@@ -2452,6 +2452,7 @@ const TRANSLATIONS = {
     "Im Live-Bereich ansehen": "View in Live",
     "{n} weitere Ankündigungen": "{n} more announcements",
     "Standort freigeben, um Ankündigungen in deiner Nähe zu sehen": "Share your location to see announcements near you",
+    "Scannen und mitspielen": "Scan to join",
   },
 };
 export function setLangGlobal(l) {

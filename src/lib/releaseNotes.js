@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.33", icon: "🔳", popup: false,
+    items: ["Turniere am PC: Der Anmelde-QR-Code steht jetzt direkt oben neben dem Turniernamen."],
+    en: ["Tournaments on a computer: the sign-up QR code now sits right next to the tournament name."] },
   { version: "452.32", icon: "📅", popup: false,
     items: ["„Aktuell“ zeigt jetzt auch, was in deiner Nähe läuft und ansteht: Live-Meldungen, Planungen und Turniere."],
     en: ["“News” now also shows what's happening and coming up near you: live check-ins, plans and tournaments."] },

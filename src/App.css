@@ -5003,3 +5003,10 @@ span.ws-b-av { cursor: default; }
 .news-match > span:nth-of-type(2) { text-align: right; }
 .news-match > span.won { color: var(--ivory); font-weight: 700; }
 .news-match > small { grid-column: 1 / -1; text-align: center; font-size: calc(11px * var(--fs, 1)); }
+
+/* Offener Anmelde-QR in der Turnier-Kopfzeile (nur breite Ansicht) */
+.screen-head.with-back.has-inline-qr { position: relative; padding-right: 250px; min-height: 196px; align-content: flex-start; }
+.tqr-inline { position: absolute; top: 0; right: 0; display: flex; gap: 10px; align-items: flex-start; }
+.tqr-inline-code { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.tqr-inline-code .qr-box { padding: 6px; }
+.tqr-inline-actions { display: flex; flex-direction: column; gap: 8px; }
