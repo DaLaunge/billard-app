@@ -2444,7 +2444,9 @@ const TRANSLATIONS = {
     "Neu im Menü: „Aktuell“ zeigt Tag für Tag, was passiert ist – neue Rekorde, Aufsteiger, Überraschungen und alle Matches. Ganz oben steht, was dich betrifft.": "New in the menu: “News” shows what happened day by day – new records, climbers, upsets and every match. What concerns you is at the top.",
     "{name}: Erfolg „{badge}“": "{name}: achievement “{badge}”",
     "und {n} weitere": "and {n} more",
-    "Herausragend": "Outstanding"
+    "Herausragend": "Outstanding",
+    "Mehr Höhepunkte": "More highlights",
+    "{n} weitere Matches": "{n} more matches"
   },
 };
 export function setLangGlobal(l) {
