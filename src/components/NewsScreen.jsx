@@ -71,7 +71,8 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
     if (p && (await appConfirm(t("{name} zu einem Duell herausfordern?", { name })))) onChallenge(p.id);
   };
   const ball = (name, size = 34) => <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={size} />;
-  const nothingForMe = !mine.fresh && !mine.to && !mine.passedBy.length && !pendingCount && !challengeCount;
+  // Der Block erscheint nur, wenn es wirklich etwas gibt, das MICH betrifft (452.30, Nutzer)
+  const forMe = !!(mine.to || mine.passedBy.length || pendingCount || challengeCount);
 
   return (
     <div className="screen">
@@ -84,9 +85,8 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
         </div>
       </header>
       <div className="screen-stack">
-        <section className="stat-block">
-          <div className="stat-block-head"><h3><Sparkles size={17} /> {t("Für dich")}</h3></div>
-          {nothingForMe && <p className="hint">{t("Seit deinem letzten Besuch gibt es nichts Neues für dich.")}</p>}
+        {forMe && <section className="stat-block">
+          <div className="stat-block-head"><h3><Sparkles size={17} /> {t("Neuigkeiten für dich")}</h3></div>
           {mine.passedBy.slice(0, 3).map((n) => (
             <div className="news-row" key={n}>
               <button type="button" className="news-main" onClick={() => onOpenProfile(n)}>{ball(n)}<span>{t("{name} hat dich in der Rangliste überholt", { name: n })}</span></button>
@@ -97,7 +97,7 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
           {pendingCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenStats}><FileText size={20} className="news-ico" /><span>{pendingCount === 1 ? t("1 Match wartet auf deine Bestätigung") : t("{n} Matches warten auf deine Bestätigung", { n: pendingCount })}</span></button>}
           {challengeCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenLive}><Swords size={20} className="news-ico" /><span>{challengeCount === 1 ? t("1 Herausforderung wartet auf dich") : t("{n} Herausforderungen warten auf dich", { n: challengeCount })}</span></button>}
           {mine.fresh > 0 && <p className="hint">{mine.fresh === 1 ? t("1 neues Match seit deinem letzten Besuch") : t("{n} neue Matches seit deinem letzten Besuch", { n: mine.fresh })}</p>}
-        </section>
+        </section>}
 
         {days.length === 0 && <p className="hint">{t("Noch keine Matches.")}</p>}
         {days.slice(0, limit).map((d) => {
