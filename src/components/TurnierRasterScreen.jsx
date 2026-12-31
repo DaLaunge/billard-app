@@ -22,7 +22,8 @@ import Emoji from "./Emoji";
 import KeepAwakeButton from "./widgets/KeepAwakeButton";
 import PlaceLink from "./widgets/PlaceLink";
 import { PlannedPill, OrganizerBadge, TurnierInfoEditor } from "./widgets/TurnierInfoBits";
-import { TurnierQrPanel } from "./widgets/TurnierQr";
+import { TurnierQrPanel, TurnierQrInline } from "./widgets/TurnierQr";
+import { useWideScreen } from "../lib/useWideScreen";
 import { RefereeIcon, StatusIcon, FormatInfoIcon, ResultsLockIcon } from "./widgets/TurnierInfoIcons";
 import ImprintFooter from "./widgets/ImprintFooter";
 
@@ -84,6 +85,7 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
   // tournament_organizer_add_players()/_remove_player()).
   const [showAddPlayers, setShowAddPlayers] = useState(true);
   const [showQr, setShowQr] = useState(false);
+  const wide = useWideScreen(); // am PC steht der Anmelde-QR offen in der Kopfzeile
   const [showLive, setShowLive] = useState(false);   // Live-Ansicht fuer den Beamer (alle sehen den Knopf, nicht nur die Leitung)
   const [showInfo, setShowInfo] = useState(false);   // Bearbeiten-Panel der allgemeinen Angaben (Leitung)
   const playersRef = useRef(players);
@@ -494,12 +496,12 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
     return (
       <div className="screen">
         <div className="turnier-layout">
-        <header className="screen-head with-back">
+        <header className={"screen-head with-back" + (wide ? " has-inline-qr" : "")}>
           <button className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>
           <h2>{tour.name}</h2>
           <TurnierToolbar>
             {onSetKeepAwake && <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />}
-            <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />
+            {!wide && <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />}
             <CalendarButton variant="tool" uid={"tour-" + tour.id} title={tour.name} start={tour.planned_at} locationId={tour.location_id} locationText={tour.location_text}
               description={t(tour.discipline) + " · " + t("Turnier")} toast={toast} />
             {isOrganizer && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
@@ -520,9 +522,10 @@ export default function TurnierRasterScreen({ tournamentId, me, players, matches
           <PlaceLink locationId={tour.location_id} text={tour.location_text} />
         </div>
           </div>
+          {wide && <TurnierQrInline tour={tour} toast={toast} />}
         </header>
 
-        <ToolPanel open={showQr}><TurnierQrPanel tour={tour} toast={toast} /></ToolPanel>
+        {!wide && <ToolPanel open={showQr}><TurnierQrPanel tour={tour} toast={toast} /></ToolPanel>}
         {infoPanel}
 
         {isOrganizer && (
