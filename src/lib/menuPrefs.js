@@ -1,8 +1,9 @@
 import { isNewLayout } from "./uiLayout";
+import { FEATURES, FEATURE_BY_ID } from "./features";
 /* Menue-Einstellungen dieses Geraets: Reihenfolge der Menuepunkte im Hamburger-Menue und welche davon
    in der Leiste unten angeheftet sind (immer genau MAX_PINNED, links und rechts vom runden "+").
    Wie die uebrigen Geraete-Einstellungen (lib/uiPrefs.js) nur lokal gespeichert. */
-export const MENU_IDS = ["stats", "turnier", "live", "profil", "achievements", "mystats", "records", "invite", "clubs", "regeln", "quiz", "tutorial", "settings"];
+export const MENU_IDS = FEATURES.map((f) => f.id);
 export const DEFAULT_PINNED = ["stats", "turnier", "live", "profil"];
 export const MAX_PINNED = 4;
 const KEY = "menuPrefs";
@@ -31,12 +32,12 @@ export function storeMenuPrefs(p) {
 }
 
 /* Welche Menuepunkte eine Seite sind, die man als Startseite waehlen kann (Wert von players.start_tab = Seiten-Schluessel in App.jsx). */
-export const START_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", invite: "invite", clubs: "clubs", regeln: "regeln", settings: "settings" };
+export const START_TAB_OF = Object.fromEntries(FEATURES.filter((f) => f.start).map((f) => [f.id, f.start]));
 export const START_TABS = Object.values(START_TAB_OF);
 /* Die angehefteten Punkte in der Reihenfolge der Leiste (wie in App.jsx pinnedEntries). */
 export const pinnedOrder = (prefs) => prefs.order.filter((id) => prefs.pinned.includes(id));
 // Im neuen Layout (lib/uiLayout.js) sind "Meine Erfolge" und "Meine Zahlen" Kapitel von "Ich" und keine Menuepunkte; sie bleiben in der
 // gespeicherten Reihenfolge, damit das alte Layout sie unveraendert wiederfindet.
-export const hiddenInLayout = (id) => isNewLayout() && (id === "achievements" || id === "mystats");
+export const hiddenInLayout = (id) => isNewLayout() && !!FEATURE_BY_ID[id]?.chapter;
 // Die Punkte der Leiste unten (Startseiten-Grafik): die obersten MAX_PINNED sichtbaren, (Grafik der Startseiten-Wahl)
 export const barOrder = (prefs) => prefs.order.filter((id) => !hiddenInLayout(id)).slice(0, MAX_PINNED);

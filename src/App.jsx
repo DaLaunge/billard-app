@@ -5,7 +5,7 @@ import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
+import { Radio, RefreshCw, FileText, Menu } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -78,6 +78,7 @@ import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, stor
 import ListChoiceDialog from "./components/ListChoiceDialog";
 import BottomBar from "./components/BottomBar";
 import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout } from "./lib/menuPrefs";
+import { FEATURES, FEATURE_TABS, TAB_OF, labelOf, isAvailable } from "./lib/features";
 import { isNewLayout } from "./lib/uiLayout";
 import SegmentBar from "./components/widgets/SegmentBar";
 
@@ -1111,11 +1112,10 @@ export default function App() {
   // Wischreihenfolge = die in der Leiste unten angehefteten Menuepunkte in ihrer Reihenfolge (nicht mehr fest Statistik <
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
-  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen" };
   // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
   const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id)).slice(0, MAX_PINNED)
-    .filter((id) => SWIPE_TAB_OF[id]);
-  const swipeTabs = swipeIds.map((id) => SWIPE_TAB_OF[id]);
+    .filter((id) => TAB_OF[id]);
+  const swipeTabs = swipeIds.map((id) => TAB_OF[id]);
   // Die Verwaltung ist kein eigener Bildschirm mehr (452.16): ein gemerkter alter Stand landet in den Einstellungen
   useEffect(() => { if (tab === "admin") navReplace({ tab: "einstellungen" }); }, [tab]);
   usePageTransition(contentEl, tab, swipeTabs);
@@ -1798,22 +1798,21 @@ export default function App() {
       {splash && <SplashScreen ready={false} userId={null} onDone={closeSplash} onOff={() => setSplash(false)} />}</div>);
   }
 
-  const menuMeta = {
-    stats: { icon: BarChart3, label: "Statistik", tour: "tab-stats", on: tab === "stats" || tab === "fremdprofil", run: () => navPush({ tab: "stats" }), badge: pendingForMe.length },
-    turnier: { icon: Trophy, label: "Turniere", tour: "tab-turnier", on: tab === "turnier" || tab === "turnierdetail" || tab === "winnerstays", run: openTurniereMenu, badge: tourneyReadyList.length + wsReadyList.length },
-    live: { icon: Radio, label: "Live", tour: "tab-live", on: tab === "live", run: () => navPush({ tab: "live" }), badge: pings.length + openChallengesAll.length + plannings.length },
-    profil: { icon: User, label: NEW_LAYOUT ? "Ich" : "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau" || (NEW_LAYOUT && (tab === "zahlen" || tab === "erfolge")), run: () => navPush({ tab: "profil" }) },
-    achievements: { icon: Award, label: "Meine Erfolge", tour: "tab-erfolge", on: tab === "erfolge", run: () => navPush({ tab: "erfolge" }) },
-    mystats: { icon: Activity, label: "Meine Zahlen", tour: "tab-zahlen", on: tab === "zahlen", run: () => navPush({ tab: "zahlen" }) },
-    records: { icon: Medal, label: "Rekorde", tour: "tab-rekorde", on: tab === "rekorde", run: () => navPush({ tab: "rekorde" }) },
-    invite: { icon: UserPlus, label: "Spieler einladen", on: tab === "invite", run: () => navPush({ tab: "invite" }) },
-    clubs: { icon: Users, label: "Clubs", tour: "clubs-entry", on: tab === "clubs", run: () => navPush({ tab: "clubs" }), badge: clubPostCount },
-    regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
-    quiz: { icon: BrainCircuit, label: "Quiz", tour: "tab-quiz", on: tab === "quiz", run: () => navPush({ tab: "quiz" }) },
-    tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
-    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0 },
+  // Menuepunkte aus dem Katalog (lib/features.js); hier steht nur, was Laufzeitdaten braucht: Zaehler, Aktiv-Zustand, Sonderaktionen
+  const menuBadges = {
+    stats: pendingForMe.length,
+    turnier: tourneyReadyList.length + wsReadyList.length,
+    live: pings.length + openChallengesAll.length + plannings.length,
+    clubs: clubPostCount,
+    settings: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0,
   };
-  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
+  const menuRun = { turnier: openTurniereMenu, tutorial: () => startTutorial(null) };
+  const menuMeta = Object.fromEntries(FEATURES.map((f) => [f.id, {
+    icon: f.icon, label: labelOf(f.id, NEW_LAYOUT), tour: f.tour, badge: menuBadges[f.id],
+    on: !!f.tab && (tab === f.tab || !!f.also?.includes(tab) || (NEW_LAYOUT && f.id === "profil" && (tab === "zahlen" || tab === "erfolge"))),
+    run: menuRun[f.id] || (() => navPush({ tab: f.tab })),
+  }]));
+  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && isAvailable(id, { admin: player?.role === "admin", clubs: clubsMenu.loaded })).map((id) => ({ id, ...menuMeta[id] }));
   const pinnedEntries = orderedEntries.slice(0, MAX_PINNED);
   // Neues Layout: "Ich" = Identitaet, Zahlen und Erfolge als drei Kapitel EINES Bereichs (445.4). Jedes Kapitel bleibt ein eigener Tab
   // (Deep-Links wie "zahlen"/"erfolge" funktionieren weiter), die Leiste wechselt per navReplace.
@@ -2105,7 +2104,7 @@ export default function App() {
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "einstellungen"].includes(tab)) && (
+              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2153,7 +2152,7 @@ export default function App() {
                     let target = player.start_tab;
                     if (target === "last") { try { target = localStorage.getItem("lastMainTab"); } catch { target = null; } }
                     if (target === "settings") { navReplace({ tab: "einstellungen" }); return; }
-                    navReplace({ tab: START_TABS.includes(target) && !(target === "admin" && player.role !== "admin") ? target : "stats" });
+                    navReplace({ tab: START_TABS.includes(target) ? target : "stats" });
                   }} />
                 );
               })()}

@@ -173,6 +173,8 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Einstellungen -> Kapitel "Admin" (452.15, Nutzer).** Nur fuer Admins: die ganze Verwaltung (`<AdminScreen embedded>`, ohne Kopf und Impressum) als eigenes Kapitel in der Leiste, erst beim Oeffnen eingehaengt; ersetzt den Schild-Knopf in "Konto & Hilfe". Seit 452.16 gibt es KEINEN Menuepunkt und keinen Tab "Verwaltung" mehr (Nutzer); die offenen Matches stehen als Zahl an "Einstellungen". Neue Admin-Funktionen gehoeren weiter in `AdminScreen`.
 
+**Funktions-Katalog (452.17, Nutzer: skalierbar; Schritt 1 von 3; `lib/features.js`).** Ersetzt die Vorgabe "neuer Menuepunkt = menuMeta + Burger-Liste + SWIPE_TAB_OF": eine neue Menuefunktion ist EIN Eintrag in `FEATURES` plus Bildschirm (und i18n). Menue, Leiste, Wischen, Gruppen, Startseiten-Wahl und Burger-Knopf kommen daraus; in App.jsx stehen nur noch Zaehler und Sonderaktionen (`menuBadges`, `menuRun`). Geplant: 2. Seite "Alles" mit Suche statt Schublade, 3. Einstellungen als Liste aus demselben Katalog (beides noch nicht gebaut, Nutzer fragen).
+
 ## Known gotchas
 
 - **Neue interne `SECURITY DEFINER`-Funktionen brauchen `revoke execute … from public, anon, authenticated` in derselben Migration.** Supabase gibt `anon`/`authenticated` eigene Ausführungsrechte; `revoke … from public` allein (oder gar kein revoke) lässt die Funktion direkt über die Data API aufrufbar. Funktionen ohne eigene Berechtigungsprüfung, die nur von anderen Funktionen, Triggern oder Cron gebraucht werden, immer so sperren (Sammel-Sperre 2026-12-30: `supabase/2026-12-30_lock_internal_functions.sql`).
