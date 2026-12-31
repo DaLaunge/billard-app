@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.32", icon: "📅", popup: false,
+    items: ["„Aktuell“ zeigt jetzt auch, was in deiner Nähe läuft und ansteht: Live-Meldungen, Planungen und Turniere."],
+    en: ["“News” now also shows what's happening and coming up near you: live check-ins, plans and tournaments."] },
   { version: "452.31", icon: "👤", popup: false,
     items: ["In „Aktuell“ führt ein Tipp auf eine Person zu ihrem Profil – dort kannst du ein Match starten oder sie herausfordern."],
     en: ["In “News”, tapping a person opens their profile – start a match or challenge them there."] },
