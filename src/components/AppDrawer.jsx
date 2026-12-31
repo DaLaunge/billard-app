@@ -1,37 +1,43 @@
 import { useState, useRef, useEffect } from "react";
-import { FEATURE_BY_ID, GROUPS, matchesQuery } from "../lib/features";
+import { FEATURES, FEATURE_BY_ID, GROUPS, matchesQuery } from "../lib/features";
 import { useWideScreen } from "../lib/useWideScreen";
 import { Plus, X, ChevronDown, RefreshCw, Check, Search } from "lucide-react";
-import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { DndContext, DragOverlay, closestCenter, pointerWithin, MouseSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { TUTORIAL_STEPS } from "../lib/tutorial/steps";
 import Ball from "./Ball";
+import BottomBar from "./BottomBar";
 import { initials } from "../lib/format";
 import { t } from "../lib/i18n";
 import { APP_VERSION } from "../lib/constants";
 
-/* Seite "Alles" (452.18/452.19, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche, oben die Leiste unten als eigene Reihe, darunter die
-   uebrigen Funktionen als Kacheln nach Gruppen (lib/features.js). Kacheln lassen sich nach langem Druck direkt ziehen (kein eigener Modus) - in die
-   oberste Reihe = in die Leiste. Am PC (ab 900px, siehe .app-drawer in App.css) bleibt die feste Seitenleiste mit der Liste, plus Suchfeld.
+/* Seite "Alles" (452.18-452.20, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche und allen Funktionen als Kacheln nach Gruppen. Die
+   Kacheln stehen IMMER in Katalog-Reihenfolge (lib/features.js) - man findet sie blind. Unten liegt die gewohnte Leiste obenauf: eine Kachel nach
+   langem Druck auf einen ihrer Plaetze ziehen belegt ihn (die Kachel bleibt, wo sie ist - zwei Wege zum selben Ziel). Am PC (ab 900px, siehe
+   .app-drawer in App.css) bleibt die feste Seitenleiste mit der ziehbaren Liste, plus Suchfeld.
    Alle Farben nur ueber die Theme-Variablen, damit Farbdesigns und eigener Akzent unveraendert greifen. */
 function Tile({ e, onClick, expanded, drag }) {
   const Icon = e.icon;
   return (
-    <button type="button" ref={drag?.ref} style={drag?.style} {...drag?.props} data-tour={e.tour}
-      className={"all-tile" + (e.on || expanded ? " on" : "") + (drag?.dragging ? " dragging" : "") + (drag?.over ? " over" : "")} onClick={onClick} aria-expanded={expanded}>
+    <button type="button" ref={drag?.ref} {...drag?.props} data-tour={e.tour}
+      className={"all-tile" + (e.on || expanded ? " on" : "") + (drag?.className || "")} onClick={onClick} aria-expanded={expanded}>
       <Icon size={24} /><span>{t(e.label)}</span>
       {e.badge ? <em className="app-drawer-badge">{e.badge}</em> : null}
     </button>
   );
 }
 function DragTile(props) {
-  const { attributes, listeners, setNodeRef, transform, isDragging, isOver } = useSortable({ id: props.e.id });
-  return <Tile {...props} drag={{ ref: setNodeRef, props: { ...attributes, ...listeners }, dragging: isDragging, over: isOver && !isDragging,
-    style: isDragging ? { transform: CSS.Translate.toString(transform), zIndex: 3 } : undefined }} />;
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: "tile:" + props.e.id });
+  return <Tile {...props} drag={{ ref: setNodeRef, props: { ...attributes, ...listeners }, className: isDragging ? " dragging" : "" }} />;
 }
-// Kacheln ruecken beim Ziehen nicht (ueber Gruppen hinweg waere das unruhig): die gezogene folgt dem Finger, das Ziel wird umrandet
-const noShift = () => null;
+// Ein Platz der Leiste: Ziel fuer Kacheln und selbst ziehbar (Plaetze tauschen)
+function BarSlot({ e, children }) {
+  const { attributes, listeners, setNodeRef: dragRef, isDragging } = useDraggable({ id: "bar:" + e.id });
+  const { setNodeRef: dropRef, isOver } = useDroppable({ id: "bar:" + e.id });
+  return children({ ref: (el) => { dragRef(el); dropRef(el); }, props: { ...attributes, ...listeners },
+    className: (isOver ? " over" : "") + (isDragging ? " dragging" : "") });
+}
 function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: e.id });
   const style = { transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.7 : 1, touchAction: "manipulation", zIndex: isDragging ? 3 : undefined };
@@ -98,9 +104,23 @@ export default function AppDrawer({
   const otherList = grouped
     ? GROUPS.flatMap((g) => otherRaw.filter((e) => groupOf(e.id) === g.key))
     : otherRaw;
-  // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab); die Handy-Kacheln sind immer gruppiert
-  const tileGroups = GROUPS.map((g) => ({ ...g, list: otherRaw.filter((e) => groupOf(e.id) === g.key) })).filter((g) => g.list.length);
-  const shownIds = [...pinnedList, ...(wide ? otherList : tileGroups.flatMap((g) => g.list))].map((x) => x.id);
+  // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab)
+  const shownIds = [...pinnedList, ...otherList].map((x) => x.id);
+  // Handy: Kacheln fest in Katalog-Reihenfolge; Ziehen auf einen Leistenplatz tauscht in der gespeicherten Liste genau diese zwei Punkte
+  const byCatalog = [...entries].sort((a, b) => FEATURES.indexOf(FEATURE_BY_ID[a.id]) - FEATURES.indexOf(FEATURE_BY_ID[b.id]));
+  const tileGroups = GROUPS.map((g) => ({ ...g, list: byCatalog.filter((e) => groupOf(e.id) === g.key) })).filter((g) => g.list.length);
+  const idOf = (dndId) => String(dndId).split(":")[1];
+  const [dragId, setDragId] = useState(null);
+  const dragged = entries.find((e) => e.id === dragId);
+  const onBarDrop = ({ active, over }) => {
+    setDragId(null);
+    if (!over) return;
+    const ids = entries.map((e) => e.id);
+    const from = ids.indexOf(idOf(active.id)), to = ids.indexOf(idOf(over.id));
+    if (from < 0 || to < 0 || from === to) return;
+    [ids[from], ids[to]] = [ids[to], ids[from]];
+    onReorder(ids);
+  };
   const onDragEnd = ({ active, over }) => {
     if (!over || active.id === over.id) return;
     const ids = shownIds;
@@ -159,8 +179,7 @@ export default function AppDrawer({
       {steps.map(stepButton)}
     </div>
   );
-  const half = Math.ceil(pinnedList.length / 2);
-  return (
+  const page = (
     <>
       {open && <div className="app-drawer-scrim" onClick={onClose} aria-hidden="true" />}
       <aside data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
@@ -192,29 +211,16 @@ export default function AppDrawer({
             {!newMatchFound && !found.length && !foundSteps.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
           </div>
         ) : !wide ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-            <SortableContext items={shownIds} strategy={noShift}>
-              <div className="all-groups">
-                <section>
-                  <div className="app-drawer-label">{t("Menüleiste")}</div>
-                  <div className="all-grid all-bar">
-                    {pinnedList.slice(0, half).map((x) => tile(x, DragTile))}
-                    <span data-tour="tab-fab" className="all-fab"><Tile e={newMatch} onClick={go(onNewMatch)} /></span>
-                    {pinnedList.slice(half).map((x) => tile(x, DragTile))}
-                  </div>
-                  {tourList(pinnedList)}
-                </section>
-                {tileGroups.map((g) => (
-                  <section key={g.key}>
-                    <div className="app-drawer-label">{t(g.label + "§Menü")}</div>
-                    <div className="all-grid">{g.list.map((x) => tile(x, DragTile))}</div>
-                    {tourList(g.list)}
-                  </section>
-                ))}
-              </div>
-              <p className="app-drawer-hint">{t("Zum Verschieben eine Kachel gedrückt halten. Die oberste Reihe ist deine Leiste unten.")}</p>
-            </SortableContext>
-          </DndContext>
+          <div className="all-groups">
+            {tileGroups.map((g) => (
+              <section key={g.key}>
+                <div className="app-drawer-label">{t(g.label + "§Menü")}</div>
+                <div className="all-grid">{g.list.map((x) => tile(x, DragTile))}</div>
+                {tourList(g.list)}
+              </section>
+            ))}
+            <p className="app-drawer-hint">{t("Halte eine Kachel gedrückt und zieh sie unten auf einen Platz der Leiste.")}</p>
+          </div>
         ) : (<>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={shownIds} strategy={verticalListSortingStrategy}>
@@ -244,6 +250,15 @@ export default function AppDrawer({
           </span>
         </button>
       </aside>
+      {open && !wide && <BottomBar inMenu Slot={BarSlot} entries={pinnedList.map((e) => ({ ...e, run: go(e.id === "tutorial" ? () => onTutorial(null) : e.run) }))} onNewMatch={go(onNewMatch)} />}
     </>
+  );
+  if (wide) return page;
+  return (
+    <DndContext sensors={sensors} collisionDetection={pointerWithin} autoScroll={false}
+      onDragStart={({ active }) => setDragId(idOf(active.id))} onDragCancel={() => setDragId(null)} onDragEnd={onBarDrop}>
+      {page}
+      <DragOverlay dropAnimation={null}>{dragged ? <div className="all-ghost"><Tile e={dragged} /></div> : null}</DragOverlay>
+    </DndContext>
   );
 }
