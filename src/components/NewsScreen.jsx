@@ -8,6 +8,7 @@ import { useClubData, clubsOfPlayer } from "../lib/clubStore";
 import Emoji from "./Emoji";
 import { appConfirm } from "../lib/confirmDialog";
 import Ball from "./Ball";
+import UpcomingCard from "./widgets/UpcomingCard";
 import InfoButton from "./widgets/InfoButton";
 import ImprintFooter from "./widgets/ImprintFooter";
 
@@ -39,7 +40,8 @@ const hitText = (h, badges) => {
 };
 
 export default function NewsScreen({ matches, players, snapshots, rangliste, catalog, badgesByPlayer, me, pendingCount, challengeCount, challenges, colorOf, badgeOf, photoOf,
-  onOpenProfile, onOpenProtokoll, onOpenStats, onOpenMatches, onOpenLive, onChallenge }) {
+  onOpenProfile, onOpenProtokoll, onOpenStats, onOpenMatches, onOpenLive, onChallenge,
+  pings, plannings, onOpenTournament, onOpenWinnerStays }) {
   // Stand des letzten Besuchs beim Oeffnen merken (ohne Vorgeschichte: die letzten 7 Tage), dann als gesehen speichern
   const [since] = useState(() => readNewsSeen(me.id) || new Date(Date.now() - 7 * 86400000).toISOString());
   useEffect(() => { storeNewsSeen(me.id); }, [me.id]);
@@ -102,6 +104,9 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
           {challengeCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenLive}><Swords size={20} className="news-ico" /><span>{challengeCount === 1 ? t("1 Herausforderung wartet auf dich") : t("{n} Herausforderungen warten auf dich", { n: challengeCount })}</span></button>}
           {mine.fresh > 0 && <p className="hint">{mine.fresh === 1 ? t("1 neues Match seit deinem letzten Besuch") : t("{n} neue Matches seit deinem letzten Besuch", { n: mine.fresh })}</p>}
         </section>}
+
+        <UpcomingCard me={me} pings={pings} plannings={plannings} circle={circle} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+          onOpenProfile={onOpenProfile} onOpenLive={onOpenLive} onOpenTournament={onOpenTournament} onOpenWinnerStays={onOpenWinnerStays} />
 
         {days.length === 0 && <p className="hint">{t("Noch keine Matches.")}</p>}
         {days.slice(0, limit).map((d) => {

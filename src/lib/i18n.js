@@ -2445,7 +2445,13 @@ const TRANSLATIONS = {
     "und {n} weitere": "and {n} more",
     "Herausragend": "Outstanding",
     "Mehr Höhepunkte": "More highlights",
-    "{n} weitere Matches": "{n} more matches"
+    "{n} weitere Matches": "{n} more matches",
+    "Jetzt und demnächst": "Now and coming up",
+    "{name} ist am Tisch": "{name} is at the table",
+    "{name} will spielen": "{name} wants to play",
+    "Im Live-Bereich ansehen": "View in Live",
+    "{n} weitere Ankündigungen": "{n} more announcements",
+    "Standort freigeben, um Ankündigungen in deiner Nähe zu sehen": "Share your location to see announcements near you",
   },
 };
 export function setLangGlobal(l) {

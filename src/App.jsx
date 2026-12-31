@@ -2212,7 +2212,9 @@ export default function App() {
                   challengeCount={openChallengesAll.filter((c) => c.challenged_id === player.id).length} challenges={challenges}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
                   onOpenStats={() => navPush({ tab: "stats" })}
-                  onOpenMatches={() => { try { localStorage.setItem("statSeg", "matches"); } catch { /* ignore */ } navPush({ tab: "stats" }); }} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge} />
+                  onOpenMatches={() => { try { localStorage.setItem("statSeg", "matches"); } catch { /* ignore */ } navPush({ tab: "stats" }); }} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge}
+                  pings={pings} plannings={plannings} onOpenTournament={(id) => navPush({ tab: "turnierdetail", tournamentId: id })}
+                  onOpenWinnerStays={(id) => navPush({ tab: "winnerstays", winnerStaysId: id })} />
               )}
               {tab === "rekorde" && (
                 <RecordsScreen matches={matches} players={players} challenges={challenges} snapshots={snapshots} rangliste={rangliste} me={player}
