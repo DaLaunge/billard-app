@@ -22,10 +22,10 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "452.11", icon: "🎬",
+  { version: "452.11", popup: false, icon: "🎬",
     items: ["Das Startbild ist jetzt eine Story: Nummer 1, Podest, Aufsteiger, Rekorde und dein Platz. Tippen blättert, Halten pausiert."],
     en: ["The start screen is now a story: number 1, podium, biggest climb, records and your spot. Tap to move on, hold to pause."] },
-  { version: "452.6", icon: "🏆",
+  { version: "452.6", popup: false, icon: "🏆",
     items: ["Neues Startbild: Die Ersten aller Bestenlisten fliegen durch den Bildschirm. Tipp hin und wirbel sie durcheinander."],
     en: ["New start screen: the leaders of all rankings fly across the screen. Tap to stir them up."] },
   { version: "452.5", icon: "🔁",

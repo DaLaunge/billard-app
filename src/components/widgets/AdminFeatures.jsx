@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ToggleRight } from "lucide-react";
 import { t } from "../../lib/i18n";
 import { messengerFlag, messengerFlagMissing, setMessengerFlag } from "../../lib/phone";
+import { splashFlag, setSplashFlag, replaySplash } from "../../lib/splashFlag";
 import InfoButton from "./InfoButton";
 
 /* Verwaltung -> System -> "Funktionen": Admin-Schalter fuer Funktionen, die erst freigeschaltet werden (443.1).
@@ -16,6 +17,24 @@ export default function AdminFeatures({ toast }) {
     messengerFlag(true).then((on) => { if (alive) { setMsg(on); setMissing(messengerFlagMissing()); } });
     return () => { alive = false; };
   }, []);
+  const [story, setStory] = useState(null); // { on, missing }
+  useEffect(() => {
+    let alive = true;
+    splashFlag().then((f) => { if (alive) setStory(f); });
+    return () => { alive = false; };
+  }, []);
+  const toggleStory = async (on) => {
+    setBusy(true);
+    try {
+      await setSplashFlag(on);
+      setStory({ on, missing: false });
+      toast(on ? t("Start-Story eingeschaltet.") : t("Start-Story ausgeschaltet."));
+    } catch (e) {
+      toast(t("Konnte nicht gespeichert werden."));
+      console.warn("admin_set_splash_story", e);
+    }
+    setBusy(false);
+  };
   const toggle = async (on) => {
     setBusy(true);
     try {
@@ -47,6 +66,23 @@ export default function AdminFeatures({ toast }) {
             {t("An: Spieler mit sichtbarer Telefonnummer wählen in den Einstellungen, über welche Dienste sie erreichbar sind, und auf ihrem Profil erscheinen dafür Knöpfe. Aus: niemand sieht Auswahl oder Knöpfe, gespeicherte Auswahlen bleiben erhalten.")}
           </InfoButton>
         </div>
+      )}
+      {story?.missing ? (
+        <p className="rank-meta">{t("Migration 2026-12-31_splash_switch.sql fehlt noch.")}</p>
+      ) : (
+        <>
+          <div className="switch-row">
+            <label className="settings-switch">
+              <input type="checkbox" checked={!!story?.on} disabled={story?.on == null || busy} onChange={(e) => toggleStory(e.target.checked)} />
+              <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
+              <span className="settings-switch-label">{t("Start-Story beim Öffnen der App")}</span>
+            </label>
+            <InfoButton title={t("Start-Story")}>
+              {t("An: alle sehen beim Start die Story, auch Besucher ohne Konto. Aus: niemand sieht ein Startbild. Angemeldete sehen sie höchstens einmal am Tag.")}
+            </InfoButton>
+          </div>
+          {story?.on && <button type="button" className="chip" onClick={replaySplash}>{t("Story jetzt ansehen")}</button>}
+        </>
       )}
     </section>
   );

@@ -6,6 +6,7 @@ import { fmtRating, hashColor, initials } from "../lib/format";
 import Ball from "./Ball";
 import Emoji from "./Emoji";
 import PodFig from "./widgets/PodFig";
+import { splashFlag, splashRemembered } from "../lib/splashFlag";
 
 const ORDER = ["Gesamt", "Einzel", "Doppel", "8 Ball", "9 Ball", "10 Ball", "14/1 Endlos", "Heyball", "One Pocket"];
 const CACHE = "splashChampions";
@@ -194,7 +195,8 @@ const DURATION = { hook: 4500, podium: 5000, climber: 4000, records: 7000 };   /
 /* Startbild fuer alle als Story (452.11, Nutzer: "wie bei Instagram"). Daten: public_champions() fuer alle, das Podest
    angemeldet aus der geladenen Rangliste (volle Namen), ohne Konto aus public_ranking(). Tipp rechts weiter, links zurueck,
    gedrueckt halten pausiert, nach unten wischen oder X schliesst. Ohne Daten verschwindet sie von selbst. */
-export default function SplashScreen({ ready, userId, avatarOf, standings, onDone, onJoin, onLook }) {
+export default function SplashScreen({ ready, userId, avatarOf, standings, onDone, onOff, onJoin, onLook }) {
+  const [on, setOn] = useState(splashRemembered);   // Admin-Schalter
   const [rows, setRows] = useState(() => {
     try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); return c?.rows?.length ? c : null; } catch { return null; }
   });
@@ -209,7 +211,17 @@ export default function SplashScreen({ ready, userId, avatarOf, standings, onDon
   const elapsed = useRef(0);
 
   useEffect(() => {
-    if (!ready) return undefined;
+    let alive = true;
+    splashFlag().then((f) => {
+      if (!alive) return;
+      if (f.on === true) setOn(true);
+      else if (f.on === false || !splashRemembered()) onOff();   // nicht als "gesehen" merken
+    });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !on) return undefined;
     let alive = true;
     supabase.rpc("public_champions").then(({ data, error }) => {
       if (!alive) return;
@@ -230,7 +242,7 @@ export default function SplashScreen({ ready, userId, avatarOf, standings, onDon
     // nicht ewig auf die Rangliste warten (z. B. Konto ohne Spielerprofil)
     const timer = setTimeout(() => { if (alive) setWaited(true); }, 4000);
     return () => { alive = false; clearTimeout(timer); };
-  }, [ready, userId]);
+  }, [ready, userId, on]);
 
   // Gemerkte volle Namen gehoeren nur der Person, die sie laden durfte
   const list = ready && rows && rows.uid === userId ? rows.rows : null;
@@ -359,6 +371,8 @@ export default function SplashScreen({ ready, userId, avatarOf, standings, onDon
       </div>
     </>);
   }
+
+  if (!on) return null;
 
   return (
     <div className="splash" role="dialog" aria-label={t("Die Besten")} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>

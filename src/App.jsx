@@ -1794,7 +1794,7 @@ export default function App() {
 
   if (!authReady) {
     return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div>
-      {splash && <SplashScreen ready={false} userId={null} onDone={closeSplash} />}</div>);
+      {splash && <SplashScreen ready={false} userId={null} onDone={closeSplash} onOff={() => setSplash(false)} />}</div>);
   }
 
   const menuMeta = {
@@ -1839,7 +1839,7 @@ export default function App() {
   return (
     <div className="stage">
       {splash && <SplashScreen ready userId={session?.user?.id ?? null} avatarOf={splashAvatar} standings={session ? splashStandings() : null}
-        onDone={closeSplash} onJoin={() => { closeSplash(); showcase.close(); }} onLook={() => { closeSplash(); showcase.open(); }} />}
+        onDone={closeSplash} onOff={() => setSplash(false)} onJoin={() => { closeSplash(); showcase.close(); }} onLook={() => { closeSplash(); showcase.open(); }} />}
       <div className={"phone" + (session && player && !player.must_change_password ? " app" : "")}>
         {!session && (turnierLogin ? <LoginScreen />
           : showcase.page ? (
