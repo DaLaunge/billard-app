@@ -1877,7 +1877,7 @@ const TRANSLATIONS = {
     "Freunde per Code ins Spiel holen": "Bring friends in with a code",
     "Kugelfarbe, Foto und Design": "Ball colour, photo and design",
     "Deine Visitenkarte: Kugel, Name, Motto und Rating. Mit „So sehen dich andere“ prüfst du dein Profil aus Sicht der anderen, über „Einladen“ holst du Freunde ins Spiel. Zahlen und Erfolge haben eigene Seiten im Menü.": "Your business card: ball, name, motto and rating. \"How others see you\" shows your profile from their side, \"Invite\" brings friends in. Stats and achievements have their own pages in the menu.",
-    "Im Menü ordnest du über „Leiste anpassen“ die Punkte; die obersten vier stehen unten in der Leiste. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.": "In the menu, “Customize bar” lets you order the entries; the top four sit in the bar at the bottom. Under \"Settings\" you pick colours and design and, for example, keep filters always open.",
+    "Im Menü hältst du eine Kachel gedrückt und ziehst sie an ihren Platz; die oberste Reihe ist die Leiste unten. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.": "In the menu, hold a tile and drag it into place; the top row is the bar at the bottom. Under \"Settings\" you pick colours and design and, for example, keep filters always open.",
     "Deine Identität": "Your identity",
     "Alle Einstellungen zurücksetzen? Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste gehen auf den Standard zurück.": "Reset all settings? Ball color, design, font size, start page, cards, menu and bar go back to the defaults.",
     "Alle Einstellungen zurücksetzen": "Reset all settings",
@@ -2411,7 +2411,7 @@ const TRANSLATIONS = {
     "Meins§Menü": "Mine",
     "Suchen …": "Search …",
     "Funktion suchen": "Search features",
-    "Leiste anpassen": "Customize bar",
+    "Zum Verschieben eine Kachel gedrückt halten. Die oberste Reihe ist deine Leiste unten.": "Hold a tile to move it. The top row is your bar at the bottom.",
   },
 };
 export function setLangGlobal(l) {

@@ -23,8 +23,8 @@ const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
   { version: "452.18", icon: "🔎",
-    items: ["Das Menü ist jetzt eine Übersicht: alle Funktionen als Kacheln, nach Themen geordnet, mit Suchfeld. Die Leiste unten passt du über „Leiste anpassen“ an."],
-    en: ["The menu is now an overview: every feature as a tile, grouped by topic, with a search field. Change the bottom bar with “Customize bar”."] },
+    items: ["Das Menü ist jetzt eine Übersicht: alle Funktionen als Kacheln, nach Themen geordnet, mit Suchfeld. Zum Umordnen eine Kachel gedrückt halten; die oberste Reihe ist die Leiste unten."],
+    en: ["The menu is now an overview: every feature as a tile, grouped by topic, with a search field. Hold a tile to reorder; the top row is the bottom bar."] },
   { version: "452.11", popup: false, icon: "🎬",
     items: ["Das Startbild ist jetzt eine Story: Nummer 1, Podest, Aufsteiger, Rekorde und dein Platz. Tippen blättert, Halten pausiert."],
     en: ["The start screen is now a story: number 1, podium, biggest climb, records and your spot. Tap to move on, hold to pause."] },

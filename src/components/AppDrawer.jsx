@@ -11,18 +11,27 @@ import { initials } from "../lib/format";
 import { t } from "../lib/i18n";
 import { APP_VERSION } from "../lib/constants";
 
-/* Seite "Alles" (452.18, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche und Kacheln nach Gruppen (lib/features.js), "Leiste anpassen"
-   zeigt die ziehbare Liste. Am PC (ab 900px, siehe .app-drawer in App.css) bleibt die feste Seitenleiste mit der Liste, plus Suchfeld.
+/* Seite "Alles" (452.18/452.19, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche, oben die Leiste unten als eigene Reihe, darunter die
+   uebrigen Funktionen als Kacheln nach Gruppen (lib/features.js). Kacheln lassen sich nach langem Druck direkt ziehen (kein eigener Modus) - in die
+   oberste Reihe = in die Leiste. Am PC (ab 900px, siehe .app-drawer in App.css) bleibt die feste Seitenleiste mit der Liste, plus Suchfeld.
    Alle Farben nur ueber die Theme-Variablen, damit Farbdesigns und eigener Akzent unveraendert greifen. */
-function Tile({ e, onClick, expanded }) {
+function Tile({ e, onClick, expanded, drag }) {
   const Icon = e.icon;
   return (
-    <button type="button" data-tour={e.tour} className={"all-tile" + (e.on || expanded ? " on" : "")} onClick={onClick} aria-expanded={expanded}>
+    <button type="button" ref={drag?.ref} style={drag?.style} {...drag?.props} data-tour={e.tour}
+      className={"all-tile" + (e.on || expanded ? " on" : "") + (drag?.dragging ? " dragging" : "") + (drag?.over ? " over" : "")} onClick={onClick} aria-expanded={expanded}>
       <Icon size={24} /><span>{t(e.label)}</span>
       {e.badge ? <em className="app-drawer-badge">{e.badge}</em> : null}
     </button>
   );
 }
+function DragTile(props) {
+  const { attributes, listeners, setNodeRef, transform, isDragging, isOver } = useSortable({ id: props.e.id });
+  return <Tile {...props} drag={{ ref: setNodeRef, props: { ...attributes, ...listeners }, dragging: isDragging, over: isOver && !isDragging,
+    style: isDragging ? { transform: CSS.Translate.toString(transform), zIndex: 3 } : undefined }} />;
+}
+// Kacheln ruecken beim Ziehen nicht (ueber Gruppen hinweg waere das unruhig): die gezogene folgt dem Finger, das Ziel wird umrandet
+const noShift = () => null;
 function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: e.id });
   const style = { transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.7 : 1, touchAction: "manipulation", zIndex: isDragging ? 3 : undefined };
@@ -75,10 +84,7 @@ export default function AppDrawer({
   const go = (fn) => () => { onClose(); fn(); };
   const wide = useWideScreen();
   const [query, setQuery] = useState("");
-  const [arrange, setArrange] = useState(false); // Handy: Liste zum Anpassen der Leiste statt Kacheln
-  const asideRef = useRef(null);
-  useEffect(() => { if (asideRef.current) asideRef.current.scrollTop = 0; }, [arrange]);
-  useEffect(() => { if (!open) { setQuery(""); setArrange(false); setTourOpen(false); } }, [open]);
+  useEffect(() => { if (!open) { setQuery(""); setTourOpen(false); } }, [open]);
   const sensors = useSensors(
     // Maus: sofort ab 6 px Bewegung (ein Klick bleibt ein Klick). Die frueheren 250 ms Halten galten auch fuer die Maus - wer gleich zog,
     // brach die Aktivierung ab, und das Verschieben "ging nicht mehr". Touch behaelt das Halten (sonst waere Scrollen unmoeglich).
@@ -92,8 +98,9 @@ export default function AppDrawer({
   const otherList = grouped
     ? GROUPS.flatMap((g) => otherRaw.filter((e) => groupOf(e.id) === g.key))
     : otherRaw;
-  // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab)
-  const shownIds = [...pinnedList, ...otherList].map((x) => x.id);
+  // Gezogen wird in der ANGEZEIGTEN Reihenfolge (mit Gruppen weicht sie von der gespeicherten ab); die Handy-Kacheln sind immer gruppiert
+  const tileGroups = GROUPS.map((g) => ({ ...g, list: otherRaw.filter((e) => groupOf(e.id) === g.key) })).filter((g) => g.list.length);
+  const shownIds = [...pinnedList, ...(wide ? otherList : tileGroups.flatMap((g) => g.list))].map((x) => x.id);
   const onDragEnd = ({ active, over }) => {
     if (!over || active.id === over.id) return;
     const ids = shownIds;
@@ -142,18 +149,21 @@ export default function AppDrawer({
     if (e) go(e.id === "tutorial" ? () => onTutorial(null) : e.run)();
     else if (foundSteps[0]) go(() => onTutorial(foundSteps[0].id))();
   };
-  const tile = (e) => (e.id === "tutorial"
-    ? <Tile key={e.id} e={e} expanded={tourOpen} onClick={() => setTourOpen((v) => !v)} />
-    : <Tile key={e.id} e={e} onClick={go(e.run)} />);
+  const tile = (e, As = Tile) => (e.id === "tutorial"
+    ? <As key={e.id} e={e} expanded={tourOpen} onClick={() => setTourOpen((v) => !v)} />
+    : <As key={e.id} e={e} onClick={go(e.run)} />);
   const stepButton = (st) => <button key={st.id} type="button" className="app-drawer-item" onClick={go(() => onTutorial(st.id))}><span>{t(st.title)}</span></button>;
-  const showTiles = searching || (!wide && !arrange);
-  const sections = searching
-    ? [{ key: "hits", label: null, list: newMatchFound ? [newMatch, ...found] : found }]
-    : GROUPS.map((g) => ({ key: g.key, label: g.label, list: [...(g.key === "play" ? [newMatch] : []), ...entries.filter((e) => groupOf(e.id) === g.key)] })).filter((g) => g.list.length);
+  const tourList = (list) => tourOpen && list.some((e) => e.id === "tutorial") && (
+    <div className="app-drawer-sub">
+      <button type="button" className="app-drawer-item" onClick={go(() => onTutorial(null))}><span>{t("Ganze Tour")}</span></button>
+      {steps.map(stepButton)}
+    </div>
+  );
+  const half = Math.ceil(pinnedList.length / 2);
   return (
     <>
       {open && <div className="app-drawer-scrim" onClick={onClose} aria-hidden="true" />}
-      <aside ref={asideRef} data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
+      <aside data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
         <div className="app-drawer-top">
           {/* Avatar + Name sind der erste Einstieg ins eigene Profil (Nutzer 2026-11-13) */}
           <button type="button" className="app-drawer-me" onClick={go(onOpenProfile)} aria-label={t("Mein Profil")} title={t("Mein Profil")}>
@@ -170,28 +180,41 @@ export default function AppDrawer({
           <input type="search" value={query} onChange={(ev) => setQuery(ev.target.value)} onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); firstHit(); } }}
             placeholder={t("Suchen …")} aria-label={t("Funktion suchen")} autoComplete="off" enterKeyHint="go" />
         </label>
-        {showTiles ? (
+        {searching ? (
           <div className="all-groups">
-            {sections.map((g) => (
-              <section key={g.key}>
-                {g.label && <div className="app-drawer-label">{t(g.label + "§Menü")}</div>}
-                <div className="all-grid">{g.list.map(tile)}</div>
-                {!searching && tourOpen && g.list.some((e) => e.id === "tutorial") && (
-                  <div className="app-drawer-sub">
-                    <button type="button" className="app-drawer-item" onClick={go(() => onTutorial(null))}><span>{t("Ganze Tour")}</span></button>
-                    {steps.map(stepButton)}
-                  </div>
-                )}
-              </section>
-            ))}
+            <div className="all-grid">{(newMatchFound ? [newMatch, ...found] : found).map((x) => tile(x))}</div>
             {foundSteps.length > 0 && (
               <section>
                 <div className="app-drawer-label">{t("Tutorial")}</div>
                 <div className="app-drawer-sub">{foundSteps.map(stepButton)}</div>
               </section>
             )}
-            {searching && !sections[0].list.length && !foundSteps.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
+            {!newMatchFound && !found.length && !foundSteps.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
           </div>
+        ) : !wide ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <SortableContext items={shownIds} strategy={noShift}>
+              <div className="all-groups">
+                <section>
+                  <div className="app-drawer-label">{t("Menüleiste")}</div>
+                  <div className="all-grid all-bar">
+                    {pinnedList.slice(0, half).map((x) => tile(x, DragTile))}
+                    <span data-tour="tab-fab" className="all-fab"><Tile e={newMatch} onClick={go(onNewMatch)} /></span>
+                    {pinnedList.slice(half).map((x) => tile(x, DragTile))}
+                  </div>
+                  {tourList(pinnedList)}
+                </section>
+                {tileGroups.map((g) => (
+                  <section key={g.key}>
+                    <div className="app-drawer-label">{t(g.label + "§Menü")}</div>
+                    <div className="all-grid">{g.list.map((x) => tile(x, DragTile))}</div>
+                    {tourList(g.list)}
+                  </section>
+                ))}
+              </div>
+              <p className="app-drawer-hint">{t("Zum Verschieben eine Kachel gedrückt halten. Die oberste Reihe ist deine Leiste unten.")}</p>
+            </SortableContext>
+          </DndContext>
         ) : (<>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={shownIds} strategy={verticalListSortingStrategy}>
@@ -205,11 +228,6 @@ export default function AppDrawer({
         </DndContext>
         <p className="app-drawer-hint">{t("Zum Verschieben ziehen (am Handy gedrückt halten). Die obersten vier Punkte stehen unten in der Leiste.")}</p>
         </>)}
-        {!wide && !searching && (
-          <button type="button" className="all-arrange" aria-pressed={arrange} onClick={() => setArrange((v) => !v)}>
-            {arrange ? t("Fertig") : t("Leiste anpassen")}
-          </button>
-        )}
         <button type="button" className={"app-drawer-update " + updState} data-tour="update-btn"
           disabled={updState === "checking" || updState === "found"} onClick={runUpdateCheck}>
           {updState === "found" || updState === "current" ? <Check size={18} /> : <RefreshCw size={17} className={updState === "checking" ? "spin" : ""} />}
