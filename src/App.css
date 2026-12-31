@@ -4958,3 +4958,18 @@ span.ws-b-av { cursor: default; }
 }
 @keyframes jiggle { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
 @keyframes jiggle-bar { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+/* Einstellungen als Liste mit Unterseiten (452.22) und Treffer auf der Menueseite */
+.set-list { display: flex; flex-direction: column; gap: 6px; }
+.screen > .set-list { margin-bottom: var(--card-gap); }
+.set-list-head { font-size: calc(14px * var(--fs, 1)); font-weight: 700; color: var(--accent); padding: 10px 4px 0; }
+.set-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1.5px solid transparent; border-radius: 16px; background: var(--felt-2); color: var(--ivory); font: inherit; font-size: calc(15px * var(--fs, 1)); text-align: left; cursor: pointer; }
+.set-row:hover { border-color: var(--accent-line); }
+.set-row > svg { flex: none; color: var(--accent); }
+.set-row > .set-row-go { color: var(--ivory-dim); }
+.set-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-row-text small { font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
+.set-row .app-drawer-badge { margin-left: 0; }
+.pf-edit-layout.set-hidden { display: none; }
+.set-flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; background: var(--accent-soft); }
+/* Unterseite: der Bereichsname steht schon im Seitenkopf - die gleichlautende Kartenzeile entfaellt (wenn sie keinen Knopf traegt) */
+.screen.set-sub .pf-edit-layout > .card-list > .sortable-card > .stat-block > .stat-block-head:not(:has(button)) { display: none; }

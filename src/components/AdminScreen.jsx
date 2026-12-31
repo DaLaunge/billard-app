@@ -13,9 +13,8 @@ import { rpcRetry } from "../lib/rpcRetry";
 import { EmojiText } from "./Emoji";
 import ClubTag from "./widgets/ClubTag";
 import { useClubData, reloadClubs } from "../lib/clubStore";
-import { useChapters, ChapterBar } from "../lib/useChapters";
 import { useCardLayout } from "../lib/useCardLayout";
-import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
 import AdminLocations from "./widgets/AdminLocations";
 import AdminMatchEditor from "./widgets/AdminMatchEditor";
 import AdminFold from "./widgets/AdminFold";
@@ -31,20 +30,13 @@ const ADMIN_CHAP = {
   statistikErfolge: "system", funktionen: "system", smtp: "system", diagnose: "system",
 };
 
-export default function AdminScreen({ allPending, players, onConfirm, me, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
+export default function AdminScreen({ allPending, players, onConfirm, me, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout, section }) {
   const clubData = useClubData();
   const locData = useLocations();
-  // Kapitel der Verwaltung (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  // Karten per Ziehen sortierbar (442.17, widgets/SortableCards.jsx); die Kapitel-Leiste folgt der Reihenfolge der Karten
+  // Karten per Ziehen sortierbar (442.17, widgets/SortableCards.jsx). Welches Kapitel zu sehen ist, waehlt seit 452.22 die
+  // Einstellungsliste (section); die anderen Karten sind nur versteckt.
   const cards = useCardLayout("verwaltung", me?.card_layout, onSetCardLayout, toast);
-  const adminChap = useChapters("admin", chaptersInOrder([
-    { id: "matches", label: t("Matches") },
-    { id: "feedback", label: t("Feedback") },
-    { id: "mitglieder", label: t("Mitglieder") },
-    ...(clubData.loaded ? [{ id: "clubs", label: t("Clubs") }] : []),
-    ...(locData.available ? [{ id: "standorte", label: t("Standorte") }] : []),
-    { id: "system", label: t("System") },
-  ], cards.order, (id) => ADMIN_CHAP[id]));
+  const adminChap = { key: "admin", chaptered: true, active: section };
   // Gaeste: Name, Matches, zuletzt gespielt, angelegt - plus Loeschen. Nur Anzeige und Aufraeumen; Gaeste zaehlen nicht fuers Rating.
   const guestRows = (() => {
     const stat = {};
@@ -389,7 +381,6 @@ export default function AdminScreen({ allPending, players, onConfirm, me, colorO
   return (
     <div className="admin-embed">
 
-      <ChapterBar c={adminChap} label={t("Kapitel")} />
       <div className="admin-grid">
       <SortableCards layout={cards} chapters={adminChap} undoToast={toast}>
       <CardItem id="offeneMatches" chap="matches"><section className="stat-block">

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
+import { useState, useEffect, Fragment, cloneElement, useRef } from "react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
 import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
@@ -29,8 +29,10 @@ import FontScaleSlider from "./widgets/FontScaleSlider";
 import { getFontScale, clearFontScale } from "../lib/uiPrefs";
 import StartPagePicker from "./widgets/StartPagePicker";
 import { appConfirm } from "../lib/confirmDialog";
-import { useChapters, ChapterBar } from "../lib/useChapters";
-import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
+import { SETTING_SECTIONS, SECTION_BY_ID, SETTING_ITEMS } from "../lib/settingsCatalog";
+import { useLocations } from "../lib/locationStore";
+import { useClubData } from "../lib/clubStore";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
 import CardOrderReset from "./widgets/CardOrderReset";
 import { clearLocalCardLayout } from "../lib/cardLayout";
 import { useCardLayout } from "../lib/useCardLayout";
@@ -43,7 +45,7 @@ import { ChevronDown } from "lucide-react";
 /* EINSTELLUNGEN als eigener Bildschirm (Tab "einstellungen", 417.5; vorher ein Zustand von ProfilScreen). Kapitel: Profil, Aussehen, Allgemein,
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
-  onResetCardLayout, onSetCardLayout, onResetMenu, adminPanel, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
+  onResetCardLayout, onSetCardLayout, onResetMenu, adminPanel, section, find, onOpenSection, onBack, pendingCount = 0, newsDot, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
   hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
@@ -117,16 +119,14 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     }
   };
   const [fontScale, setFontScale] = useState(getFontScale);
-  // Kapitel der Einstellungen (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  // Die Leiste folgt der Reihenfolge der Karten (per Ziehen sortierbar, 442.17)
-  const editChap = useChapters("settings", chaptersInOrder([
-    { id: "profil", label: t("Profil") },
-    { id: "aussehen", label: t("Aussehen") },
-    { id: "allgemein", label: t("Allgemein") },
-    { id: "geraet", label: t("App-Verhalten") },
-    { id: "konto", label: t("Konto & Hilfe") },
-    ...(adminPanel ? [{ id: "admin", label: t("Admin") }] : []),   // 452.15: die ganze Verwaltung als eigenes Kapitel
-  ], layoutByScreen.einstellungen.order, (id) => id));
+  // Liste der Bereiche, jeder mit eigener Unterseite (452.22, lib/settingsCatalog.js). section kommt aus der Navigation (Zurueck = Liste).
+  // Die Karten bleiben immer eingehaengt (nur versteckt), damit angefangene Eingaben erhalten bleiben.
+  const clubs = useClubData();
+  const locations = useLocations();
+  const sectionList = SETTING_SECTIONS.filter((s) => (!s.admin || adminPanel)
+    && (s.needs !== "clubs" || clubs.loaded) && (s.needs !== "locations" || locations.available));
+  const current = sectionList.find((s) => s.id === section) || null;
+  const editChap = { key: "settings", chaptered: true, active: current ? (current.admin ? "admin" : current.id) : "" };
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [feedbackCat, setFeedbackCat] = useState("bug");
   const [feedbackMsg, setFeedbackMsg] = useState("");
@@ -299,12 +299,40 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   })();
   const newLayout = isNewLayout();
   const [advOpen, setAdvOpen] = useState(false);
+  const rootRef = useRef(null);
+  // Unterseite beginnt oben; kommt man aus der Suche, wird der gesuchte Punkt in die Mitte geholt und kurz markiert
+  useEffect(() => {
+    document.querySelector("main.content")?.scrollTo({ top: 0, behavior: "instant" });
+    const hit = find && SETTING_ITEMS.find((i) => i.label === find && i.section === section);
+    if (!hit) return undefined;
+    if (hit.section === "geraet") setAdvOpen(true); // neues Layout: manches steht unter "Erweitert"
+    let tries = 0, timer = null, marked = null;
+    const look = () => {
+      const visible = (el) => el.getClientRects().length > 0;
+      const want = t(hit.label);
+      const root = rootRef.current;
+      const el = !root ? null : hit.sel ? [...root.querySelectorAll(hit.sel)].find(visible)
+        : [...root.querySelectorAll(".settings-switch-label, .acct-text, .field-label, .field-label span, .field-label label, label.field-label, button, span, strong, h3, h4")]
+          .find((x) => x.textContent.trim() === want && visible(x));
+      if (el) {
+        marked = el.closest(".switch-row, .acct-row, .field-label") || el;
+        marked.scrollIntoView({ block: "center" });
+        marked.classList.add("set-flash");
+        timer = setTimeout(() => marked.classList.remove("set-flash"), 2600);
+      } else if (++tries < 15) timer = setTimeout(look, 150); // manche Zeilen laden erst
+    };
+    timer = setTimeout(look, 350);
+    return () => { clearTimeout(timer); marked?.classList.remove("set-flash"); };
+  }, [section, find]);
 
   return (
-      <div className="screen">
-        <header className="screen-head">
-          <h2>{t("Einstellungen")}</h2>
+      <div className={"screen" + (current ? " set-sub" : "")} ref={rootRef}>
+        <header className={"screen-head" + (current ? " with-back" : "")}>
+          {current && <button type="button" className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>}
+          <h2>{current ? t(current.label) : t("Einstellungen")}</h2>
         </header>
+
+        {!current && (<>
 
         {/* Oben, gut sichtbar (443.2, Nutzer: in den Einstellungen wird vieles geaendert, das das Aussehen betrifft):
             "So sehen dich andere" als hervorgehobener Knopf, daneben (am Handy darunter) das Zuruecksetzen */}
@@ -332,8 +360,25 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
 
         {/* Der Update-Knopf (mit Versionsanzeige) wohnt seit 411.10 im Menue (AppDrawer). */}
 
-        <ChapterBar c={editChap} label={t("Kapitel")} />
-        <div className="pf-edit-layout">
+        <nav className="set-list" aria-label={t("Einstellungen")}>
+          {sectionList.map((s, i) => {
+            const Icon = s.icon;
+            const badge = s.id === "konto" && newsDot ? t("Neu") : s.id === "admin-matches" ? pendingCount : 0;
+            return (
+              <Fragment key={s.id}>
+                {s.admin && !sectionList[i - 1]?.admin && <div className="set-list-head">{t("Admin")}</div>}
+                <button type="button" className="set-row" onClick={() => onOpenSection(s.id)}>
+                  <Icon size={20} />
+                  <span className="set-row-text"><strong>{t(s.label)}</strong>{s.summary && <small>{t(s.summary)}</small>}</span>
+                  {badge ? <em className="app-drawer-badge">{badge}</em> : null}
+                  <ChevronRight size={18} className="set-row-go" />
+                </button>
+              </Fragment>
+            );
+          })}
+        </nav>
+        </>)}
+        <div className={"pf-edit-layout" + (current ? "" : " set-hidden")}>
         {/* Linke Spalte: Profilangaben + Karten-Sichtbarkeit. Beide stecken
             in EINEM Grid-Feld, das sie per Flexbox stapelt - sonst faengt
             die Karten-Sektion erst unterhalb der hoechsten Spalte der
@@ -719,7 +764,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
         {/* Admin: erst beim Oeffnen des Kapitels eingehaengt, damit die Verwaltung nicht bei jedem Aufruf laedt */}
         {adminPanel && (
           <CardItem id="admin" chap="admin">
-            {(!editChap.chaptered || editChap.active === "admin") ? adminPanel : null}
+            {current?.admin ? cloneElement(adminPanel, { section: current.chap }) : null}
           </CardItem>
         )}
         </SortableCards>
@@ -740,13 +785,13 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             === 1 unten). Label bleibt "Meine Daten löschen", weil genau
             dieser Text auch in der Datenschutzerklaerung (LegalModal.jsx) als
             Fundstelle genannt wird. */}
-        <div className="pf-edit-foot">
+        {!current && <div className="pf-edit-foot">
           <button className="pf-edit-danger-link" onClick={() => setDeleteStep(1)}>
             {t("Meine Daten löschen")}
           </button>
-        </div>
+        </div>}
 
-        <ImprintFooter />
+        {!current && <ImprintFooter />}
 
         {deleteStep === 1 && (
           <div className="modal-overlay" onClick={() => setDeleteStep(0)}>
