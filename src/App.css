@@ -5010,3 +5010,14 @@ span.ws-b-av { cursor: default; }
 .tqr-inline-code { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: calc(12px * var(--fs, 1)); color: var(--ivory-dim); }
 .tqr-inline-code .qr-box { padding: 6px; }
 .tqr-inline-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* Turnier-Anmeldung: Spieler hinzufuegen im Teilnehmer-Block, Start-Knopf gross und unten haftend */
+.setup-add { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pmp-chip .pmp-add { color: var(--accent); flex: 0 0 auto; }
+.btn.setup-join { display: flex; width: auto; min-width: 180px; margin: 14px auto 0; justify-content: center; }
+.setup-start { text-align: center; }
+.setup-start .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto; }
+.setup-status { margin: 0 0 8px; font-size: calc(13px * var(--fs, 1)); color: var(--ivory-dim); }
+.setup-status.ready { color: var(--accent); font-weight: 700; }
+/* Handy: Teilnehmer und Vorschlaege zweispaltig, damit die Liste kurz bleibt */
+@media (max-width: 599px) { .turnier-layout .pmp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setup-add .pmp-add { display: none; } }
