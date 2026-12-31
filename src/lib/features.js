@@ -1,4 +1,4 @@
-import { BarChart3, Trophy, Radio, User, Award, Activity, Medal, UserPlus, Users, BookOpen, BrainCircuit, GraduationCap, Settings } from "lucide-react";
+import { Newspaper, BarChart3, Trophy, Radio, User, Award, Activity, Medal, UserPlus, Users, BookOpen, BrainCircuit, GraduationCap, Settings } from "lucide-react";
 
 /* KATALOG aller Menuefunktionen (452.17, Nutzer: skalierbar). EINE Funktion = EIN Eintrag; Menue, Leiste, Wischen, Gruppen,
    Startseiten-Wahl und der Burger-Knopf entstehen daraus. Neue Funktion: hier eintragen (ans Ende bzw. an die gewuenschte Stelle -
@@ -22,6 +22,8 @@ export const FEATURES = [
     keywords: "tisch duell herausforderung planung lokal orte challenge venue" },
   { id: "profil", label: "Identität", newLabel: "Ich", icon: User, tab: "profil", also: ["profilvorschau"], group: "me", tour: "tab-profil", start: "profil",
     keywords: "profil ich profile me" },
+  { id: "news", label: "Aktuell", icon: Newspaper, tab: "aktuell", group: "community", tour: "tab-aktuell",
+    keywords: "aktuell neuigkeiten heute news feed hoehepunkte" },
   { id: "achievements", label: "Meine Erfolge", icon: Award, tab: "erfolge", group: "me", tour: "tab-erfolge", start: "erfolge", chapter: true,
     keywords: "erfolge abzeichen badges achievements" },
   { id: "mystats", label: "Meine Zahlen", icon: Activity, tab: "zahlen", group: "me", tour: "tab-zahlen", start: "zahlen", chapter: true,
