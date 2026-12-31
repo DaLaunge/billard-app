@@ -4981,3 +4981,17 @@ span.ws-b-av { cursor: default; }
 .stat-sort select { width: auto; margin: 0; background: var(--surface-btn); color: var(--accent); font: inherit; font-weight: 700; border: 1.5px solid var(--accent-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .stat-colhead span.stat-colbtn { cursor: default; background: none; border-color: transparent; color: var(--ivory-dim); }
 .stat-colhead span.stat-colbtn.active { color: var(--accent); }
+/* Seite "Aktuell" (452.25) */
+.news-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 0; border-top: 1px solid var(--line); }
+.news-main { background: none; border: 0; border-top: 1px solid var(--line); color: var(--ivory); font: inherit; font-size: calc(14px * var(--fs, 1)); text-align: left; cursor: pointer; }
+.news-row > .news-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; padding: 0; }
+.news-main > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.news-main small { color: var(--ivory-dim); white-space: nowrap; }
+.news-main.mine > span { font-weight: 700; color: var(--accent); }
+.news-ico { flex: none; color: var(--accent); }
+.news-more { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 0 2px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--accent); font: inherit; font-weight: 700; font-size: calc(13px * var(--fs, 1)); cursor: pointer; }
+.news-more .up { transform: rotate(180deg); }
+.news-match { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 8px; width: 100%; padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ivory-dim); font: inherit; font-size: calc(13px * var(--fs, 1)); text-align: left; cursor: pointer; }
+.news-match > span:nth-of-type(2) { text-align: right; }
+.news-match > span.won { color: var(--ivory); font-weight: 700; }
+.news-match > small { grid-column: 1 / -1; text-align: center; font-size: calc(11px * var(--fs, 1)); }

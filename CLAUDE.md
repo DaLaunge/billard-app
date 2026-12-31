@@ -177,6 +177,8 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Statistik = drei Kapitel (452.24, Nutzer: zu viele Tabs):** Rangliste, Verlauf, Matches. EINE Rangliste-Karte mit Auswahl „Sortiert nach“ (`statSort`: rating/siege/quote/streak/tempo, „30 Tage“ über `ratingSort`); die sechs Katalog-ids bestimmen, welche Sortierungen es gibt. Spaltenköpfe sind nur noch Beschriftungen. Ersetzt die Absätze oben zu Kapiteln Rating/Siege/Tempo. Regel für neue Seiten: höchstens eine Leiste mit höchstens drei Einträgen, mehr wird Sortierung, Filter oder Unterseite.
 
+**Seite „Aktuell“ (452.25, Nutzer: neugierig halten; `lib/news.js`, `components/NewsScreen.jsx`, Tab `aktuell`, Katalog-Id `news`):** Tagesweise Höhepunkte (Rekorde, Platzwechsel aus den `Gesamt`-Snapshots, Überraschung ab 10 Punkten Rating-Abstand, Serien ab 3, Neulinge) plus alle Matches, oben „Für dich“ seit dem letzten Besuch (`newsSeen:<playerId>`, je Gerät). Reine Client-Rechnung, keine Abfrage, kein SQL. Erfolge fehlen bewusst (`player_badges` hat im Client kein Datum). Noch nicht als Startseite wählbar (bräuchte eine `start_tab`-Migration).
+
 ## Known gotchas
 
 - **Neue interne `SECURITY DEFINER`-Funktionen brauchen `revoke execute … from public, anon, authenticated` in derselben Migration.** Supabase gibt `anon`/`authenticated` eigene Ausführungsrechte; `revoke … from public` allein (oder gar kein revoke) lässt die Funktion direkt über die Data API aufrufbar. Funktionen ohne eigene Berechtigungsprüfung, die nur von anderen Funktionen, Triggern oder Cron gebraucht werden, immer so sperren (Sammel-Sperre 2026-12-30: `supabase/2026-12-30_lock_internal_functions.sql`).

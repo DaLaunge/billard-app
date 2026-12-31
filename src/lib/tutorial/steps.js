@@ -106,4 +106,9 @@ export const TUTORIAL_STEPS = [
     title: "Quiz",
     body: "Neu im Menü: das Regel-Quiz. Wähle die Disziplinen, sieh dir die Spielsituation an und entscheide, was gilt – danach gibt es die Auflösung mit der Regel dazu.",
   },
+  {
+    id: "news", icon: "stats", tab: "stats", target: '[data-tour="burger"]',
+    title: "Aktuell",
+    body: "Neu im Menü: „Aktuell“ zeigt Tag für Tag, was passiert ist – neue Rekorde, Aufsteiger, Überraschungen und alle Matches. Ganz oben steht, was dich betrifft.",
+  },
 ];

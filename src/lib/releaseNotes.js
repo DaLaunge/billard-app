@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.25", icon: "📰",
+    items: ["Neu im Menü: „Aktuell“. Tag für Tag die Höhepunkte – Rekorde, Aufsteiger, Überraschungen, alle Matches – und oben, wer dich überholt hat."],
+    en: ["New in the menu: “News”. The highlights day by day – records, climbers, upsets, every match – and at the top, who has passed you."] },
   { version: "452.24", icon: "📊",
     items: ["Die Statistik hat nur noch drei Tabs: Rangliste, Verlauf und Matches. Siege, Quote, Serie und Tempo wählst du in der Rangliste über „Sortiert nach“."],
     en: ["Statistics now has just three tabs: Ranking, History and Matches. Wins, rate, streak and pace are picked in the ranking via “Sorted by”."] },

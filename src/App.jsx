@@ -68,6 +68,8 @@ import IdentityScreen from "./components/IdentityScreen";
 import AchievementsScreen from "./components/AchievementsScreen";
 import NumbersScreen from "./components/NumbersScreen";
 import RecordsScreen from "./components/RecordsScreen";
+import NewsScreen from "./components/NewsScreen";
+import { newsMatches, readNewsSeen } from "./lib/news";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
 // Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
@@ -1804,7 +1806,11 @@ export default function App() {
   }
 
   // Menuepunkte aus dem Katalog (lib/features.js); hier steht nur, was Laufzeitdaten braucht: Zaehler, Aktiv-Zustand, Sonderaktionen
+  // Kachel "Aktuell": Zahl der neuen Matches seit dem letzten Besuch ("Neu", solange die Seite nie offen war)
+  const newsSince = player ? readNewsSeen(player.id) : null;
+  const newsCount = !player || tab === "aktuell" ? 0 : !newsSince ? t("Neu") : newsMatches(matches).filter((m) => new Date(m.played_at) > new Date(newsSince)).length;
   const menuBadges = {
+    news: newsCount,
     stats: pendingForMe.length,
     turnier: tourneyReadyList.length + wsReadyList.length,
     live: pings.length + openChallengesAll.length + plannings.length,
@@ -2200,6 +2206,12 @@ export default function App() {
                 <AchievementsScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
                   onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+              )}
+              {tab === "aktuell" && (
+                <NewsScreen matches={matches} players={players} snapshots={snapshots} me={player} pendingCount={pendingForMe.length}
+                  challengeCount={openChallengesAll.filter((c) => c.challenged_id === player.id).length} challenges={challenges}
+                  colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
+                  onOpenStats={() => navPush({ tab: "stats" })} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge} />
               )}
               {tab === "rekorde" && (
                 <RecordsScreen matches={matches} players={players} challenges={challenges} snapshots={snapshots} rangliste={rangliste} me={player}
