@@ -135,7 +135,7 @@ export default function TurnierGraph({ matches, nameOf, me, isOrganizer, tourSta
     const el = wrapRef.current;
     if (!el) return;
     const dist = (touches) => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-    const clamp = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +z.toFixed(2)));
+    const clamp = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, +z.toFixed(3)));
     // Zoomt so, dass der Punkt unter den Fingern (bzw. dem Mauszeiger beim
     // Trackpad-Kneifen) auf dem Bildschirm stehen bleibt - wie Pinch-Zoom im
     // Browser/auf Karten, statt immer von der Ecke oben links aus zu
@@ -173,18 +173,58 @@ export default function TurnierGraph({ matches, nameOf, me, isOrganizer, tourSta
     const onWheel = (e) => {
       if (!e.ctrlKey) return; // Trackpad-Kneifen kommt als Ctrl+Wheel, normales Scrollen soll unberuehrt bleiben
       e.preventDefault();
-      zoomAt(zoomRef.current - e.deltaY * 0.01, e.clientX, e.clientY);
+      // Anteilig statt fester Schritte: eine Mausrad-Raste (deltaY ~100) aendert rund 12 %, das feine Trackpad-Kneifen bleibt fluessig.
+      // deltaMode 1 = Zeilen statt Pixel (Firefox mit Maus).
+      const delta = Math.max(-24, Math.min(24, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+      zoomAt(zoomRef.current * Math.exp(-delta * 0.005), e.clientX, e.clientY);
+    };
+
+    // Mit der Maus den Baum ziehen (Finger scrollen ohnehin). Erst ab 4 px gilt es als Ziehen, ein Klick auf eine Box bleibt ein Klick;
+    // nach dem Ziehen wird der Klick verschluckt, sonst wuerde die Box darunter ausgewaehlt.
+    let drag = null;
+    const onDragMove = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      drag.moved = true;
+      el.classList.add("dragging");
+      el.scrollLeft = drag.left - dx;
+      el.scrollTop = drag.top - dy;
+    };
+    const swallowClick = (e) => { e.stopPropagation(); e.preventDefault(); };
+    const onDragEnd = () => {
+      window.removeEventListener("pointermove", onDragMove);
+      window.removeEventListener("pointerup", onDragEnd);
+      window.removeEventListener("pointercancel", onDragEnd);
+      el.classList.remove("dragging");
+      if (drag?.moved) {
+        el.addEventListener("click", swallowClick, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", swallowClick, { capture: true }), 0);
+      }
+      drag = null;
+    };
+    const onPointerDown = (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (e.target.closest("button, input, select, textarea, a, .turnier-graph-popover")) return;
+      e.preventDefault(); // kein Textmarkieren beim Ziehen
+      drag = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop, moved: false };
+      window.addEventListener("pointermove", onDragMove);
+      window.addEventListener("pointerup", onDragEnd);
+      window.addEventListener("pointercancel", onDragEnd);
     };
 
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: false });
     el.addEventListener("touchend", onTouchEnd, { passive: true });
     el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("pointerdown", onPointerDown);
     return () => {
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
       el.removeEventListener("touchend", onTouchEnd);
       el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerdown", onPointerDown);
+      onDragEnd();
     };
   }, []);
 

@@ -5021,3 +5021,9 @@ span.ws-b-av { cursor: default; }
 .setup-status.ready { color: var(--accent); font-weight: 700; }
 /* Handy: Teilnehmer und Vorschlaege zweispaltig, damit die Liste kurz bleibt */
 @media (max-width: 599px) { .turnier-layout .pmp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .setup-add .pmp-add { display: none; } }
+
+/* Turnierbaum am PC mit der Maus ziehen */
+@media (hover: hover) and (pointer: fine) {
+  .turnier-graph-wrap { cursor: grab; user-select: none; }
+  .turnier-graph-wrap.dragging, .turnier-graph-wrap.dragging * { cursor: grabbing !important; }
+}
