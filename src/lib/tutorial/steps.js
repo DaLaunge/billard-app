@@ -109,6 +109,6 @@ export const TUTORIAL_STEPS = [
   {
     id: "news", icon: "stats", tab: "stats", target: '[data-tour="burger"]',
     title: "Aktuell",
-    body: "Neu im Menü: „Aktuell“ zeigt Tag für Tag, was passiert ist – neue Rekorde, Aufsteiger, Überraschungen und alle Matches. Ganz oben steht, was dich betrifft.",
+    body: "Neu im Menü: „Aktuell“ zeigt Tag für Tag, was passiert ist – neue Rekorde, Aufsteiger, starke Siege und die Matches. Ganz oben steht, was dich betrifft.",
   },
 ];
