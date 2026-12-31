@@ -349,7 +349,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               onBlur={() => { if (nickValid && cleanNick !== nickname) persist(); }} />
           </div>
           {taken && <p className="nick-status err"><X size={14} /> {t("Dieser Name ist schon vergeben.")}</p>}
-          <PublicNameSwitch playerId={me.id} toast={toast} />
+          {meRow && <PublicNameSwitch playerId={meRow.id} toast={toast} />}
           {!taken && cleanNick !== nickname && nickValid && (
             <p className="nick-status ok"><Check size={14} /> "{cleanNick}" {t("ist verfügbar.")}</p>
           )}
