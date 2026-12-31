@@ -241,6 +241,9 @@ export default function App() {
   const [protokollBackTab, setProtokollBackTab] = useState(resumedNav?.protokollBackTab ?? "stats");
   const [tournamentId, setTournamentId] = useState(resumedNav?.tournamentId ?? null);
   const [winnerStaysId, setWinnerStaysId] = useState(resumedNav?.winnerStaysId ?? null);
+  // Unterseite der Einstellungen (lib/settingsCatalog.js) und - aus der Suche - der zu markierende Punkt
+  const [settingsSection, setSettingsSection] = useState(resumedNav?.settingsSection ?? null);
+  const [settingsFind, setSettingsFind] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
   // Zaehlt jeden abgeschlossenen loadData()-Durchlauf (0 = noch keiner) -
   // im Gegensatz zu initialLoadDone (bleibt nach dem ersten Mal dauerhaft
@@ -293,6 +296,8 @@ export default function App() {
     setVsOpp(s.vsOpp ?? null);
     setTournamentId(s.tournamentId ?? null);
     setWinnerStaysId(s.winnerStaysId ?? null);
+    setSettingsSection(s.settingsSection ?? null);
+    setSettingsFind(s.settingsFind ?? null);
     setMatchTournamentCtx(s.matchTournamentCtx ?? null);
   }, []);
   const navPush = useCallback((s) => {
@@ -454,8 +459,8 @@ export default function App() {
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
   }, [updateInterval, checkForUpdate]);
   const currentNavState = useMemo(() => (
-    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx }
-  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx]);
+    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection }
+  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection]);
   // Trigger A: Reload beim Wechsel auf einen der 4 Hauptmenuepunkte (nicht
   // schon, sobald needReload waehrend man DORT steht true wird). NICHT beim
   // Verlassen eines LIVE_ENTRY_TABS-Screens: "Abbrechen" in der Match-Eingabe
@@ -2097,6 +2102,7 @@ export default function App() {
                 onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                 entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
+                admin={player.role === "admin"} onOpenSetting={(section, find) => navPush({ tab: "einstellungen", settingsSection: section, settingsFind: find })}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten
                   const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id) && !hiddenInLayout(id)), ...menuPrefs.order.filter((id) => !ids.includes(id) && hiddenInLayout(id))];
@@ -2104,7 +2110,7 @@ export default function App() {
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && (
+              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && !(tab === "einstellungen" && settingsSection) && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2210,6 +2216,9 @@ export default function App() {
                       me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                       toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
                   ) : null}
+                  section={settingsSection} find={settingsFind} onBack={() => window.history.back()}
+                  onOpenSection={(id) => navPush({ tab: "einstellungen", settingsSection: id })}
+                  pendingCount={unconfirmed.length} newsDot={newsDot}
                   onLogout={logout} onStartTutorial={startTutorial} onPreview={() => navPush({ tab: "profilvorschau" })}
                   updateInterval={updateInterval} onSetUpdateInterval={setUpdateCheckInterval}
                   keepAwake={keepAwakeDefault} onSetKeepAwake={setKeepAwakeDefault}

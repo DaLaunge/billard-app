@@ -2412,6 +2412,12 @@ const TRANSLATIONS = {
     "Suchen …": "Search …",
     "Funktion suchen": "Search features",
     "Halte eine Kachel gedrückt und zieh sie unten auf einen Platz der Leiste.": "Hold a tile and drag it onto a spot in the bar below.",
+    "Nickname, Motto, Telefonnummer": "Nickname, motto, phone number",
+    "Kugel, Design, Schriftgröße": "Ball, theme, font size",
+    "Sprache, Startseite, Karten": "Language, start page, cards",
+    "Benachrichtigungen, Listen, Updates": "Notifications, lists, updates",
+    "Anmeldung, Feedback, Abmelden": "Sign-in, feedback, sign out",
+    "Kugelfarbe": "Ball color",
   },
 };
 export function setLangGlobal(l) {

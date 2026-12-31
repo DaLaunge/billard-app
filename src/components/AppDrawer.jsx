@@ -8,6 +8,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { TUTORIAL_STEPS } from "../lib/tutorial/steps";
 import Ball from "./Ball";
 import BottomBar from "./BottomBar";
+import { SETTING_SECTIONS, SECTION_BY_ID, SETTING_ITEMS } from "../lib/settingsCatalog";
 import { initials } from "../lib/format";
 import { t } from "../lib/i18n";
 import { APP_VERSION } from "../lib/constants";
@@ -72,7 +73,7 @@ const groupOf = (id) => FEATURE_BY_ID[id]?.group || "app";
 
 export default function AppDrawer({
   open, onClose, player, onNewMatch, onOpenProfile, onTutorial, onCheckUpdate, colorOf, badgeOf, photoOf,
-  entries, maxPinned, onReorder, grouped = false,
+  entries, maxPinned, onReorder, grouped = false, admin = false, onOpenSetting,
 }) {
   const [tourOpen, setTourOpen] = useState(false);
   // Update-Zeile: idle | checking | found | current | error | unavailable (vorher im Profil)
@@ -164,9 +165,30 @@ export default function AppDrawer({
   const foundSteps = searching ? steps.filter((st) => matchesQuery(query, st.title, t(st.title))) : [];
   const newMatch = { id: "match", icon: Plus, label: "Neues Match", run: onNewMatch };
   const newMatchFound = searching && matchesQuery(query, "Neues Match new match eintragen", t("Neues Match"));
+  // Einstellungen: ganze Bereiche und einzelne Punkte (lib/settingsCatalog.js); grouped = neues Layout
+  const foundSettings = !searching ? [] : [
+    ...SETTING_SECTIONS.filter((s) => (!s.admin || admin) && matchesQuery(query, s.label, t(s.label), s.summary || "", t(s.summary || ""), s.keywords))
+      .map((s) => ({ key: s.id, section: s.id, label: s.label, hint: s.admin ? "Admin" : "Einstellungen" })),
+    ...SETTING_ITEMS.filter((i) => (!i.only || (i.only === "new") === grouped) && matchesQuery(query, i.label, t(i.label), i.keywords))
+      .map((i) => ({ key: i.section + i.label, section: i.section, label: i.label, find: i.label, hint: SECTION_BY_ID[i.section].label })),
+  ];
+  const openSetting = (x) => go(() => onOpenSetting(x.section, x.find));
+  const settingHits = foundSettings.length > 0 && (
+    <section>
+      <div className="app-drawer-label">{t("Einstellungen")}</div>
+      <div className="set-list">
+        {foundSettings.map((x) => (
+          <button key={x.key} type="button" className="set-row" onClick={openSetting(x)}>
+            <span className="set-row-text"><strong>{t(x.label)}</strong><small>{t(x.hint)}</small></span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
   const firstHit = () => {
     const e = newMatchFound ? newMatch : found[0];
     if (e) go(e.id === "tutorial" ? () => onTutorial(null) : e.run)();
+    else if (foundSettings[0]) openSetting(foundSettings[0])();
     else if (foundSteps[0]) go(() => onTutorial(foundSteps[0].id))();
   };
   const tile = (e, As = Tile) => (e.id === "tutorial"
@@ -202,13 +224,14 @@ export default function AppDrawer({
         {searching ? (
           <div className="all-groups">
             <div className="all-grid">{(newMatchFound ? [newMatch, ...found] : found).map((x) => tile(x))}</div>
+            {settingHits}
             {foundSteps.length > 0 && (
               <section>
                 <div className="app-drawer-label">{t("Tutorial")}</div>
                 <div className="app-drawer-sub">{foundSteps.map(stepButton)}</div>
               </section>
             )}
-            {!newMatchFound && !found.length && !foundSteps.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
+            {!newMatchFound && !found.length && !foundSteps.length && !foundSettings.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
           </div>
         ) : !wide ? (
           <div className="all-groups">
