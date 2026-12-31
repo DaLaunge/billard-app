@@ -183,6 +183,7 @@ export const CARD_SCREENS = [
       { id: "allgemein", label: "Allgemein", col: "middle" },
       { id: "geraet", label: "App-Verhalten", col: "middle" },
       { id: "konto", label: "Konto & Hilfe", col: "middle" },
+      { id: "admin", label: "Admin", col: "middle" },
     ],
   },
   {

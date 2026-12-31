@@ -2206,7 +2206,12 @@ export default function App() {
                 <SettingsScreen nickname={player.nickname} players={players} meRow={player} photoOf={photoOf} toast={toast}
                   lang={lang} onLang={changeLang} onSaveProfile={saveProfile} onSelectBadge={selectBadge} onSetTheme={setTheme}
                   onSetStartTab={setStartTab} onResetCardLayout={resetCardLayout} onSetCardLayout={setCardLayout} onResetMenu={resetMenuLocal}
-                  onOpenAdmin={() => navPush({ tab: "admin" })} onLogout={logout} onStartTutorial={startTutorial} onPreview={() => navPush({ tab: "profilvorschau" })}
+                  adminPanel={player.role === "admin" ? (
+                    <AdminScreen embedded allPending={unconfirmed} players={players} onConfirm={confirmMatch}
+                      me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                      toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
+                  ) : null}
+                  onLogout={logout} onStartTutorial={startTutorial} onPreview={() => navPush({ tab: "profilvorschau" })}
                   updateInterval={updateInterval} onSetUpdateInterval={setUpdateCheckInterval}
                   keepAwake={keepAwakeDefault} onSetKeepAwake={setKeepAwakeDefault}
                   hideTabbar={hideTabbarPref} onSetHideTabbar={setHideTabbarPref} pings={pings} onFoundSanta={findSanta} santaKnown={badgesOfId(player.id).has("easter_santa")}

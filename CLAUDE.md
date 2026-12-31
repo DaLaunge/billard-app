@@ -171,6 +171,8 @@ All five persist the current navigation state (tab + ids like `tournamentId`/`wi
 
 **Neigen/Schuetteln der Saison-Effekte ist abgeschaltet (452.14, Nutzer 2026-12-31; ersetzt die Absaetze zu Neigung oben).** `TILT_AVAILABLE = false` in `lib/seasonFx.js`: kein Sensor, keine Erlaubnis-Abfrage, kein Hinweis, kein Schalter. Erst wieder einschalten, wenn es eine vollstaendige Android-App gibt, und nur auf Wunsch. Die Maus am PC wirkt weiter.
 
+**Einstellungen -> Kapitel "Admin" (452.15, Nutzer).** Nur fuer Admins: die ganze Verwaltung (`<AdminScreen embedded>`, ohne Kopf und Impressum) als eigenes Kapitel in der Leiste, erst beim Oeffnen eingehaengt; ersetzt den Schild-Knopf in "Konto & Hilfe". Der Menuepunkt "Verwaltung" bleibt. Neue Admin-Funktionen gehoeren weiter in `AdminScreen`, sie erscheinen an beiden Stellen.
+
 ## Known gotchas
 
 - **Neue interne `SECURITY DEFINER`-Funktionen brauchen `revoke execute … from public, anon, authenticated` in derselben Migration.** Supabase gibt `anon`/`authenticated` eigene Ausführungsrechte; `revoke … from public` allein (oder gar kein revoke) lässt die Funktion direkt über die Data API aufrufbar. Funktionen ohne eigene Berechtigungsprüfung, die nur von anderen Funktionen, Triggern oder Cron gebraucht werden, immer so sperren (Sammel-Sperre 2026-12-30: `supabase/2026-12-30_lock_internal_functions.sql`).

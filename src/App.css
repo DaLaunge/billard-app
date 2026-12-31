@@ -4913,3 +4913,7 @@ span.ws-b-av { cursor: default; }
 }
 @keyframes story-in { from { opacity: 0; transform: translateX(24px); } }
 @keyframes story-pop { from { opacity: 0; transform: translateX(-60vw) rotate(-360deg); } }
+
+/* Verwaltung als Kapitel in den Einstellungen (452.15): ihre eigene Kapitel-Leiste ist die zweite Ebene und klebt nicht oben */
+.admin-embed { display: flex; flex-direction: column; gap: var(--card-gap); }
+.admin-embed > .seg-bar, .admin-embed > [class*="seg"] { position: static; }

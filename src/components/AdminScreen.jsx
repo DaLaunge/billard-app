@@ -32,7 +32,7 @@ const ADMIN_CHAP = {
   statistikErfolge: "system", funktionen: "system", smtp: "system", diagnose: "system",
 };
 
-export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
+export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout, embedded = false }) {
   const clubData = useClubData();
   const locData = useLocations();
   // Kapitel der Verwaltung (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
@@ -388,10 +388,12 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
   };
 
   return (
-    <div className="screen">
-      <header className="screen-head">
-        <h2>{t("Verwaltung")}</h2>
-      </header>
+    <div className={embedded ? "admin-embed" : "screen"}>
+      {!embedded && (
+        <header className="screen-head">
+          <h2>{t("Verwaltung")}</h2>
+        </header>
+      )}
 
       <ChapterBar c={adminChap} label={t("Kapitel")} />
       <div className="admin-grid">
@@ -763,7 +765,7 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
       </SortableCards>
       </div>
 
-      <ImprintFooter />
+      {!embedded && <ImprintFooter />}
     </div>
   );
 }
