@@ -187,8 +187,14 @@ export default function App() {
   const [turnierInvite, setTurnierInvite] = useState(() => getTurnierInvite());
   const [turnierLogin, setTurnierLogin] = useState(false);
   // Startbild (452.6): einmal je App-Start; ein Neuladen (Update, Ziehen zum Aktualisieren) zeigt es nicht erneut
-  const [splash, setSplash] = useState(() => { try { return !sessionStorage.getItem("splashSeen"); } catch { return true; } });
-  const closeSplash = () => { setSplash(false); try { sessionStorage.setItem("splashSeen", "1"); } catch { /* ignore */ } };
+  // angemeldet hoechstens einmal am Tag (452.11), ohne Konto einmal je Sitzung
+  const [splash, setSplash] = useState(() => {
+    try { return !sessionStorage.getItem("splashSeen") && localStorage.getItem("splashDay") !== new Date().toDateString(); } catch { return true; }
+  });
+  const closeSplash = () => {
+    setSplash(false);
+    try { sessionStorage.setItem("splashSeen", "1"); if (session) localStorage.setItem("splashDay", new Date().toDateString()); } catch { /* ignore */ }
+  };
   const showcase = useShowcase();   // Schnupperbereich ohne Konto (Regelkunde + Quiz)
   const [wsInvite, setWsInvite] = useState(() => getWsInvite());   // Winner-Stays-Einladung ohne Konto
   const [guestSess, setGuestSess] = useState(() => getGuestSession());   // Gast ohne Konto: Token fuer sein Turnier-Dashboard
@@ -1788,7 +1794,7 @@ export default function App() {
 
   if (!authReady) {
     return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div>
-      {splash && <SplashScreen ready={false} onDone={closeSplash} />}</div>);
+      {splash && <SplashScreen ready={false} userId={null} onDone={closeSplash} />}</div>);
   }
 
   const menuMeta = {
@@ -1819,9 +1825,21 @@ export default function App() {
   // Avatare im Startbild: nur fuer Mitglieder, sobald die Spielerliste da ist; ohne Konto Kugel aus dem gekuerzten Namen
   const splashAvatar = (nick) => (players.some((p) => p.nickname === nick) ? { color: colorOf(nick), badge: badgeOf(nick), photo: photoOf(nick) } : null);
 
+  // Podest und eigener Platz fuer das Startbild: Gesamt-Rating wie die Rangliste (aktiv, nicht ruhend, ohne Gaeste)
+  const splashStandings = () => {
+    if (!player || !rangliste.length) return { top: null, me: null };
+    const out = new Set(players.filter((p) => p.is_guest || p.is_ghost || p.blocked).map((p) => p.nickname));
+    const list = rangliste.filter((r) => r.discipline === "Gesamt" && r.aktiv && !r.ruhend && r.spiele > 0 && !out.has(r.nickname))
+      .sort((a, b) => b.rating - a.rating || a.nickname.localeCompare(b.nickname))
+      .map((r) => ({ name: r.nickname, rating: r.rating }));
+    const i = list.findIndex((r) => r.name === player.nickname);
+    return { top: list.slice(0, 3), me: i < 0 ? null : { place: i + 1, rating: list[i].rating } };
+  };
+
   return (
     <div className="stage">
-      {splash && <SplashScreen ready userId={session?.user?.id ?? null} avatarOf={splashAvatar} onDone={closeSplash} />}
+      {splash && <SplashScreen ready userId={session?.user?.id ?? null} avatarOf={splashAvatar} standings={session ? splashStandings() : null}
+        onDone={closeSplash} onJoin={() => { closeSplash(); showcase.close(); }} onLook={() => { closeSplash(); showcase.open(); }} />}
       <div className={"phone" + (session && player && !player.must_change_password ? " app" : "")}>
         {!session && (turnierLogin ? <LoginScreen />
           : showcase.page ? (
