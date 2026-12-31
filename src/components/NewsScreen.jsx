@@ -33,7 +33,7 @@ const hitText = (h, badges) => {
   if (h.type === "badge") return t("{name}: Erfolg „{badge}“", { name: h.nick, badge: t(badges.get(h.badge).name) }) + (h.more ? " " + t("und {n} weitere", { n: h.more }) : "");
   if (h.type === "record") return t(RECORD[h.kind][0], { name: h.nick, n: h.kind === "rating" ? fmtRating(h.value) : h.value });
   if (h.type === "rank") return t("{name} steigt von Platz {a} auf {b}", { name: h.nick, a: h.from, b: h.to });
-  if (h.type === "upset") return t("Überraschung: {name} schlägt {other}", { name: h.nick, other: h.other });
+  if (h.type === "upset") return t("Starker Sieg: {name} gewinnt gegen {other}", { name: h.nick, other: h.other });
   if (h.type === "streak") return t("{name} hat jetzt {n} Siege in Folge", { name: h.nick, n: h.value });
   return t("Neu dabei: {name}", { name: h.nick });
 };
@@ -79,7 +79,7 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
         <div>
           <h2>{t("Aktuell")}</h2>
           <span className="head-note">{t("Was ist passiert?")}
-            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, Überraschungen (Sieg gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind; sehr schwere stehen als „Herausragend“ ganz oben, egal von wem.")}</InfoButton>
+            <InfoButton title={t("Aktuell")}>{t("Pro Tag die Höhepunkte: Rekorde, Aufsteiger in der Rangliste, starke Siege (gegen ein deutlich höheres Rating), Siegesserien und neue Spieler. Gezählt werden bestätigte Matches ohne Gäste, Rekorde und Serien nur aus Einzeln. Zuerst kommen du, dein Club und Leute in deiner Nähe (Rangliste, Gegner); von den anderen erscheinen Erfolge und Serien erst beim Aufklappen. Erfolge werden nur gezeigt, wenn sie selten sind; sehr schwere stehen als „Herausragend“ ganz oben, egal von wem.")}</InfoButton>
           </span>
         </div>
       </header>
