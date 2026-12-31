@@ -64,7 +64,7 @@ export const TUTORIAL_STEPS = [
   {
     id: "customize", icon: "customize", tab: "profil",
     title: "Passe die App an dich an",
-    body: "Im Menü ordnest du über „Leiste anpassen“ die Punkte; die obersten vier stehen unten in der Leiste. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.",
+    body: "Im Menü hältst du eine Kachel gedrückt und ziehst sie an ihren Platz; die oberste Reihe ist die Leiste unten. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.",
   },
   {
     id: "match-extras", icon: "extras", tab: "stats",

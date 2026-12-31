@@ -4933,7 +4933,12 @@ span.ws-b-av { cursor: default; }
 .all-tile.on { border-color: var(--accent); background: var(--felt-3); }
 .all-tile:hover { border-color: var(--accent-line); }
 .all-tile .app-drawer-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
-.all-arrange { flex: none; margin-top: 12px; padding: 10px 12px; border: 1.5px solid transparent; border-radius: 14px; background: var(--surface-btn); color: var(--ivory); font: inherit; font-size: calc(14px * var(--fs, 1)); cursor: pointer; }
+.all-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.all-bar .all-tile { font-size: calc(11.5px * var(--fs, 1)); padding-inline: 2px; width: 100%; }
+.all-fab { display: flex; }
+.all-tile { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.all-tile.dragging { background: var(--felt-3); box-shadow: 0 8px 22px #00000080; opacity: .92; }
+.all-tile.over { border-color: var(--accent); border-style: dashed; }
 @media (min-width: 900px) {
   .all-grid { grid-template-columns: 1fr 1fr; }
 }
