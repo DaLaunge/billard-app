@@ -47,11 +47,46 @@ const prepare = (matches, players, snapshots) => {
 };
 const endOfDay = (key) => new Date(key + "T23:59:59").getTime();
 
-const ORDER = { record: 0, rank: 1, upset: 2, streak: 3, debut: 4 };
+const ORDER = { record: 0, rank: 1, upset: 2, badge: 3, streak: 4, debut: 5 };
 
-export function computeNews({ matches, players, snapshots }) {
+/* Naehe (452.26, Nutzer: sonst wird es zu viel): 0 = ich, 1 = eigener Club, 2 = Leute in der Naehe (bis 3 Plaetze in der Rangliste
+   entfernt oder in den letzten 90 Tagen gegen mich gespielt), 3 = alle anderen. */
+export function circles({ me, matches, rangliste, clubNicks }) {
+  const mine = me.nickname;
+  const ranked = rangliste.filter((r) => r.discipline === "Gesamt" && !r.is_guest && !r.ruhend && r.aktiv !== false)
+    .sort((a, b) => Number(b.rating) - Number(a.rating)).map((r) => r.nickname);
+  const at = ranked.indexOf(mine);
+  const near = new Set(at < 0 ? [] : ranked.slice(Math.max(0, at - 3), at + 4));
+  const from = Date.now() - 90 * DAY;
+  newsMatches(matches).forEach((m) => {
+    if (new Date(m.played_at).getTime() < from) return;
+    const names = sides(m).flat().map((p) => p.nickname);
+    if (names.includes(mine)) names.forEach((n) => near.add(n));
+  });
+  return (nick) => (nick === mine ? 0 : clubNicks.has(nick) ? 1 : near.has(nick) ? 2 : 3);
+}
+
+// Nur die besonderen Erfolge: hoechstens ein Viertel der Spieler (mindestens 3) hat sie. Je Person und Tag der seltenste, der Rest als Zahl.
+const badgeHits = ({ awards, holders, nickById, known }) => {
+  const limit = Math.max(3, Math.ceil(nickById.size * 0.25));
+  const map = new Map();
+  awards.forEach((a) => {
+    const nick = nickById.get(a.player_id);
+    if (!nick || !a.awarded_at || !known.has(a.badge_key) || (holders.get(a.badge_key) || 1) > limit) return;
+    const key = dayKey(a.awarded_at), id = key + "|" + nick;
+    const cur = map.get(id);
+    const hit = { type: "badge", nick, key, badge: a.badge_key, holders: holders.get(a.badge_key) || 1, more: cur ? cur.more + 1 : 0 };
+    map.set(id, !cur || hit.holders < cur.holders ? hit : { ...cur, more: cur.more + 1 });
+  });
+  return [...map.values()];
+};
+
+export function computeNews({ matches, players, snapshots, awards = [], holders = new Map(), known = new Set(), circle = () => 3 }) {
   const { list, snaps, lastPlayed } = prepare(matches, players, snapshots);
   if (!list.length) return [];
+  const nickById = new Map(players.filter((p) => !p.is_guest).map((p) => [p.id, p.nickname]));
+  const badges = badgeHits({ awards, holders, nickById, known });
+  const newDay = (key) => ({ key, matches: [], hits: [], perPlayer: new Map(), records: {}, hot: new Map(), upset: null });
   const first = new Date(list[0].played_at).getTime();
   const streak = new Map();
   const seen = new Set();
@@ -59,7 +94,7 @@ export function computeNews({ matches, players, snapshots }) {
   const days = new Map();
   list.forEach((m) => {
     const key = dayKey(m.played_at);
-    if (!days.has(key)) days.set(key, { key, matches: [], hits: [], perPlayer: new Map(), records: {}, hot: new Map(), upset: null });
+    if (!days.has(key)) days.set(key, newDay(key));
     const d = days.get(key);
     d.matches.push(m);
     const settled = new Date(m.played_at).getTime() - first > 14 * DAY; // am Anfang waere alles "neu" und "Rekord"
@@ -103,6 +138,9 @@ export function computeNews({ matches, players, snapshots }) {
       peak = r; peakNick = n;
     });
   });
+  badges.forEach((h) => { if (!days.has(h.key)) days.set(h.key, newDay(h.key)); days.get(h.key).hits.push(h); });
+  const closeness = (h) => Math.min(circle(h.nick), h.other ? circle(h.other) : 3);
+  const matchCircle = (m) => Math.min(...sides(m).flat().map((p) => circle(p.nickname)));
   return [...days.values()].sort((x, y) => (x.key < y.key ? 1 : -1)).map((d) => {
     const before = snapAt(snaps, d.key, false), after = snapAt(snaps, d.key, true);
     const rises = [];
@@ -114,8 +152,10 @@ export function computeNews({ matches, players, snapshots }) {
     }
     const hits = [...Object.values(d.records), ...rises.slice(0, 3), ...(d.upset ? [d.upset] : []),
       ...[...d.hot.entries()].filter(([n]) => d.records.streak?.nick !== n).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([nick, value]) => ({ type: "streak", nick, value })),
-      ...d.hits].sort((x, y) => ORDER[x.type] - ORDER[y.type]);
-    return { key: d.key, matches: [...d.matches].reverse(), hits };
+      ...d.hits].map((h) => ({ ...h, circle: closeness(h) })).sort((x, y) => x.circle - y.circle || ORDER[x.type] - ORDER[y.type]);
+    // Zugeklappt: mein Kreis; von allen anderen nur, was fuer die ganze Gruppe zaehlt
+    const top = hits.filter((h) => h.circle < 3 || ["record", "rank", "upset", "debut"].includes(h.type));
+    return { key: d.key, matches: [...d.matches].reverse().sort((x, y) => matchCircle(x) - matchCircle(y)), hits, top };
   });
 }
 
