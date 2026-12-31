@@ -16,7 +16,6 @@ import { useClubData, reloadClubs } from "../lib/clubStore";
 import { useChapters, ChapterBar } from "../lib/useChapters";
 import { useCardLayout } from "../lib/useCardLayout";
 import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
-import ImprintFooter from "./widgets/ImprintFooter";
 import AdminLocations from "./widgets/AdminLocations";
 import AdminMatchEditor from "./widgets/AdminMatchEditor";
 import AdminFold from "./widgets/AdminFold";
@@ -32,7 +31,7 @@ const ADMIN_CHAP = {
   statistikErfolge: "system", funktionen: "system", smtp: "system", diagnose: "system",
 };
 
-export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout, embedded = false }) {
+export default function AdminScreen({ allPending, players, onConfirm, me, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
   const clubData = useClubData();
   const locData = useLocations();
   // Kapitel der Verwaltung (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
@@ -388,12 +387,7 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
   };
 
   return (
-    <div className={embedded ? "admin-embed" : "screen"}>
-      {!embedded && (
-        <header className="screen-head">
-          <h2>{t("Verwaltung")}</h2>
-        </header>
-      )}
+    <div className="admin-embed">
 
       <ChapterBar c={adminChap} label={t("Kapitel")} />
       <div className="admin-grid">
@@ -764,8 +758,6 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
       </section></CardItem>
       </SortableCards>
       </div>
-
-      {!embedded && <ImprintFooter />}
     </div>
   );
 }
