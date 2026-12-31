@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { fmtRating, hashColor, initials } from "../lib/format";
 import Ball from "./Ball";
+import Emoji from "./Emoji";
+import PodFig from "./widgets/PodFig";
 
 const ORDER = ["Gesamt", "Einzel", "Doppel", "8 Ball", "9 Ball", "10 Ball", "14/1 Endlos", "Heyball", "One Pocket"];
 const CACHE = "splashChampions";
@@ -63,14 +66,14 @@ function launch(body, w, h, onField, i, n) {
   body.phase = rnd(0, 6.3); body.wobble = rnd(0.4, 0.9); body.tilt = rnd(-4, 4);
 }
 
-/* Die Karten treiben durch das Feld. Wer draussen ist, macht der naechsten Kategorie Platz. Ein Tipp stoesst sie weg. */
-function Flight({ rows, avatarOf }) {
+/* Folie "Rekorde": die Karten treiben durch das Feld. Wer draussen ist, macht der naechsten Kategorie Platz. */
+function Flight({ rows, avatarOf, paused }) {
   const field = useRef(null);
   const bodies = useRef([]);
   const next = useRef(0);
   const [slots, setSlots] = useState([]);   // je Flugkoerper der Index der gezeigten Kategorie
-  const [ripples, setRipples] = useState([]);
 
+  const hold = useRef(paused); hold.current = paused;
   useEffect(() => {
     const box = field.current;
     const n = Math.min(rows.length, Math.max(6, Math.min(8, Math.round((box.clientWidth * box.clientHeight) / 75000))));
@@ -84,6 +87,7 @@ function Flight({ rows, avatarOf }) {
     let raf = 0, last = performance.now();
     const step = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (hold.current) { raf = requestAnimationFrame(step); return; }
       const w = field.current.clientWidth, h = field.current.clientHeight;
       const list = bodies.current;
       const gone = [];
@@ -138,41 +142,71 @@ function Flight({ rows, avatarOf }) {
     return () => cancelAnimationFrame(raf);
   }, [slots.length, rows]);
 
-  const kick = (e) => {
-    const r = field.current.getBoundingClientRect();
-    const px = e.clientX - r.left, py = e.clientY - r.top;
-    bodies.current.forEach((a) => {
-      if (!a?.el || a.x === undefined) return;
-      const dx = a.x + a.w / 2 - px, dy = a.y + a.h / 2 - py, d = Math.hypot(dx, dy) || 1;
-      const power = 420 / (1 + d / 160);
-      a.vx += dx / d * power; a.vy += dy / d * power;
-      // auch die Reisebahn dreht sich vom Tipp weg
-      const s = Math.hypot(a.cx, a.cy);
-      a.cx = dx / d * s; a.cy = dy / d * s;
-    });
-    setRipples((cur) => [...cur.slice(-3), { id: e.timeStamp, x: px, y: py }]);
-  };
-
   return (
-    <div className="splash-field" ref={field} onPointerDown={kick}>
+    <div className="splash-field" ref={field}>
       {slots.map((k, i) => rows[k] && (
         <div key={i} className="splash-card" ref={(el) => { bodies.current[i] = bodies.current[i] || {}; bodies.current[i].el = el; }}>
           <Champion row={rows[k]} avatarOf={avatarOf} />
         </div>
       ))}
-      {ripples.map((r) => <span key={r.id} className="splash-ripple" style={{ left: r.x, top: r.y }} />)}
     </div>
   );
 }
 
-/* Startbild fuer alle (452.6, Nutzer): die Ersten aller Bestenlisten aus public_champions(). Gemerkt vom letzten Mal, damit
-   sofort etwas zu sehen ist; ohne Daten (Migration fehlt, offline ohne Stand) verschwindet es von selbst. */
-export default function SplashScreen({ ready, userId, avatarOf, onDone }) {
+/* Zahl, die beim Erscheinen hochzaehlt */
+function CountUp({ to, format, still }) {
+  const [v, setV] = useState(still ? to : 0);
+  useEffect(() => {
+    if (still) { setV(to); return undefined; }
+    let raf = 0; const start = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / 1400);
+      setV(to * (1 - (1 - k) ** 3));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, still]);
+  return format(v);
+}
+
+/* Grosse Kugel mit Name, fuer die Folien mit EINER Person */
+function Star({ name, avatarOf }) {
+  const a = avatarOf?.(name) || { color: hashColor(name), badge: null, photo: null };
+  return (
+    <span className="story-star">
+      <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(name.replace("…", ""))} size={120} />
+      <b>{name}</b>
+    </span>
+  );
+}
+
+/* Folie "Du": der Abstand zum Podest (nur angemeldet), sonst die Einladung */
+function mineText(me, third, first) {
+  if (!me) return { head: t("Spiel dein erstes Match"), sub: t("Dann stehst du in der Rangliste.") };
+  if (me.place === 1) return { head: t("Du führst!"), sub: t("Verteidige deinen Platz.") };
+  if (me.place <= 3) return { head: t("Du bist auf Platz {n}", { n: me.place }), sub: t("Noch {x} Punkte bis Platz 1.", { x: fmtRating(Math.max(0, first - me.rating)) }) };
+  return { head: t("Du bist auf Platz {n}", { n: me.place }), sub: t("Noch {x} Punkte bis Platz 3.", { x: fmtRating(Math.max(0, third - me.rating)) }) };
+}
+
+const DURATION = { hook: 4500, podium: 5000, climber: 4000, records: 7000 };   // ms je Folie; die letzte bleibt stehen
+
+/* Startbild fuer alle als Story (452.11, Nutzer: "wie bei Instagram"). Daten: public_champions() fuer alle, das Podest
+   angemeldet aus der geladenen Rangliste (volle Namen), ohne Konto aus public_ranking(). Tipp rechts weiter, links zurueck,
+   gedrueckt halten pausiert, nach unten wischen oder X schliesst. Ohne Daten verschwindet sie von selbst. */
+export default function SplashScreen({ ready, userId, avatarOf, standings, onDone, onJoin, onLook }) {
   const [rows, setRows] = useState(() => {
     try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); return c?.rows?.length ? c : null; } catch { return null; }
   });
+  const [anonTop, setAnonTop] = useState(null);
+  const [waited, setWaited] = useState(false);
   const [still] = useState(() => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
   const done = useRef(onDone); done.current = onDone;
+  const press = useRef(null);
+  const fill = useRef(null);
+  const elapsed = useRef(0);
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -188,23 +222,156 @@ export default function SplashScreen({ ready, userId, avatarOf, onDone }) {
       try { localStorage.setItem(CACHE, JSON.stringify(next)); } catch { /* ignore */ }
       setRows(next);
     });
-    return () => { alive = false; };
+    if (!userId) {
+      supabase.rpc("public_ranking").then(({ data, error }) => {
+        if (alive) setAnonTop(error || !data ? [] : data.filter((r) => r.ansicht === "gesamt").slice(0, 3));
+      });
+    }
+    // nicht ewig auf die Rangliste warten (z. B. Konto ohne Spielerprofil)
+    const timer = setTimeout(() => { if (alive) setWaited(true); }, 4000);
+    return () => { alive = false; clearTimeout(timer); };
   }, [ready, userId]);
 
   // Gemerkte volle Namen gehoeren nur der Person, die sie laden durfte
   const list = ready && rows && rows.uid === userId ? rows.rows : null;
-  return (
-    <div className="splash" role="dialog" aria-label={t("Die Besten")}>
-      <div className="splash-head"><b>Break &amp; Rank</b><span>{t("Holst du dir ihren Platz?")}</span></div>
-      {!list ? <div className="splash-field" />
-        : still ? (
-          <div className="splash-field still">
-            {list.map((r) => <div key={r.kategorie + r.disziplin} className="splash-card"><Champion row={r} avatarOf={avatarOf} /></div>)}
-          </div>
-        ) : <Flight rows={list} avatarOf={avatarOf} />}
-      <div className="splash-foot">
-        <button type="button" className="btn primary" onClick={onDone}>{t("Los geht's")}</button>
+  const top = userId ? standings?.top ?? null : anonTop;
+  const loaded = !!list && (top !== null || waited);
+
+  // Die Folien stehen fest, sobald die Daten da sind: spaetere Aenderungen duerfen nichts verschieben
+  const fixed = useRef(null);
+  if (loaded && !fixed.current) {
+    const leader = list.find((r) => r.kategorie === "rating" && r.disziplin === "Gesamt");
+    const climber = list.find((r) => r.kategorie === "gewinn30");
+    const records = list.filter((r) => r !== leader && r !== climber);
+    fixed.current = {
+      leader, climber, records, top: top || [], me: standings?.me ?? null,
+      slides: [leader && "hook", top?.length === 3 && "podium", climber && "climber", records.length && "records", "you"].filter(Boolean),
+    };
+  }
+  const data = fixed.current;
+  const count = data?.slides.length || 0;
+  const slide = data?.slides[at];
+  const next = () => setAt((i) => Math.min(count - 1, i + 1));
+  const prev = () => setAt((i) => Math.max(0, i - 1));
+
+  // Fortschrittsbalken; bei "Bewegung reduzieren" wird nicht von selbst weitergeblaettert
+  useEffect(() => { elapsed.current = 0; }, [at]);
+  useEffect(() => {
+    if (!slide || !DURATION[slide] || still || paused) return undefined;
+    let raf = 0, last = performance.now();
+    const step = (now) => {
+      elapsed.current += Math.min(100, now - last); last = now;
+      const k = elapsed.current / DURATION[slide];
+      if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, k)})`;
+      if (k >= 1) { next(); return; }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [slide, paused, still, count]);
+
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === "Escape") done.current();
+      else if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") prev();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [count]);
+
+  const down = (e) => {
+    if (e.target.closest("button")) return;
+    press.current = { x: e.clientX, y: e.clientY, at: e.timeStamp };
+    setPaused(true);
+  };
+  const up = (e) => {
+    const p = press.current; press.current = null;
+    if (!p) return;
+    setPaused(false);
+    if (e.type === "pointercancel") return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (dy > 80 && dy > Math.abs(dx)) { done.current(); return; }
+    if (Math.abs(dx) > 50) { if (dx < 0) next(); else prev(); return; }
+    if (e.timeStamp - p.at > 300 || Math.abs(dy) > 20) return;   // gehalten: nur pausiert
+    if (e.clientX < window.innerWidth / 3) prev(); else next();
+  };
+
+  const ball = (name, size) => {
+    const a = avatarOf?.(name) || { color: hashColor(name), badge: null, photo: null };
+    return <Ball color={a.color} badge={a.badge} photo={a.photo} label={initials(name.replace("…", ""))} size={size} />;
+  };
+
+  let body = null;
+  if (slide === "hook") {
+    body = (<>
+      <h2>{t("Wer ist gerade die Nummer 1?")}</h2>
+      <div className="story-reveal">
+        <Star name={data.leader.name} avatarOf={avatarOf} />
+        <strong>{fmtRating(data.leader.wert)}</strong>
+        <small>{t("Rating")} · {t("Alle Disziplinen§Splash")}</small>
       </div>
+    </>);
+  } else if (slide === "podium") {
+    body = (<>
+      <h2>{t("Das Podest")}</h2>
+      <div className="lb-podium story-podium">
+        {[1, 0, 2].map((i) => {
+          const r = data.top[i];
+          const color = avatarOf?.(r.name)?.color || hashColor(r.name);
+          return (
+            <div key={i} className={"lb-pod lb-pod-" + (i + 1)}>
+              <PodFig animate={!still && !paused} color={color} big={i === 0} head={ball(r.name, i === 0 ? 64 : 50)} />
+              <span className="lb-pod-step"><Emoji e={["🥇", "🥈", "🥉"][i]} /><span className="lb-pod-name">{r.name}</span><span className="lb-pod-val">{fmtRating(r.rating)}</span></span>
+            </div>
+          );
+        })}
+      </div>
+    </>);
+  } else if (slide === "climber") {
+    body = (<>
+      <h2>{t("Größter Aufstieg")}</h2>
+      <Star name={data.climber.name} avatarOf={avatarOf} />
+      <strong><CountUp to={Number(data.climber.wert)} still={still} format={(v) => "+" + fmtRating(v)} /></strong>
+      <small>{t("in 30 Tagen")}</small>
+    </>);
+  } else if (slide === "records") {
+    body = (<>
+      <h2>{t("Die Rekorde")}</h2>
+      {still ? (
+        <div className="splash-field still">
+          {data.records.map((r) => <div key={r.kategorie + r.disziplin} className="splash-card"><Champion row={r} avatarOf={avatarOf} /></div>)}
+        </div>
+      ) : <Flight rows={data.records} avatarOf={avatarOf} paused={paused} />}
+    </>);
+  } else if (slide === "you") {
+    const m = userId ? mineText(data.me, data.top[2]?.rating, data.top[0]?.rating) : null;
+    body = (<>
+      <h2>{m ? m.head : t("Holst du dir ihren Platz?")}</h2>
+      <p>{m ? m.sub : t("Spiel mit, sammle Punkte und steig auf.")}</p>
+      <div className="story-actions">
+        {userId
+          ? <button type="button" className="btn primary" onClick={onDone}>{t("Los geht's")}</button>
+          : (<>
+            <button type="button" className="btn primary" onClick={onJoin}>{t("Mitmachen")}</button>
+            <button type="button" className="btn ghost" onClick={onLook}>{t("Nur umschauen")}</button>
+          </>)}
+      </div>
+    </>);
+  }
+
+  return (
+    <div className="splash" role="dialog" aria-label={t("Die Besten")} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
+      <div className="story-bars" aria-hidden="true">
+        {data?.slides.map((s, i) => (
+          <span key={s}><i key={i === at ? "now" : "idle"} ref={i === at ? fill : null} style={{ transform: `scaleX(${i < at || (i === at && (still || !DURATION[s])) ? 1 : 0})` }} /></span>
+        ))}
+      </div>
+      <div className="splash-head">
+        <b>Break &amp; Rank</b>
+        <button type="button" className="story-close" onClick={onDone} aria-label={t("Schließen")} title={t("Schließen")}><X size={22} /></button>
+      </div>
+      <div className={"story-slide story-" + slide} key={slide || "load"}>{body}</div>
     </div>
   );
 }
