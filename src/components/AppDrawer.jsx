@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { FEATURE_BY_ID, GROUPS } from "../lib/features";
-import { Plus, X, ChevronDown, RefreshCw, Check } from "lucide-react";
+import { FEATURE_BY_ID, GROUPS, matchesQuery } from "../lib/features";
+import { useWideScreen } from "../lib/useWideScreen";
+import { Plus, X, ChevronDown, RefreshCw, Check, Search } from "lucide-react";
 import { DndContext, closestCenter, MouseSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -10,10 +11,18 @@ import { initials } from "../lib/format";
 import { t } from "../lib/i18n";
 import { APP_VERSION } from "../lib/constants";
 
-/* Menue-Drawer am Handy, feste Seitenleiste am PC (ab 900px, siehe .app-drawer
-   in App.css). Alle Farben nur ueber die Theme-Variablen, damit Farbdesigns
-   und eigener Akzent unveraendert greifen. Die vier Hauptpunkte stehen hier
-   noch einmal, damit Seitenleiste und Leiste unten dieselben Ziele haben. */
+/* Seite "Alles" (452.18, Nutzer: skalierbar): am Handy eine Vollbild-Seite mit Suche und Kacheln nach Gruppen (lib/features.js), "Leiste anpassen"
+   zeigt die ziehbare Liste. Am PC (ab 900px, siehe .app-drawer in App.css) bleibt die feste Seitenleiste mit der Liste, plus Suchfeld.
+   Alle Farben nur ueber die Theme-Variablen, damit Farbdesigns und eigener Akzent unveraendert greifen. */
+function Tile({ e, onClick, expanded }) {
+  const Icon = e.icon;
+  return (
+    <button type="button" data-tour={e.tour} className={"all-tile" + (e.on || expanded ? " on" : "")} onClick={onClick} aria-expanded={expanded}>
+      <Icon size={24} /><span>{t(e.label)}</span>
+      {e.badge ? <em className="app-drawer-badge">{e.badge}</em> : null}
+    </button>
+  );
+}
 function Row({ e, pinned, slot, go, tourOpen, onToggleTour, onTutorial }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: e.id });
   const style = { transform: CSS.Translate.toString(transform), transition, opacity: isDragging ? 0.7 : 1, touchAction: "manipulation", zIndex: isDragging ? 3 : undefined };
@@ -64,6 +73,12 @@ export default function AppDrawer({
     if (res !== "found") updTimer.current = setTimeout(() => setUpdState("idle"), 7000);
   };
   const go = (fn) => () => { onClose(); fn(); };
+  const wide = useWideScreen();
+  const [query, setQuery] = useState("");
+  const [arrange, setArrange] = useState(false); // Handy: Liste zum Anpassen der Leiste statt Kacheln
+  const asideRef = useRef(null);
+  useEffect(() => { if (asideRef.current) asideRef.current.scrollTop = 0; }, [arrange]);
+  useEffect(() => { if (!open) { setQuery(""); setArrange(false); setTourOpen(false); } }, [open]);
   const sensors = useSensors(
     // Maus: sofort ab 6 px Bewegung (ein Klick bleibt ein Klick). Die frueheren 250 ms Halten galten auch fuer die Maus - wer gleich zog,
     // brach die Aktivierung ab, und das Verschieben "ging nicht mehr". Touch behaelt das Halten (sonst waere Scrollen unmoeglich).
@@ -110,10 +125,35 @@ export default function AppDrawer({
     );
   });
   if (otherList.length === 0) drawerItems.push(<p key="none" className="app-drawer-hint">{t("Alles ist an der Leiste angeheftet.")}</p>);
+  // Suche: Name in beiden Sprachen + Suchwoerter; im neuen Layout findet "Ich" auch die Kapitel Zahlen und Erfolge
+  const searching = query.trim() !== "";
+  const textsOf = (id) => {
+    const f = FEATURE_BY_ID[id];
+    const chapters = grouped && id === "profil" ? ["achievements", "mystats"].map((c) => textsOf(c)) : [];
+    return [f.label, f.newLabel || "", t(f.label), f.keywords, ...chapters].join(" ");
+  };
+  const found = searching ? entries.filter((e) => matchesQuery(query, textsOf(e.id), t(e.label))) : entries;
+  const steps = TUTORIAL_STEPS.filter((st) => st.id !== "welcome");
+  const foundSteps = searching ? steps.filter((st) => matchesQuery(query, st.title, t(st.title))) : [];
+  const newMatch = { id: "match", icon: Plus, label: "Neues Match", run: onNewMatch };
+  const newMatchFound = searching && matchesQuery(query, "Neues Match new match eintragen", t("Neues Match"));
+  const firstHit = () => {
+    const e = newMatchFound ? newMatch : found[0];
+    if (e) go(e.id === "tutorial" ? () => onTutorial(null) : e.run)();
+    else if (foundSteps[0]) go(() => onTutorial(foundSteps[0].id))();
+  };
+  const tile = (e) => (e.id === "tutorial"
+    ? <Tile key={e.id} e={e} expanded={tourOpen} onClick={() => setTourOpen((v) => !v)} />
+    : <Tile key={e.id} e={e} onClick={go(e.run)} />);
+  const stepButton = (st) => <button key={st.id} type="button" className="app-drawer-item" onClick={go(() => onTutorial(st.id))}><span>{t(st.title)}</span></button>;
+  const showTiles = searching || (!wide && !arrange);
+  const sections = searching
+    ? [{ key: "hits", label: null, list: newMatchFound ? [newMatch, ...found] : found }]
+    : GROUPS.map((g) => ({ key: g.key, label: g.label, list: [...(g.key === "play" ? [newMatch] : []), ...entries.filter((e) => groupOf(e.id) === g.key)] })).filter((g) => g.list.length);
   return (
     <>
       {open && <div className="app-drawer-scrim" onClick={onClose} aria-hidden="true" />}
-      <aside data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
+      <aside ref={asideRef} data-tour="burger" className={"app-drawer" + (open ? " open" : "")} aria-label={t("Menü")} aria-hidden={!open ? undefined : false}>
         <div className="app-drawer-top">
           {/* Avatar + Name sind der erste Einstieg ins eigene Profil (Nutzer 2026-11-13) */}
           <button type="button" className="app-drawer-me" onClick={go(onOpenProfile)} aria-label={t("Mein Profil")} title={t("Mein Profil")}>
@@ -125,6 +165,34 @@ export default function AppDrawer({
           </button>
           <button className="app-drawer-close" onClick={onClose} aria-label={t("Schließen")}><X size={18} /></button>
         </div>
+        <label className="all-search">
+          <Search size={17} aria-hidden="true" />
+          <input type="search" value={query} onChange={(ev) => setQuery(ev.target.value)} onKeyDown={(ev) => { if (ev.key === "Enter") { ev.preventDefault(); ev.currentTarget.blur(); firstHit(); } }}
+            placeholder={t("Suchen …")} aria-label={t("Funktion suchen")} autoComplete="off" enterKeyHint="go" />
+        </label>
+        {showTiles ? (
+          <div className="all-groups">
+            {sections.map((g) => (
+              <section key={g.key}>
+                {g.label && <div className="app-drawer-label">{t(g.label + "§Menü")}</div>}
+                <div className="all-grid">{g.list.map(tile)}</div>
+                {!searching && tourOpen && g.list.some((e) => e.id === "tutorial") && (
+                  <div className="app-drawer-sub">
+                    <button type="button" className="app-drawer-item" onClick={go(() => onTutorial(null))}><span>{t("Ganze Tour")}</span></button>
+                    {steps.map(stepButton)}
+                  </div>
+                )}
+              </section>
+            ))}
+            {foundSteps.length > 0 && (
+              <section>
+                <div className="app-drawer-label">{t("Tutorial")}</div>
+                <div className="app-drawer-sub">{foundSteps.map(stepButton)}</div>
+              </section>
+            )}
+            {searching && !sections[0].list.length && !foundSteps.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
+          </div>
+        ) : (<>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={shownIds} strategy={verticalListSortingStrategy}>
             {/* EIN Behaelter fuer beide Gruppen und jede Zeile mit stabilem key (418.0): zieht man einen Punkt zwischen "Menueleiste" und
@@ -136,6 +204,12 @@ export default function AppDrawer({
           </SortableContext>
         </DndContext>
         <p className="app-drawer-hint">{t("Zum Verschieben ziehen (am Handy gedrückt halten). Die obersten vier Punkte stehen unten in der Leiste.")}</p>
+        </>)}
+        {!wide && !searching && (
+          <button type="button" className="all-arrange" aria-pressed={arrange} onClick={() => setArrange((v) => !v)}>
+            {arrange ? t("Fertig") : t("Leiste anpassen")}
+          </button>
+        )}
         <button type="button" className={"app-drawer-update " + updState} data-tour="update-btn"
           disabled={updState === "checking" || updState === "found"} onClick={runUpdateCheck}>
           {updState === "found" || updState === "current" ? <Check size={18} /> : <RefreshCw size={17} className={updState === "checking" ? "spin" : ""} />}

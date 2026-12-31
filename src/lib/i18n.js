@@ -1877,7 +1877,7 @@ const TRANSLATIONS = {
     "Freunde per Code ins Spiel holen": "Bring friends in with a code",
     "Kugelfarbe, Foto und Design": "Ball colour, photo and design",
     "Deine Visitenkarte: Kugel, Name, Motto und Rating. Mit „So sehen dich andere“ prüfst du dein Profil aus Sicht der anderen, über „Einladen“ holst du Freunde ins Spiel. Zahlen und Erfolge haben eigene Seiten im Menü.": "Your business card: ball, name, motto and rating. \"How others see you\" shows your profile from their side, \"Invite\" brings friends in. Stats and achievements have their own pages in the menu.",
-    "Im Menü ziehst du Punkte in die gewünschte Reihenfolge und heftest sie mit der Nadel an die Leiste unten. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.": "In the menu you drag items into your preferred order and pin them to the bar at the bottom. Under \"Settings\" you pick colours and design and, for example, keep filters always open.",
+    "Im Menü ordnest du über „Leiste anpassen“ die Punkte; die obersten vier stehen unten in der Leiste. Unter „Einstellungen“ wählst du Farben und Design und stellst z. B. ein, dass Filter immer offen sind.": "In the menu, “Customize bar” lets you order the entries; the top four sit in the bar at the bottom. Under \"Settings\" you pick colours and design and, for example, keep filters always open.",
     "Deine Identität": "Your identity",
     "Alle Einstellungen zurücksetzen? Kugelfarbe, Design, Schriftgröße, Startseite, Karten, Menü und Leiste gehen auf den Standard zurück.": "Reset all settings? Ball color, design, font size, start page, cards, menu and bar go back to the defaults.",
     "Alle Einstellungen zurücksetzen": "Reset all settings",
@@ -1901,7 +1901,7 @@ const TRANSLATIONS = {
     "Bereich": "Section",
     "Ganze Tour": "Full tour",
     "Das Menü": "The menu",
-    "Hier wechselst du den Bereich, schlägst Regeln nach und startest dieses Tutorial – ganz oder nur einzelne Schritte. Am PC steht das Menü dauerhaft links.": "Switch sections, look up rules and start this tutorial here - the full tour or single steps. On a computer the menu stays on the left.",
+    "Hier findest du alle Funktionen, auch über die Suche, und startest dieses Tutorial – ganz oder nur einzelne Schritte. Am PC steht das Menü dauerhaft links.": "Find every feature here, also via search, and start this tutorial – all of it or single steps. On a PC the menu stays on the left.",
     "Hier hältst du eure Billard-Matches fest, siehst dein Rating und misst dich mit dem Club. Die kurze Tour zeigt dir das Wichtigste. Du findest sie jederzeit wieder im Menü unter „Tutorial“ – dort kannst du auch einzelne Schritte gezielt ansehen.": "Record your billiards matches here, see your rating and measure yourself against the club. This short tour shows the essentials. You can find it again any time in the menu under \"Tutorial\" - where you can also watch single steps.",
     "Menü": "Menu",
     "Farbdesign": "Colour theme",
@@ -2408,6 +2408,10 @@ const TRANSLATIONS = {
     "Start-Story": "Start story",
     "An: alle sehen beim Start die Story, auch Besucher ohne Konto. Aus: niemand sieht ein Startbild. Angemeldete sehen sie höchstens einmal am Tag.": "On: everyone sees the story at start, including visitors without an account. Off: nobody sees a start screen. Signed-in players see it at most once a day.",
     "Story jetzt ansehen": "View story now",
+    "Meins§Menü": "Mine",
+    "Suchen …": "Search …",
+    "Funktion suchen": "Search features",
+    "Leiste anpassen": "Customize bar",
   },
 };
 export function setLangGlobal(l) {
