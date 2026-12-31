@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.31", icon: "👤", popup: false,
+    items: ["In „Aktuell“ führt ein Tipp auf eine Person zu ihrem Profil – dort kannst du ein Match starten oder sie herausfordern."],
+    en: ["In “News”, tapping a person opens their profile – start a match or challenge them there."] },
   { version: "452.28", icon: "🎱", popup: false,
     items: ["„Aktuell“ zeigt je Tag nur einige Matches; ein Tipp führt zum Protokoll."],
     en: ["“News” shows just a few matches per day; tap one to open its protocol."] },

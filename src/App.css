@@ -4993,7 +4993,8 @@ span.ws-b-av { cursor: default; }
 .news-emoji { flex: none !important; width: 20px; font-size: 18px; line-height: 1; text-align: center; }
 .news-more { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 0 2px; background: none; border: 0; border-top: 1px solid var(--line); color: var(--accent); font: inherit; font-weight: 700; font-size: calc(13px * var(--fs, 1)); cursor: pointer; }
 .news-more .up { transform: rotate(180deg); }
-.news-match > svg { align-self: center; color: var(--accent); }
+.news-match > .news-proto { align-self: center; display: flex; padding: 4px; background: none; border: 0; color: var(--accent); cursor: pointer; }
+.news-name { padding: 2px 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
 .news-match { display: grid; grid-template-columns: 1fr auto 1fr auto; column-gap: 8px; width: 100%; padding: 7px 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ivory-dim); font: inherit; font-size: calc(13px * var(--fs, 1)); text-align: left; cursor: pointer; }
 .news-match > span:nth-of-type(2) { text-align: right; }
 .news-match > span.won { color: var(--ivory); font-weight: 700; }
