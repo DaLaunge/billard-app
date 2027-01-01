@@ -605,6 +605,7 @@ button.side-row-progress:hover .side-row-name { color: var(--accent); }
 .sp-pot:active { filter: brightness(0.94); }
 .sp-controls { display: flex; gap: 8px; }
 .sp-controls .btn { flex: 1; margin: 0; }
+.btn.discard-match { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; margin: 18px auto 0; }
 .btn.warn { color: #E8A0A0; border-color: #6E3535; }
 .btn.subtle { background: transparent; border: none; color: var(--ivory-dim); font-size: calc(12.5px * var(--fs, 1));
   padding: 6px; cursor: pointer; font-family: inherit; }
