@@ -13,5 +13,7 @@ export default function useAutoFlip(a, b, initial, enabled) {
     return () => clearInterval(id);
   }, [a, b, enabled, pinned]);
   const pick = (v) => { setPinned(true); setValue(v); };
-  return [value, pick];
+  // resume: wieder von selbst wechseln, obwohl schon einmal gewaehlt wurde (Schalter bei der Rangliste)
+  const resume = () => setPinned(false);
+  return [value, pick, pinned, resume];
 }

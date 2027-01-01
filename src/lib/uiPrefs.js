@@ -98,6 +98,14 @@ export function storeShowPodium(on) {
   try { localStorage.setItem("showPodium", on ? "1" : "0"); } catch { /* ignore */ }
 }
 
+/* Rating-Rangliste wechselt von selbst zwischen Rating und 30 Tagen: Standard AN */
+export function getRatingFlip() {
+  try { return localStorage.getItem("ratingFlip") !== "0"; } catch { return true; }
+}
+export function storeRatingFlip(on) {
+  try { localStorage.setItem("ratingFlip", on ? "1" : "0"); } catch { /* ignore */ }
+}
+
 /* Podest-Jubel in der Rangliste: Standard AN, nur ein ausdrueckliches Aus wird gespeichert */
 export function getPodiumAnim() {
   try { return localStorage.getItem("podiumAnim") !== "0"; } catch { return true; }
