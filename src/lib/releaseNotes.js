@@ -22,9 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "452.50", icon: "🎱", popup: false,
-    items: ["Anstoß im Match und bei Winner Stays: Bis ihr wählt, sind beide Queues ausgegraut. Tippt die Queue der Person an, die anstößt – danach gilt Wechsel- bzw. Winner-Break.", "Ein Tipp auf die Zahl zählt einen Punkt hoch (außer bei 14/1)."],
-    en: ["Break in a match and in Winner Stays: until you choose, both cues are greyed out. Tap the cue of whoever breaks – from then on alternate or winner break applies.", "Tap a score to add a point (except in 14.1)."] },
+  { version: "452.51", icon: "🎱", popup: false,
+    items: ["Anstoß: Wer das Match anlegt, stößt an. Solange es 0:0 steht, tippt ihr auf die Queue, um zu wechseln.", "Ein Tipp auf die Zahl zählt einen Punkt hoch (außer bei 14/1)."],
+    en: ["Break: whoever creates the match breaks. While it is 0–0, tap the cue to switch.", "Tap a score to add a point (except in 14.1)."] },
   { version: "452.43", icon: "↩️", popup: false,
     items: ["Der Pfeil oben links im Match verwirft nichts mehr: Er führt in die App, das Match läuft weiter. Zum Verwerfen gibt es ganz unten einen eigenen Knopf."],
     en: ["The arrow at the top left of a match no longer discards anything: it takes you to the app while the match keeps running. To discard a match, use the button at the very bottom."] },
