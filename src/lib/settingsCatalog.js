@@ -39,7 +39,7 @@ export const SETTING_ITEMS = [
   item("geraet", "Benachrichtigungen", "hinweise notifications"),
   item("geraet", "Push", "nachrichten notifications"),
   item("geraet", "Bestenlisten als Karten", "tabelle ansicht list cards", { only: "new" }),
-  item("geraet", "Rangliste wechselt von selbst (Rating / 30 Tage)", "karussell carousel wechsel rangliste rating 30 tage automatisch"),
+  item("geraet", "Rangliste schaltet von selbst durch", "karussell carousel story wechsel rangliste rating 30 tage siege automatisch"),
   item("geraet", "Stockerlplätze in den Statistiken anzeigen", "podest podium siegerpodest figuren"),
   item("geraet", "Figuren auf dem Podest bewegen", "animation tanzen podest podium bewegung"),
   item("geraet", "Menüleiste beim Scrollen ausblenden", "leiste tabbar hide"),

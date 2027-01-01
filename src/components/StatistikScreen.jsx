@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, Fragment, lazy, Suspense, useRef, useLayoutEffect } from "react";
 import useAutoFlip from "../lib/useAutoFlip";
 import useStatPrefs from "../lib/useStatPrefs";
 import StoryBar from "./widgets/StoryBar";
@@ -192,6 +192,21 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
       )}
     </>
   );
+}
+
+// Merkt sich waehrend des Durchschaltens die groesste Hoehe, damit die Seite darunter nicht springt
+function KeepHeight({ active, children, ...rest }) {
+  const ref = useRef(null);
+  const max = useRef(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.minHeight = "";
+    if (!active) { max.current = 0; return; }
+    max.current = Math.max(max.current, el.offsetHeight);
+    el.style.minHeight = max.current + "px";
+  });
+  return <div ref={ref} {...rest}>{children}</div>;
 }
 
 // Spielehistorie: war urspruenglich Teil dieser Seite, wanderte bei der
@@ -534,12 +549,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     rangliste.forEach((r) => { if (r.discipline === ratingDisc && baseByNick.has(r.nickname)) out.set(r.nickname, Math.round((r.rating - baseByNick.get(r.nickname)) * 10) / 10); });
     return out;
   }, [snapshots, players, rangliste, ratingDisc]);
-  // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
-  // bis jemand eine Spalte antippt (452.5, Nutzer).
   const [statPrefs, setStatPref] = useStatPrefs();
-  const [ratingSort, setRatingSort, flipPinned, resumeFlip, flipSince] = useAutoFlip("rating", "gain", getRatingView() || (readTabPref() === "aufsteiger" ? "gain" : "rating"), statPrefs.flip && gain30.size > 0);
-  // Ohne Wechsel bleibt der sichtbare Wert auch nach Neuladen stehen (454.2, Nutzer)
-  useEffect(() => { if (!statPrefs.flip) storeRatingView(ratingSort); }, [statPrefs.flip, ratingSort]);
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
@@ -577,28 +587,42 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const [filterOpen, setFilterOpen] = useState(null);
   const [barEl, setBarEl] = useState(null);
   // EINE Rangliste mit "Sortiert nach" (452.24, Nutzer: zu viele Tabs) statt der Kapitel Rating / Siege / Tempo. Was waehlbar ist,
-  // folgt den sichtbaren Katalog-Teilen; "gain" (30 Tage) steckt in ratingSort (wechselt von selbst, 452.5).
-  const [sortPick, setSortPick] = useState(() => {
-    try { const v = localStorage.getItem("statSort"); if (v) return v; } catch { /* ignore */ }
-    const old = readTabPref();
-    return old === "siege" || old === "tempo" ? old : "rating";
-  });
+  // folgt den sichtbaren Katalog-Teilen. Seit 454.4 (Nutzer) schaltet sie wie eine Story durch ALLE diese Statistiken.
   const boardParts = foldedDeck(cards.visibleOrder, LEADERBOARD_ID_LIST).parts;
   const sortOptions = [
     ["rating", "Rating", ["rangliste"]], ["gain", "30 Tage", ["rangliste"]], ["siege", "Siege", ["meisteSiege"]],
     ["quote", "Quote", ["besteSiegquote"]], ["streak", "Serie", ["aktuelleSerien"]], ["tempo", "Tempo", ["schnellstesTempo", "schnellste141"]],
   ].filter(([, , ids]) => ids.some((id) => boardParts.includes(id)));
-  const rankSort = sortOptions.some(([id]) => id === sortPick) ? sortPick : sortOptions[0]?.[0] || "rating";
-  const sortGroup = rankSort === "tempo" ? "tempo" : ["siege", "quote", "streak"].includes(rankSort) ? "siege" : "rangliste";
-  const sortValue = sortGroup === "rangliste" ? (ratingSort === "gain" ? "gain" : "rating") : rankSort;
-  const pickSort = (v) => {
-    const stored = v === "gain" ? "rating" : v;
-    // selbst gewaehlt = bleibt dauerhaft stehen: der Wechsel geht aus (wieder einschaltbar ueber das Pfeil-Symbol)
-    if (v === "rating" || v === "gain") { setRatingSort(v); storeRatingView(v); if (statPrefs.flip) setStatPref("flip", false); }
-    setSortPick(stored);
-    try { localStorage.setItem("statSort", stored); } catch { /* ignore */ }
+  // Durchgeschaltet wird nur, was auch etwas zu zeigen hat
+  const hasData = (id) => (id === "gain" ? gain30.size > 0 : id === "tempo" ? (globalDisc === "14/1 Endlos" ? topBallSpeed : topGameSpeed).length > 0
+    : id === "rating" ? rangliste.some((r) => r.discipline === ratingDisc && r.aktiv && !r.ruhend)
+    : Object.values(stats).some((p) => id !== "quote" || p.spiele >= 10));
+  const cycle = sortOptions.filter(([id]) => hasData(id));
+  const nextView = (cur) => {
+    const at = sortOptions.findIndex(([id]) => id === cur);
+    const after = [...sortOptions.slice(at + 1), ...sortOptions.slice(0, at + 1)].find(([id]) => hasData(id));
+    return after ? after[0] : cur;
   };
-  const siegeSort = sortGroup === "siege" ? rankSort : "siege";
+  const flip = useAutoFlip(nextView, () => {
+    const v = getRatingView();
+    if (v) return v;
+    try { const old = localStorage.getItem("statSort"); if (old) return old; } catch { /* ignore */ }
+    const tab = readTabPref();
+    return tab === "aufsteiger" ? "gain" : tab === "siege" || tab === "tempo" ? tab : "rating";
+  }, statPrefs.flip && cycle.length > 1);
+  const sortValue = sortOptions.some(([id]) => id === flip.value) ? flip.value : sortOptions[0]?.[0] || "rating";
+  const sortGroup = sortValue === "tempo" ? "tempo" : ["siege", "quote", "streak"].includes(sortValue) ? "siege" : "rangliste";
+  const ratingSort = sortValue === "gain" ? "gain" : "rating";
+  const flipRunning = statPrefs.flip && !flip.pinned && cycle.length > 1;
+  // Ohne Wechsel bleibt der sichtbare Wert auch nach Neuladen stehen (454.2, Nutzer)
+  useEffect(() => { if (!statPrefs.flip) storeRatingView(sortValue); }, [statPrefs.flip, sortValue]);
+  // selbst gewaehlt = bleibt dauerhaft stehen: der Wechsel geht aus (wieder einschaltbar ueber das Pfeil-Symbol)
+  const pickSort = (v) => {
+    flip.pick(v);
+    storeRatingView(v);
+    if (statPrefs.flip) setStatPref("flip", false);
+  };
+  const siegeSort = sortGroup === "siege" ? sortValue : "siege";
   // Bestenlisten als Karten oder Liste (448.2, nur neues Layout, global in den Einstellungen, Standard Karten)
   const [listView] = useState(() => (isNewLayout() ? getListView() : "table"));
   const siegeRows = useMemo(() => {
@@ -634,7 +658,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       sortId: ratingSort,
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Sortiere nach „30 Tage“, um die größten Aufsteiger zu sehen.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Sobald du selbst eine Sortierung wählst, bleibt sie stehen."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Sortiere nach „30 Tage“, um die größten Aufsteiger zu sehen.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste schaltet von selbst durch alle Statistiken. Sobald du selbst eine Sortierung wählst, bleibt sie stehen."),
     },
     meisteSiege: {
       id: "meisteSiege", tab: t("Siege"), title: t("Meiste Siege"), icon: <Trophy size={15} />,
@@ -719,7 +743,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const activeSeg = segments.some((x) => x.id === segPick) ? segPick : segments[0]?.id;
   const listSeg = activeSeg === "rangliste";
   // Der Jackpot ist ein Rating-Bonus: er steht nur ueber der Rangliste, solange nach Rating sortiert ist.
-  const segOf = (id) => (id === "fleissTopf" ? (sortGroup === "rangliste" ? "listen" : "jackpot") : segOfBase(id));
+  const segOf = (id) => (id === "fleissTopf" ? (sortGroup === "rangliste" || flipRunning ? "listen" : "jackpot") : segOfBase(id));
   // Highscore / Meine Umgebung (Nutzer-Wunsch 422.5: in die Filterleiste) sind nur dann bedienbar, wenn sie etwas aendern:
   // es muss eine Liste zu sehen sein, in der man selbst vorkommt und die laenger ist als die 5 Zeilen der Umgebung.
   const nearbyRelevant = (b) => { const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
@@ -757,32 +781,35 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     );
     const tab = {
       ...board, id: "liste",
-      // Die Ueberschrift nennt, was gerade zu sehen ist (454.3, Nutzer): "Rangliste – Rating / 30 Tage / Siege …"
-      title: `${t("Rangliste")} – ${t(sortOptions.find(([id]) => id === sortValue)?.[1] || "Rating")}`,
+      // Die Ueberschrift nennt, was gerade zu sehen ist, und ist zugleich die Auswahl (454.4, Nutzer: "Sortiert nach" war doppelt)
+      titleText: t("Rangliste"),
+      title: (
+        <span className="stat-title-sort">
+          {t("Rangliste")} –{" "}
+          <select value={sortValue} onChange={(e) => pickSort(e.target.value)} aria-label={t("Sortiert nach")}>
+            {sortOptions.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
+          </select>
+        </span>
+      ),
       render: () => (
         <>
           <div className="stat-sort-row">
-          {!!board.medals && (
             <div className="stat-toggles">
-              {sortGroup === "rangliste" && gain30.size > 0 && toggle(Repeat, statPrefs.flip,
-                () => { if (statPrefs.flip) setStatPref("flip", false); else { setStatPref("flip", true); resumeFlip(); } },
-                t("Wechsel Rating / 30 Tage ausschalten"), t("Wechsel Rating / 30 Tage einschalten"))}
+              {cycle.length > 1 && toggle(Repeat, statPrefs.flip && !flip.pinned,
+                () => { if (statPrefs.flip && !flip.pinned) setStatPref("flip", false); else { setStatPref("flip", true); flip.resume(); } },
+                t("Durchschalten ausschalten"), t("Durchschalten einschalten"))}
               {toggle(Trophy, statPrefs.podium, () => setStatPref("podium", !statPrefs.podium), t("Podest ausblenden"), t("Podest anzeigen"))}
               {statPrefs.podium && toggle(PersonStanding, statPrefs.anim, () => setStatPref("anim", !statPrefs.anim),
                 t("Podest-Animation ausschalten"), t("Podest-Animation einschalten"))}
             </div>
-          )}
-          <label className="stat-sort">
-            <span>{t("Sortiert nach")}</span>
-            <select value={sortValue} onChange={(e) => pickSort(e.target.value)}>
-              {sortOptions.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
-            </select>
-          </label>
           </div>
-          {(!chaptersMode || listSeg) && sortGroup === "rangliste" && statPrefs.flip && !flipPinned && gain30.size > 0 && (
-            <StoryBar steps={[{ id: "rating", label: t("Rating") }, { id: "gain", label: t("30 Tage") }]} active={ratingSort} since={flipSince} onPick={pickSort} />
+          {(!chaptersMode || listSeg) && flipRunning && (
+            <StoryBar steps={cycle.map(([id, label]) => ({ id, label: t(label) }))} active={sortValue} since={flip.since} onPick={pickSort} />
           )}
-          <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
+          {/* Hoehe halten, damit die Seite beim Durchschalten nicht springt; "Mehr anzeigen" haelt an */}
+          <KeepHeight active={flipRunning} onClickCapture={(e) => { if (e.target.closest(".more-btn")) flip.hold(); }}>
+            <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
+          </KeepHeight>
         </>
       ),
     };
