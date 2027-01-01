@@ -262,7 +262,7 @@ const TRANSLATIONS = {
     "Spieler oder Club suchen …": "Search player or club …",
     "Leeren": "Clear",
     "Nichts gefunden.": "Nothing found.",
-    "Standardmäßig siehst du dich und deine direkten Nachbarn. Über „Auswahl“ (oder die Spieler-Pille oben) wählst du Clubs oder einzelne Spieler – bis zu 6 erscheinen im Graphen. Die Auswahl gilt auch für die Bestenlisten und bleibt gespeichert. Zeitraum oben umschaltbar, zum Ablesen über den Graphen ziehen.": "By default you see yourself and your direct neighbors. Use “Pick” (or the player pill at the top) to choose clubs or individual players – up to 6 appear in the chart. The selection also applies to the leaderboards and is saved. Switch the time range at the top, drag across the chart to read values.",
+  "Standardmäßig siehst du dich und deine direkten Nachbarn. Über „Spieler“ kommen weitere dazu, ein Tipp auf einen Spieler entfernt ihn – bis zu 10 erscheinen im Graphen. Die Auswahl bleibt gespeichert. Zeitraum oben umschaltbar, zum Ablesen über den Graphen ziehen.": "By default you see yourself and your direct neighbors. “Player” adds more, tapping a player removes them – up to 10 appear in the chart. Your selection is saved. Switch the time range above, drag across the chart to read values.",
     "Spieler auswählen": "Choose players",
     "Auswahl": "Pick",
     "Diese App wird als Vereinsprojekt betrieben. Mit der Nutzung erklärst du dich mit den folgenden Bedingungen einverstanden.": "This app is run as a club project. By using it, you agree to the following terms.",
