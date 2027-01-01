@@ -27,7 +27,7 @@ export function allowedNicks(pf, d, players) {
 }
 
 export default function StatFilterPills({ disc, disciplines, onDisc, mode, onMode, pf, onPf, nearby, onNearby, open, onOpen,
-  me, players, matches, colorOf, badgeOf, photoOf, pinned, barRef }) {
+  me, players, matches, colorOf, badgeOf, photoOf, pinned, barRef, additive }) {
   const d = useClubData();
   const [q, setQ] = useState("");
   const myClubs = useMemo(() => clubsOfPlayer(d, me?.id), [d, me?.id]);
@@ -64,12 +64,14 @@ export default function StatFilterPills({ disc, disciplines, onDisc, mode, onMod
   const oneClub = pf.clubs.length === 1 && !pf.players.length ? clubById.get(pf.clubs[0]) : null;
   const n = pfKey(pf);
   const count = useMemo(() => allowedNicks(pf, d, players)?.size || 0, [pf, d, players]);
-  const whoLabel = !n ? (nearby ? t("Umgebung") : t("Alle"))
+  // additive (Verlauf-Diagramm): gewaehlte Spieler kommen zur Umgebung DAZU
+  const whoLabel = additive && !pf.clubs.length ? t("Umgebung") + (pf.players.length ? " +" + pf.players.length : "")
+    : !n ? (nearby ? t("Umgebung") : t("Alle"))
     : pf.players.length === 1 && !pf.clubs.length ? playerById.get(pf.players[0])?.nickname || t("1 Spieler")
     : count === 1 ? t("1 Spieler") : t("{n} Spieler", { n: count });
   const whoIcon = oneClub ? <ClubTag club={oneClub} compact />
-    : n ? <Users size={16} />
-    : nearby ? <Ball nick={me?.nickname} color={colorOf(me?.nickname)} label={initials(me?.nickname)} badge={badgeOf(me?.nickname)} photo={photoOf(me?.nickname)} size={18} />
+    : n && !(additive && !pf.clubs.length) ? <Users size={16} />
+    : nearby || additive ? <Ball nick={me?.nickname} color={colorOf(me?.nickname)} label={initials(me?.nickname)} badge={badgeOf(me?.nickname)} photo={photoOf(me?.nickname)} size={18} />
     : <Users size={16} />;
 
   // Disziplin und Einzel/Doppel erkennt man an Kugel bzw. Figur (der Name steht in title/aria-label) - so bleibt der Spieler-Pille Platz

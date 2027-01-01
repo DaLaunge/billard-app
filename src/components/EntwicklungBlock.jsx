@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
-import { TrendingUp, Users } from "lucide-react";
+import { useState, useMemo, useRef, useLayoutEffect } from "react";
+import { TrendingUp, Plus, Check, Search, X } from "lucide-react";
+import { flyIn, vanishBall } from "../lib/flyBall";
 import { t } from "../lib/i18n";
 import DiscBall from "./widgets/DiscBall";
 import { dateMinusDays, todayStr } from "../lib/stats";
@@ -25,7 +26,7 @@ const RANGES = [
 // braucht der Graph keine eigenen Disziplin-Buttons mehr. Alle folgenden
 // Werte (Spieler-Reihenfolge, Kurven, verfuegbare Daten) haengen weiterhin
 // von der Disziplin ab.
-export default function EntwicklungBlock({ snapshots, players, rangliste, me, colorOf, badgeOf, photoOf, disc, filter, onHide, allow, onPickPlayers }) {
+export default function EntwicklungBlock({ snapshots, players, rangliste, me, colorOf, badgeOf, photoOf, disc, filter, onHide, matches, allow, added, hidden, onAdd, onRemove }) {
   const nickById = useMemo(() => {
     const m = {}; players.forEach((p) => { m[p.id] = p.nickname; }); return m;
   }, [players]);
@@ -48,20 +49,55 @@ export default function EntwicklungBlock({ snapshots, players, rangliste, me, co
   const allDates = useMemo(() => {
     return [...new Set(discSnapshots.map((r) => r.snap_date).filter(Boolean))].sort();
   }, [discSnapshots]);
-  // Welche Spieler der Graph zeigt, bestimmt seit 443.3 der Spieler-Filter der Filterleiste (Nutzer: die Auswahl soll ein Filter sein und
-  // immer gleich bleiben; vorher setzte jeder Disziplinwechsel und jedes Neuladen die eigene Auswahl hier zurueck). Ohne Filter: du und
-  // deine direkten Nachbarn; mit Filter: alle Gewaehlten (bis 6), bei mehr die Nachbarn innerhalb der Auswahl bzw. die besten 6.
-  const MAX = 6;
+  // Welche Spieler der Graph zeigt (453.1, Nutzer: "wie frueher" - Dazuwaehlen darf niemanden entfernen): die Grundauswahl sind du und
+  // deine Nachbarn (bei gewaehlten Clubs: innerhalb der Clubs); selbst gewaehlte Spieler kommen DAZU, angetippte fallen weg.
+  const MAX = 10;
   const { sel, more } = useMemo(() => {
     const names = [...discRangliste].sort((a, b) => b.rating - a.rating).map((r) => r.nickname).filter((n) => seriesByNick[n]);
     const list = allow ? names.filter((n) => allow.has(n)) : names;
-    if (allow && list.length <= MAX) return { sel: list, more: 0 };
-    const size = allow ? MAX : 5;
+    const size = allow ? 6 : 5;
     const idx = list.indexOf(me.nickname);
     const from = idx === -1 ? 0 : Math.max(0, Math.min(idx - 2, list.length - size));
-    const pick = list.slice(from, from + size);
-    return { sel: pick, more: allow ? list.length - pick.length : 0 };
-  }, [discRangliste, seriesByNick, allow, me.nickname]);
+    const base = list.slice(from, from + size).filter((n) => !hidden.includes(n));
+    const extra = added.filter((n) => seriesByNick[n]);
+    const shown = new Set([...extra, ...base].slice(0, MAX));
+    const rest = new Set([...extra, ...base].filter((n) => !shown.has(n)));
+    return { sel: [...shown].sort((a, b) => names.indexOf(a) - names.indexOf(b)), more: rest.size };
+  }, [discRangliste, seriesByNick, allow, added, hidden, me.nickname]);
+
+  // Vorschlaege fuer "+ Spieler": haeufigste Gegner zuerst
+  const [addOpen, setAddOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const freqByNick = useMemo(() => {
+    const f = {};
+    matches.forEach((m) => {
+      if (m.player1b_id) return;
+      const opp = m.p1.nickname === me.nickname ? m.p2.nickname : m.p2.nickname === me.nickname ? m.p1.nickname : null;
+      if (opp) f[opp] = (f[opp] || 0) + 1;
+    });
+    return f;
+  }, [matches, me.nickname]);
+  const q = query.trim().toLowerCase();
+  const suggestions = players.filter((p) => !p.is_guest && !p.is_ghost).map((p) => p.nickname)
+    .filter((n) => seriesByNick[n] && !sel.includes(n) && (!q || n.toLowerCase().includes(q)))
+    .sort((a, b) => (freqByNick[b] || 0) - (freqByNick[a] || 0) || a.localeCompare(b));
+
+  // Kugel-Sprung wie in "Neues Match" (lib/flyBall.js)
+  const flyRef = useRef(null);
+  const ballOf = (area, nick) => document.querySelector(`${area} .ball[data-nick="${CSS.escape(nick)}"]`);
+  const add = (nick) => {
+    const src = ballOf(".cand-row", nick);
+    if (src) flyRef.current = { nick, rect: src.getBoundingClientRect() };
+    onAdd(nick);
+  };
+  const remove = (nick) => { const src = ballOf(".dev-legend", nick); if (src) vanishBall(src); onRemove(nick); };
+  useLayoutEffect(() => {
+    const f = flyRef.current;
+    if (!f) return;
+    flyRef.current = null;
+    const target = ballOf(".dev-legend", f.nick);
+    if (target) flyIn(target, f.rect);
+  }, [sel]);
 
   const funnel = useFunnel();
   const [rangeKey, setRangeKey] = useState("1J");
@@ -117,7 +153,7 @@ export default function EntwicklungBlock({ snapshots, players, rangliste, me, co
               sich die Disziplin dieses Graphen nicht mehr aendern. */}
           {filter && <FunnelButton funnel={funnel} label={filter.label} />}
           <InfoButton title={t("Entwicklung über die Zeit")}>
-            {t("Standardmäßig siehst du dich und deine direkten Nachbarn. Über „Auswahl“ (oder die Spieler-Pille oben) wählst du Clubs oder einzelne Spieler – bis zu 6 erscheinen im Graphen. Die Auswahl gilt auch für die Bestenlisten und bleibt gespeichert. Zeitraum oben umschaltbar, zum Ablesen über den Graphen ziehen.")}
+            {t("Standardmäßig siehst du dich und deine direkten Nachbarn. Über „Spieler“ kommen weitere dazu, ein Tipp auf einen Spieler entfernt ihn – bis zu 10 erscheinen im Graphen. Die Auswahl bleibt gespeichert. Zeitraum oben umschaltbar, zum Ablesen über den Graphen ziehen.")}
           </InfoButton>
           <CardMaximizeButton maximized={maximized} onToggle={toggleMaximize} />
         </div>
@@ -151,20 +187,41 @@ export default function EntwicklungBlock({ snapshots, players, rangliste, me, co
             {sel.map((nick) => {
               const val = displayVal(nick);
               return (
-                <span key={nick} className="dev-chip">
+                <button key={nick} type="button" className="dev-chip dev-chip-player" onClick={() => remove(nick)}
+                  aria-label={`${nick} ${t("Entfernen")}`} title={t("Entfernen")}>
                   <Ball nick={nick} color={colorOf(nick)} label={initials(nick)} badge={badgeOf && badgeOf(nick)} photo={photoOf && photoOf(nick)} size={22} />
                   <span className="dev-chip-name">{nick}</span>
                   <span className="dev-chip-val" style={{ color: readableColor(colorOf(nick)) }}>{val != null ? fmtRating(val) : "–"}</span>
-                </span>
+                </button>
               );
             })}
             {more > 0 && <span className="dev-chip dev-chip-more">+{more}</span>}
-            {onPickPlayers && (
-              <button type="button" className="dev-chip dev-chip-add" onClick={onPickPlayers} title={t("Spieler auswählen")} aria-label={t("Spieler auswählen")}>
-                <Users size={16} /><span className="dev-chip-name">{t("Auswahl")}</span>
+            {(addOpen || sel.length < MAX) && (
+              <button type="button" className={"dev-chip dev-chip-add" + (addOpen ? " open" : "")}
+                onClick={() => { if (addOpen) setQuery(""); setAddOpen((o) => !o); }}
+                aria-expanded={addOpen} title={addOpen ? t("Fertig") : t("Spieler hinzufügen")} aria-label={addOpen ? t("Fertig") : t("Spieler hinzufügen")}>
+                {addOpen ? <Check size={16} /> : <Plus size={16} />}
+                <span className="dev-chip-name">{addOpen ? t("Fertig") : t("Spieler")}</span>
               </button>
             )}
           </div>
+          {addOpen && (
+            <div className="add-panel">
+              <div className="search-row">
+                <Search size={16} className="mail-ico" />
+                <input placeholder={t("Spieler suchen …")} value={query} autoFocus onChange={(e) => setQuery(e.target.value)} />
+                {query && <button type="button" className="clear-btn" onClick={() => setQuery("")} aria-label={t("Leeren")}><X size={15} /></button>}
+              </div>
+              <div className="cand-row">
+                {sel.length < MAX && suggestions.slice(0, 12).map((n) => (
+                  <button key={n} type="button" className="cand-chip" onClick={() => add(n)}>
+                    <Ball nick={n} color={colorOf(n)} label={initials(n)} badge={badgeOf && badgeOf(n)} photo={photoOf && photoOf(n)} size={20} /> {n}
+                  </button>
+                ))}
+                {suggestions.length === 0 && <p className="hint">{t("Keine weiteren Spieler.")}</p>}
+              </div>
+            </div>
+          )}
         </>
       )}
       </>
