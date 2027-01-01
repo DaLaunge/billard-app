@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "454.4", icon: "📊", popup: false,
+    items: ["Die Rangliste schaltet jetzt wie eine Story durch alle Statistiken: Rating, 30 Tage, Siege, Quote, Serie und Tempo."],
+    en: ["The ranking now cycles through all statistics like a story: rating, 30 days, wins, win rate, streak and pace."] },
   { version: "454.3", icon: "📊", popup: false,
     items: ["Die Überschrift der Rangliste sagt jetzt, was du siehst. Wechselt sie von selbst, zeigen kurze Striche wie bei einer Story, wie weit sie ist."],
     en: ["The ranking heading now says what you are looking at. While it switches by itself, short bars show its progress, like in a story."] },

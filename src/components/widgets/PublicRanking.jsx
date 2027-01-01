@@ -14,7 +14,7 @@ const signed = (g) => (g > 0 ? "+" : "") + fmtRating(g);
    von selbst zwischen beiden, ein Tipp auf einen der Knoepfe haelt sie an. */
 export default function PublicRanking({ rows }) {
   const month = (rows || []).filter((r) => r.ansicht === "30t");
-  const [view, pick, pinned, , since] = useAutoFlip("gesamt", "30t", "gesamt", month.length > 0);
+  const { value: view, pick, pinned, since } = useAutoFlip((v) => (v === "gesamt" ? "30t" : "gesamt"), "gesamt", month.length > 0);
   const list = view === "30t" ? month : (rows || []).filter((r) => r.ansicht === "gesamt");
   return (
     <div className="screen">

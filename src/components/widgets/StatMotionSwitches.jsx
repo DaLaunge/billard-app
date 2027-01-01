@@ -20,14 +20,18 @@ export default function StatMotionSwitches() {
   );
   return (
     <>
-      {row("flip", t("Rangliste wechselt von selbst (Rating / 30 Tage)"),
-        t("Die Rating-Rangliste schaltet alle paar Sekunden zwischen Rating und 30 Tagen um. Ausgeschaltet bleibt sie stehen. Gilt nur auf diesem Gerät."))}
+      {row("flip", t("Rangliste schaltet von selbst durch"),
+        t("Die Rangliste zeigt wie eine Story nacheinander Rating, 30 Tage, Siege, Quote, Serie und Tempo. Ausgeschaltet bleibt sie stehen. Gilt nur auf diesem Gerät."))}
       {!prefs.flip && (
         <label className="stat-sort">
           <span>{t("Rangliste zeigt")}</span>
           <select value={view} onChange={(e) => { setView(e.target.value); storeRatingView(e.target.value); }}>
             <option value="rating">{t("Rating")}</option>
             <option value="gain">{t("30 Tage")}</option>
+            <option value="siege">{t("Siege")}</option>
+            <option value="quote">{t("Quote")}</option>
+            <option value="streak">{t("Serie")}</option>
+            <option value="tempo">{t("Tempo")}</option>
           </select>
         </label>
       )}

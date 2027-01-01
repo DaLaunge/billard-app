@@ -4877,6 +4877,10 @@ span.ws-b-av { cursor: default; }
 .stat-toggle.on { color: var(--accent); }
 .stat-toggle:not(.on) { opacity: .6; }
 
+/* Auswahl der Rangliste in der Ueberschrift: sieht aus wie Text mit kleinem Pfeil */
+.stat-title-sort { display: inline-flex; align-items: center; gap: .3em; }
+.stat-title-sort select { width: auto; margin: 0; padding: 3px 8px; border: 1.5px solid var(--accent-line); border-radius: 999px; background: var(--surface-btn); color: var(--accent); font: inherit; cursor: pointer; }
+
 /* Story-Striche beim automatischen Durchschalten (widgets/StoryBar.jsx) */
 .story-bar { display: flex; gap: 5px; margin: -2px 0 4px; }
 .story-step { flex: 1; padding: 7px 0; border: 0; background: none; cursor: pointer; }

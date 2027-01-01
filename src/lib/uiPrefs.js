@@ -106,9 +106,9 @@ export function storeRatingFlip(on) {
   try { localStorage.setItem("ratingFlip", on ? "1" : "0"); } catch { /* ignore */ }
 }
 
-/* Zuletzt gewaehlter Wert der Rating-Rangliste: "rating" oder "gain" (30 Tage); null = noch nie gewaehlt */
+/* Zuletzt gewaehlte Ansicht der Rangliste (rating, gain = 30 Tage, siege, quote, streak, tempo); null = noch nie gewaehlt */
 export function getRatingView() {
-  try { const v = localStorage.getItem("ratingView"); return v === "rating" || v === "gain" ? v : null; } catch { return null; }
+  try { const v = localStorage.getItem("ratingView"); return ["rating", "gain", "siege", "quote", "streak", "tempo"].includes(v) ? v : null; } catch { return null; }
 }
 export function storeRatingView(v) {
   try { localStorage.setItem("ratingView", v); } catch { /* ignore */ }
