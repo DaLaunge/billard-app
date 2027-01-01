@@ -1742,6 +1742,7 @@ const TRANSLATIONS = {
     "Wechsel Rating / 30 Tage ausschalten": "Stop switching between rating and 30 days",
     "Wechsel Rating / 30 Tage einschalten": "Switch between rating and 30 days",
     "Podest ausblenden": "Hide podium",
+    "Rangliste zeigt": "Ranking shows",
     "Podest anzeigen": "Show podium",
     "Rangliste wechselt von selbst (Rating / 30 Tage)": "Ranking switches by itself (rating / 30 days)",
     "Die Rating-Rangliste schaltet alle paar Sekunden zwischen Rating und 30 Tagen um. Ausgeschaltet bleibt sie stehen. Gilt nur auf diesem Gerät.": "The rating list switches between rating and 30 days every few seconds. When off, it stays put. Applies to this device only.",
