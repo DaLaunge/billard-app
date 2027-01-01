@@ -689,11 +689,11 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   const onBackPress = () => {
     if (step === 0 || step === 4) { onCancel(); return; }
     // Der Pfeil verwirft nie mehr etwas (452.43, Nutzer): von der Pruefseite zurueck zum Zaehler, sonst in die App (das Match laeuft weiter).
-    // Ohne Eingabe geht es wie bisher zur Auswahl; verwerfen nur noch ueber den eigenen Knopf ganz unten. 14/1: der Scorer ist auf der
+    // Auch bei 0:0 in die App (452.46, Nutzer); verwerfen bzw. zurueck zur Auswahl nur noch ueber den Knopf ganz unten. 14/1: der Scorer ist auf der
     // Pruefseite abgeschlossen, deshalb dort ebenfalls in die App.
     if (busy) return;
     if (step === 3 && !is141) { setStep(2); return; }
-    if (tournamentCtx || hasEntered()) onBrowse(); else backToSelection();
+    onBrowse();
   };
 
 
