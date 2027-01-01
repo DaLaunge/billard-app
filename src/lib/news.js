@@ -47,7 +47,7 @@ const prepare = (matches, players, snapshots) => {
 };
 const endOfDay = (key) => new Date(key + "T23:59:59").getTime();
 
-const ORDER = { record: 0, rank: 1, upset: 2, badge: 3, streak: 4, debut: 5 };
+const ORDER = { record: 0, jackpot: 0.5, rank: 1, upset: 2, badge: 3, streak: 4, debut: 5 };
 
 /* Naehe (452.26, Nutzer: sonst wird es zu viel): 0 = ich, 1 = eigener Club, 2 = Leute in der Naehe (bis 3 Plaetze in der Rangliste
    entfernt oder in den letzten 90 Tagen gegen mich gespielt), 3 = alle anderen. */
@@ -97,7 +97,7 @@ const badgeHits = ({ awards, holders, nickById, known, hard }) => {
   return [...map.values()];
 };
 
-export function computeNews({ matches, players, snapshots, awards = [], holders = new Map(), known = new Set(), hard = new Set(), circle = () => 3 }) {
+export function computeNews({ matches, players, snapshots, awards = [], holders = new Map(), known = new Set(), hard = new Set(), circle = () => 3, bonuses = [] }) {
   const { list, snaps, lastPlayed } = prepare(matches, players, snapshots);
   if (!list.length) return [];
   const nickById = new Map(players.filter((p) => !p.is_guest).map((p) => [p.id, p.nickname]));
@@ -155,6 +155,15 @@ export function computeNews({ matches, players, snapshots, awards = [], holders 
     });
   });
   badges.forEach((h) => { if (!days.has(h.key)) days.set(h.key, newDay(h.key)); days.get(h.key).hits.push(h); });
+  // Jackpot-Auszahlungen (452.53): am Tag der Auszahlung, je Person der Gesamt-Anteil
+  bonuses.forEach((b) => {
+    const nick = nickById.get(b.player_id);
+    if (!nick || b.discipline !== "Gesamt" || b.amount < 0.05) return;
+    const [y, m] = b.month.split("-").map(Number);
+    const key = dayKey(new Date(y, m, 1)); // der Monatserste danach, unabhaengig von der Zeitzone des Geraets
+    if (!days.has(key)) days.set(key, newDay(key));
+    days.get(key).hits.push({ type: "jackpot", nick, value: b.amount, month: b.month });
+  });
   const closeness = (h) => Math.min(circle(h.nick), h.other ? circle(h.other) : 3);
   const matchCircle = (m) => Math.min(...sides(m).flat().map((p) => circle(p.nickname)));
   return [...days.values()].sort((x, y) => (x.key < y.key ? 1 : -1)).map((d) => {
@@ -168,9 +177,9 @@ export function computeNews({ matches, players, snapshots, awards = [], holders 
     }
     const hits = [...Object.values(d.records), ...rises.slice(0, 3), ...(d.upset ? [d.upset] : []),
       ...[...d.hot.entries()].filter(([n]) => d.records.streak?.nick !== n).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([nick, value]) => ({ type: "streak", nick, value })),
-      ...d.hits].map((h) => ({ ...h, circle: closeness(h) })).sort((x, y) => !!y.big - !!x.big || x.circle - y.circle || ORDER[x.type] - ORDER[y.type]);
+      ...d.hits].map((h) => ({ ...h, circle: closeness(h) })).sort((x, y) => !!y.big - !!x.big || x.circle - y.circle || ORDER[x.type] - ORDER[y.type] || (x.type === "jackpot" ? y.value - x.value : 0));
     // Zugeklappt: mein Kreis; von allen anderen nur, was fuer die ganze Gruppe zaehlt
-    const top = hits.filter((h) => h.big || h.circle < 3 || ["record", "rank", "upset", "debut"].includes(h.type));
+    const top = hits.filter((h) => h.big || h.circle < 3 || ["record", "rank", "upset", "debut", "jackpot"].includes(h.type));
     return { key: d.key, matches: [...d.matches].reverse().sort((x, y) => matchCircle(x) - matchCircle(y)), hits, top };
   });
 }
