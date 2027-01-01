@@ -39,6 +39,7 @@ import { useCardLayout } from "../lib/useCardLayout";
 import { START_TABS } from "../lib/menuPrefs";
 import ImprintFooter from "./widgets/ImprintFooter";
 import LayoutPick from "./widgets/LayoutPick";
+import SubPageSlide from "./widgets/SubPageSlide";
 import { isNewLayout } from "../lib/uiLayout";
 import { ChevronDown } from "lucide-react";
 
@@ -300,9 +301,8 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   const newLayout = isNewLayout();
   const [advOpen, setAdvOpen] = useState(false);
   const rootRef = useRef(null);
-  // Unterseite beginnt oben; kommt man aus der Suche, wird der gesuchte Punkt in die Mitte geholt und kurz markiert
+  // Kommt man aus der Suche, wird der gesuchte Punkt in die Mitte geholt und kurz markiert (Scrollstand beim Wechsel: SubPageSlide)
   useEffect(() => {
-    document.querySelector("main.content")?.scrollTo({ top: 0, behavior: "instant" });
     const hit = find && SETTING_ITEMS.find((i) => i.label === find && i.section === section);
     if (!hit) return undefined;
     if (hit.section === "geraet") setAdvOpen(true); // neues Layout: manches steht unter "Erweitert"
@@ -327,6 +327,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
 
   return (
       <div className={"screen" + (current ? " set-sub" : "")} ref={rootRef}>
+        <SubPageSlide pageKey={current?.id || ""} rootRef={rootRef} />
         <header className={"screen-head" + (current ? " with-back" : "")}>
           {current && <button type="button" className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>}
           <h2>{current ? t(current.label) : t("Einstellungen")}</h2>
