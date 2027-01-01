@@ -618,7 +618,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 76px, die sonst dauerhaft ueber dem Inhalt liegen. */}
             {newLayout && <PlanRemindSetting />}
             {newLayout && notifySwitches}
-            {newLayout && <ListViewPick />}
+            <ListViewPick />
             <StatMotionSwitches />
             {newLayout && (
               <button type="button" className="adv-toggle" aria-expanded={advOpen} onClick={() => setAdvOpen((v) => !v)}>
