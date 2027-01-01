@@ -3983,6 +3983,7 @@ span.ws-b-av { cursor: default; }
 .ws-quiet { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px calc(var(--ws-u) * .8); font-size: var(--ws-u); color: var(--ivory-dim); opacity: .8; }
 .ws-b-score { position: relative; padding-bottom: calc(var(--ws-u) * 2.4); grid-area: score; display: flex; align-items: center; justify-content: center; gap: .12em; --base: min(calc(var(--ws-u) * 11.09), 21cqw); font-size: calc(var(--base) * var(--sc, 1)); }
 .ws-b-score .score-num { font-size: 1em; width: calc(var(--d, 2) * .62em); line-height: 1; font-variant-numeric: tabular-nums; }
+.ws-b-score button.score-tap { border: none; background: none; padding: 0; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 .ws-b-score .sc-a { text-align: right; }
 .ws-b-score .sc-b { text-align: left; }
 .ws-b-colon { font-size: .3em; color: var(--ivory-dim); font-weight: 700; }
@@ -4090,6 +4091,7 @@ span.ws-b-av { cursor: default; }
 .ws-break-mark .bci-stick { flex: 1 1 auto; width: 100%; min-height: 8px; background: currentColor; clip-path: polygon(41% 0, 59% 0, 76% 100%, 24% 100%); position: relative; }
 .ws-break-mark .bci-stick::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; height: 6%; background: var(--felt); opacity: .5; }
 .ws-break-mark.off { opacity: 0; }
+.ws-break-mark.grey { color: var(--ivory-dim); opacity: .3; }
 .ws-break-mark.pick { color: var(--ivory-dim); pointer-events: auto; opacity: .3; cursor: pointer; background: none; border: 0; padding: 0; transition: opacity .2s ease; }
 .ws-break-mark.pick:hover, .ws-break-mark.pick:focus-visible { opacity: .65; }
 /* Breite Tafel (Container-Abfrage: es zaehlt die Breite der Tafel, nicht des Fensters - am PC steht links noch das Menue) */

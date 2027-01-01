@@ -9,6 +9,7 @@ import CheckeredFlag from "./CheckeredFlag";
 
    sides[i] = { id, person (Knoten ODER Funktion(avatarGroesse) -> Knoten: Avatar + Name im .ws-b-person), score, onBump(d), label (aria), breakMark? (Knoten in der
                 Randspalte, nur wenn hasBreak) }
+   tapScore  Tipp auf die Zahl zaehlt einen Punkt hoch (452.50); beim 14/1 aus
    counters  false -> keine Kapseln, in der Mitte steht "vs" (Teilnehmer ohne Eingabe-Recht)
    note      Knoten im reservierten Streifen unter den Zahlen (blendet nur ein/aus, verschiebt nichts)
    action    { onClick, busy, label }   Haken: gesperrt bei Gleichstand, "ready" (pulsiert leise) sobald ein Ergebnis feststeht
@@ -51,7 +52,7 @@ const nameFont = (label, colW, boardW) => {
 // Rollenzeile ("HERAUSFORDERER", 14 Grossbuchstaben mit Sperrung): soll in der Spalte in EINER Zeile bleiben, statt mitten im Wort umzubrechen.
 const roleFont = (colW, boardW) => (!colW || !boardW ? undefined : Math.floor(Math.max(8, Math.min(wsUnit(boardW) * 0.8, colW / 10.2))));
 
-export default function ScoreBoard({ sides, counters = true, hasBreak = false, note = null, action, emptyAction = null, className = "" }) {
+export default function ScoreBoard({ sides, counters = true, hasBreak = false, note = null, action, emptyAction = null, className = "", tapScore = true }) {
   // Die Avatargroesse richtet sich nach der Breite der TAFEL (nicht des Fensters): am PC steht links noch das Menue, am Tablet ist die App
   // schmaler als das Fenster. person(size) bekommt sie als Zahl.
   const [avatar, setAvatar] = useState(56);
@@ -105,9 +106,13 @@ export default function ScoreBoard({ sides, counters = true, hasBreak = false, n
         <div className="ws-b-score" aria-live="polite" style={{ "--d": Math.max(2, digits), "--sc": digits > 2 ? 2 / digits : 1 }}>
           {counters ? (
             <>
-              <span className="score-num sc-a" key={"a" + a.score}>{a.score}</span>
+              {tapScore
+                ? <button type="button" className="score-num score-tap sc-a" key={"a" + a.score} onClick={() => a.onBump(1)} aria-label={`${a.label}: ${a.score} (+1)`}>{a.score}</button>
+                : <span className="score-num sc-a" key={"a" + a.score}>{a.score}</span>}
               <span className="ws-b-colon">:</span>
-              <span className="score-num sc-b" key={"b" + b.score}>{b.score}</span>
+              {tapScore
+                ? <button type="button" className="score-num score-tap sc-b" key={"b" + b.score} onClick={() => b.onBump(1)} aria-label={`${b.label}: ${b.score} (+1)`}>{b.score}</button>
+                : <span className="score-num sc-b" key={"b" + b.score}>{b.score}</span>}
             </>
           ) : <span className="ws-b-colon">vs</span>}
           <span className="ws-b-note" role="status" aria-live="polite">{note}</span>

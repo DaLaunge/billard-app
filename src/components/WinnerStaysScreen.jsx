@@ -210,6 +210,12 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
     if (prevTableKeyRef.current !== null && prevTableKeyRef.current !== tableKey) { setSA(0); setSB(0); setRackLog([]); }
     prevTableKeyRef.current = tableKey;
   }, [tableKey]);
+  // Gewaehlter Anstoss (452.50, Nutzer): gilt fuer die laufende Partie dieser Paarung, nur auf diesem Geraet (auch nach Neuladen).
+  const breakKey = `${lastGameNo}|${tableKey}`;
+  const [breakPick, setBreakPick] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("wsBreak:" + sessionId)); } catch { return null; }
+  });
+  const pickedFirst = breakPick?.key === breakKey ? breakPick.first : null;
   const [showAdd, setShowAdd] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const wide = useWideScreen(); // am PC steht der Anmelde-QR offen in der Kopfzeile
@@ -530,11 +536,19 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
     );
   };
 
-  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? Winner-Break: der Sieger des letzten Racks, im ersten Rack der
-  // Verteidiger (= Sieger der letzten Partie). Wechselbreak: abwechselnd, im ersten Rack der Herausforderer. Beim 14/1 gibt es das nicht.
+  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? In der ERSTEN Partie der Runde ist das offen, bis jemand eine
+  // Queue antippt. Danach ohne eigene Wahl: Winner-Break = der Verteidiger (= Sieger der letzten Partie) bzw. der Sieger des letzten Racks,
+  // Wechselbreak = abwechselnd ab dem Herausforderer. Beim 14/1 gibt es das nicht.
   const breakRule = normalizeBreakRule(session.break_rule);
-  const breakSide = breakApplies(session.discipline) && posA && posB && session.status === "running"
-    ? nextBreaker(breakRule, breakRule === "winner" ? 0 : 1, [sA, sB], rackLog) : null;
+  const showBreak = breakApplies(session.discipline) && !!posA && !!posB && session.status === "running";
+  const firstBreaker = pickedFirst ?? (lastGameNo === 0 ? null : breakRule === "winner" ? 0 : 1);
+  const breakSide = showBreak ? nextBreaker(breakRule, firstBreaker, [sA, sB], rackLog) : null;
+  const canSwapBreak = breakRule === "alternate" || sA + sB === 0;
+  const pickBreaker = (side) => {
+    const pick = { key: breakKey, first: (sA + sB) % 2 === 0 ? side : 1 - side };
+    setBreakPick(pick);
+    try { localStorage.setItem("wsBreak:" + sessionId, JSON.stringify(pick)); } catch { /* Privatmodus */ }
+  };
 
   return (
     <div className="screen" ref={rootRef}>
@@ -632,7 +646,7 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
           {/* Scoreboard B1 (Nutzer-Wahl 2026-11-01, aeltere Vorgaben fuer diese Eingabe gelten nicht mehr): Person und Spielstand
               sind das Erste, was man sieht; Zaehler und Haken sind logisch angeordnet, aber leise. Hochformat: zwei Personen oben,
               die Zahlen gross in der Mitte, darunter die Zaehler und der Haken als breite Leiste. Querformat/PC: drei Spalten. */}
-          <ScoreBoard hasBreak={breakSide != null} counters={canReport}
+          <ScoreBoard hasBreak={showBreak} counters={canReport} tapScore={session.discipline !== "14/1 Endlos"}
             sides={[[posA, "A", "a", sA, t("Verteidigt")], [posB, "B", "b", sB, t("Herausforderer")]].map(([e, slot, k, val, role], sideIdx) => ({
               id: e.id, score: val, paused: e.is_paused, label: entryName(e), onBump: (d) => bumpScore(k, d),
               person: (boardAvatar) => (
@@ -664,7 +678,15 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
               ),
               /* Anstoss: Queue trifft Kugel, senkrecht in einer eigenen Randspalte der Tafel - von den Personen bis zu den Zaehlern. Die
                  Spalte bleibt auch ungenutzt (Etikett unsichtbar) stehen, damit beim Wechsel nichts springt. */
-              breakMark: (
+              breakMark: breakSide == null && canReport ? (
+                <button type="button" className={"ws-break-mark pick m" + k} title={t("{name} stößt an", { name: entryName(e) })}
+                  aria-label={t("{name} stößt an", { name: entryName(e) })} onClick={() => pickBreaker(sideIdx)}><BreakCueIcon /></button>
+              ) : breakSide === sideIdx && canReport && canSwapBreak ? (
+                <button type="button" className={"ws-break-mark swap m" + k} title={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })}
+                  aria-label={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })} onClick={() => pickBreaker(1 - sideIdx)}><BreakCueIcon /></button>
+              ) : breakSide == null ? (
+                <span className={"ws-break-mark grey m" + k} aria-hidden="true"><BreakCueIcon /></span>
+              ) : (
                 <span className={"ws-break-mark m" + k + (breakSide === sideIdx ? "" : " off")} aria-hidden={breakSide !== sideIdx}
                   title={t("Diese Person stößt das nächste Rack an")} role="img" aria-label={t("Diese Person stößt das nächste Rack an")}>
                   {breakSide === sideIdx && <BreakCueIcon />}
