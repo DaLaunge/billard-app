@@ -6,9 +6,33 @@
     <meta name="theme-color" content="#0A2B21" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Break &amp; Rank</title>
+    <!-- Notfallanzeige (452.54): laeuft ohne App-Code, damit nie nur eine leere Seite bleibt -->
+    <style>
+      html { background: #0A2B21; }
+      .boot { box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; color: #F2EDE0; font-family: system-ui, sans-serif; }
+      .boot code { font-size: 12px; opacity: 0.7; overflow-wrap: anywhere; }
+      .boot button { padding: 14px 22px; border: 0; border-radius: 14px; background: #7CC3E8; color: #0A2B21; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+      .boot-late { display: none; }
+    </style>
+    <script>
+      window.__repair = async function () {
+        try { var regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(function (r) { return r.unregister(); })); } catch (e) {}
+        try { var keys = await caches.keys(); await Promise.all(keys.map(function (k) { return caches.delete(k); })); } catch (e) {}
+        location.reload();
+      };
+      setTimeout(function () { var el = document.querySelector(".boot-late"); if (el) el.style.display = "flex"; }, 12000);
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <b>Break &amp; Rank</b>
+        <div class="boot-late" style="flex-direction: column; align-items: center; gap: 16px">
+          <span>Die App lädt nicht.<br />The app is not loading.</span>
+          <button type="button" onclick="window.__repair()">Reparieren / Repair</button>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
