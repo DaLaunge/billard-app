@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.52", icon: "📄", popup: false,
+    items: ["Matches kannst du jetzt als PDF teilen und speichern – direkt nach dem Match und im Protokoll."],
+    en: ["Share and save matches as a PDF – right after the match and from the protocol."] },
   { version: "452.51", icon: "🎱", popup: false,
     items: ["Anstoß: Wer das Match anlegt, stößt an. Solange es 0:0 steht, tippt ihr auf die Queue, um zu wechseln.", "Ein Tipp auf die Zahl zählt einen Punkt hoch (außer bei 14/1)."],
     en: ["Break: whoever creates the match breaks. While it is 0–0, tap the cue to switch.", "Tap a score to add a point (except in 14.1)."] },
