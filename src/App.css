@@ -3126,8 +3126,8 @@ html[data-sticky-heads="off"] .avatar-sheet-cat-head, html[data-sticky-heads="of
 
 /* Match-Eingabe: die Disziplin-Auswahl im Kopf verhaelt sich wie ein Kapitelkopf und bleibt beim Scrollen IMMER sichtbar; das
    "Du VS Gegner"-Band (.vs-dock) haengt direkt darunter. --mh = Hoehe des angepinnten Kopfes (am PC ohne Dock-Versatz). */
-.screen-head.match-head { --mh: 65px; position: sticky; top: 0; z-index: 7; background: var(--felt); margin: -14px -12px 10px; padding: 14px 12px 8px; box-shadow: 0 1px 0 var(--line); }
-.screen:has(.match-head) .vs-dock { top: calc(var(--mh, 65px) - 1px); }
+.screen-head.match-head { --mh: 60px; position: sticky; top: 0; z-index: 7; background: var(--felt); margin: -14px -12px 10px; padding: 14px 12px 8px; box-shadow: 0 1px 0 var(--line); }
+.screen:has(.match-head) .vs-dock { top: calc(var(--mh, 60px) - 1px); }
 @media (min-width: 900px) { .phone.app .screen-head.match-head { margin: -28px -32px 16px; padding: 28px 32px 8px; } }
 
 /* Menue: Plaetze der Leiste nummeriert, "+" dazwischen, Anheften per Auswahl des zu ersetzenden Punktes */
@@ -5053,3 +5053,18 @@ div.ach-next.stat-block:empty { display: none; }
 .fb-form .hint a { color: var(--accent); margin-left: 6px; white-space: nowrap; }
 .fb-tickets:empty { display: none; }
 .fb-tickets .acct-sub { border-top: 0; margin-top: 0; padding-top: 0; }
+
+/* Zurueck-Knopf genau auf dem Platz und in der Optik des Menue-Knopfs (452.42, Nutzer): oben buendig, auch wenn der Titel zwei Zeilen braucht */
+.screen-head.with-back > .back-btn { align-self: flex-start; flex: 0 0 auto; border: 1px solid var(--line); }
+@media (max-width: 899px) { .screen-head.with-back > .back-btn { margin-left: -4px; } }
+/* Match-Kopf in EINER Zeile (452.42): sechs Disziplin-Kugeln neben Zurueck und Lampe */
+.match-head .match-head-disc { flex-wrap: nowrap; gap: 3px; }
+.match-head .match-head-disc .disc-pick { padding: 3px; flex: 0 0 auto; border-radius: 12px; }
+.match-head > .keepawake-btn { width: 38px; height: 38px; padding: 0; margin-left: 0; display: grid; place-items: center; align-self: flex-start; }
+.match-head > .keepawake-btn .glow-bulb { width: 30px; height: 30px; }
+@media (max-width: 374px) {
+  .screen-head.match-head { gap: 4px; }
+  .match-head .match-head-disc { gap: 1px; }
+  .match-head .match-head-disc .disc-pick { padding: 1px; }
+  .match-head .match-head-disc .pool-ball { width: 26px !important; height: 26px !important; }
+}
