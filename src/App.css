@@ -4090,7 +4090,7 @@ span.ws-b-av { cursor: default; }
 .ws-break-mark .bci-stick { flex: 1 1 auto; width: 100%; min-height: 8px; background: currentColor; clip-path: polygon(41% 0, 59% 0, 76% 100%, 24% 100%); position: relative; }
 .ws-break-mark .bci-stick::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; height: 6%; background: var(--felt); opacity: .5; }
 .ws-break-mark.off { opacity: 0; }
-.ws-break-mark.pick { pointer-events: auto; opacity: .3; cursor: pointer; background: none; border: 0; padding: 0; transition: opacity .2s ease; }
+.ws-break-mark.pick { color: var(--ivory-dim); pointer-events: auto; opacity: .3; cursor: pointer; background: none; border: 0; padding: 0; transition: opacity .2s ease; }
 .ws-break-mark.pick:hover, .ws-break-mark.pick:focus-visible { opacity: .65; }
 /* Breite Tafel (Container-Abfrage: es zaehlt die Breite der Tafel, nicht des Fensters - am PC steht links noch das Menue) */
 @container wsb (min-width: 560px) {

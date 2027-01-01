@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.49", icon: "🎱", popup: false,
+    items: ["Anstoß im Match: Bis ihr wählt, sind beide Queues ausgegraut. Tippt die Queue der Person an, die anstößt – danach gilt Wechsel- bzw. Winner-Break."],
+    en: ["Break in a match: until you choose, both cues are greyed out. Tap the cue of whoever breaks – from then on alternate or winner break applies."] },
   { version: "452.43", icon: "↩️", popup: false,
     items: ["Der Pfeil oben links im Match verwirft nichts mehr: Er führt in die App, das Match läuft weiter. Zum Verwerfen gibt es ganz unten einen eigenen Knopf."],
     en: ["The arrow at the top left of a match no longer discards anything: it takes you to the app while the match keeps running. To discard a match, use the button at the very bottom."] },
