@@ -73,6 +73,7 @@ import NewsScreen from "./components/NewsScreen";
 import { newsMatches, readNewsSeen } from "./lib/news";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
+import TutorialScreen, { TUTORIAL_PAGES } from "./components/TutorialScreen";
 // Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
 const QuizScreen = lazy(() => import("./components/QuizScreen"));
 const ShowcaseScreen = lazy(() => import("./components/ShowcaseScreen"));
@@ -1144,6 +1145,7 @@ export default function App() {
     ...Object.entries(BOOK_CHAPTERS).map(([g, label]) => ({ tab: "regeln", sub: "book:" + g, label, hint: "Regelkunde" })),
     ...NUMBER_PAGES.map(([id, label]) => ({ tab: "zahlen", sub: id, label, hint: "Meine Zahlen" })),
     ...[...new Set(Object.values(BADGE_INFO).map((b) => b.category).filter(Boolean))].map((c) => ({ tab: "erfolge", sub: c, label: c, hint: "Meine Erfolge" })),
+    ...TUTORIAL_PAGES.map((st) => ({ tab: "tutorial", sub: st.id, label: st.title, hint: "Tutorial" })),
   ];
   const goSwipe = (i) => {
     const target = swipeTabs[i];
@@ -1834,7 +1836,7 @@ export default function App() {
     clubs: clubPostCount,
     settings: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0,
   };
-  const menuRun = { turnier: openTurniereMenu, tutorial: () => startTutorial(null) };
+  const menuRun = { turnier: openTurniereMenu };
   // "Ich" leuchtet auch bei seinen Kapiteln - bei den Erfolgen nur, solange sie nicht selbst in der Leiste stehen
   const ichTabs = !NEW_LAYOUT ? [] : barOrder(menuPrefs).includes("achievements") ? ["zahlen"] : ["zahlen", "erfolge"];
   const menuMeta = Object.fromEntries(FEATURES.map((f) => [f.id, {
@@ -2124,7 +2126,7 @@ export default function App() {
             )}
             {tab !== "match" && (
               <AppDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} player={player}
-                onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
+                onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                 entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
                 grid={menuPrefs.grid}
@@ -2294,6 +2296,7 @@ export default function App() {
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} page={subPage} onPage={(id) => navPush({ tab: "regeln", sub: id })} />}
+              {tab === "tutorial" && <TutorialScreen page={subPage} onPage={(id) => navPush({ tab: "tutorial", sub: id })} onStart={startTutorial} />}
               {tab === "quiz" && (
                 <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
                   <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}

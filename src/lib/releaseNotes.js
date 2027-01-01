@@ -22,6 +22,11 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  {
+    version: "452.40", icon: "🎓", popup: false,
+    items: ["Das Tutorial hat eine eigene Seite: jeden Schritt nachlesen und direkt in der App zeigen lassen."],
+    en: ["The tutorial has its own page: read each step and have it shown right in the app."],
+  },
   { version: "452.38", icon: "📖",
     items: ["Regelkunde, Meine Erfolge und Meine Zahlen sind jetzt übersichtliche Listen: antippen öffnet die Seite, ein Wisch nach rechts führt zurück."],
     en: ["Rules, My achievements and My stats are now clear lists: tap to open a page, swipe right to go back."] },

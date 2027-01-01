@@ -2836,10 +2836,6 @@ button.break-slot { cursor: pointer; }
   .stage:has(.app-drawer) { padding-left: 250px; }
   .app-drawer { width: 250px; transform: none; visibility: visible; box-shadow: none; z-index: 20; }
 }
-.app-drawer-chev { margin-left: auto; transition: transform .2s ease; }
-.app-drawer-chev.up { transform: rotate(180deg); }
-.app-drawer-sub { display: flex; flex-direction: column; margin: 0 0 4px 22px; border-left: 1px solid var(--line); }
-.app-drawer-sub .app-drawer-item { padding: 8px 12px; font-size: calc(14px * var(--fs, 1)); }
 
 /* ===== Segment-Leiste (Handy) ===== */
 .seg-bar { display: flex; gap: 2px; padding: 3px; margin: 0 0 var(--card-gap); background: var(--felt-2);
@@ -2916,7 +2912,6 @@ html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .content::-webkit-
 .app-drawer-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; border-radius: 14px; }
 .app-drawer-row > .app-drawer-item { flex: 1; width: auto; min-width: 0; }
 .app-drawer-row.dragging { background: var(--felt-3); box-shadow: 0 6px 18px #00000066; }
-.app-drawer-row > .app-drawer-sub { flex: 1 0 100%; }
 .app-drawer-pin { flex: none; width: 34px; height: 34px; margin-right: 2px; border: none; background: none; border-radius: 10px;
   color: var(--ivory-dim); display: grid; place-items: center; cursor: pointer; opacity: .55; }
 .app-drawer-pin.on { color: var(--accent); opacity: 1; }
@@ -5042,3 +5037,7 @@ span.ws-b-av { cursor: default; }
 .ach-page .badge-cat-title { display: none; }
 .ach-page .badge-cat-head { position: static; }
 div.ach-next.stat-block:empty { display: none; }
+
+/* Tutorial-Bildschirm (452.40) */
+.tut-all { width: 100%; justify-content: center; margin-bottom: var(--card-gap); }
+.tut-page p { margin: 0 0 14px; line-height: 1.5; }
