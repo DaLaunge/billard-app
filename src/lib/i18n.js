@@ -2459,6 +2459,9 @@ const TRANSLATIONS = {
     "Noch 1 Spieler, dann kann es losgehen.": "1 more player, then you can start.",
     "Noch {n} Spieler, dann kann es losgehen.": "{n} more players, then you can start.",
     "{n} Spieler angemeldet. Alles bereit!": "{n} players signed up. All set!",
+    "In der App zeigen": "Show in the app",
+    "Die App Schritt für Schritt": "The app step by step",
+    "Ganze Tour starten": "Start the full tour",
   },
 };
 export function setLangGlobal(l) {

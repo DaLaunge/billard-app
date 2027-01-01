@@ -6,7 +6,7 @@ import { Newspaper, BarChart3, Trophy, Radio, User, Award, Activity, Medal, User
 
    id       fester Schluessel (steht in localStorage menuPrefs - nie umbenennen)
    label    deutscher Name (Uebersetzungsschluessel); newLabel = abweichender Name im neuen Layout
-   tab      Bildschirm; also = weitere Bildschirme, bei denen der Punkt als aktiv gilt; ohne tab ist es eine Aktion (action)
+   tab      Bildschirm; also = weitere Bildschirme, bei denen der Punkt als aktiv gilt
    group    "play" | "me" | "community" | "app" (GROUPS: Seite "Alles" und neues Layout)
    tour     data-tour-Anker fuers Tutorial
    start    Wert in players.start_tab, wenn als Startseite waehlbar (neuer Wert braucht eine Migration der DB-Pruefung)
@@ -38,7 +38,7 @@ export const FEATURES = [
     keywords: "regeln foul anstoss rules" },
   { id: "quiz", label: "Quiz", icon: BrainCircuit, tab: "quiz", group: "play", tour: "tab-quiz",
     keywords: "quiz fragen regeln questions" },
-  { id: "tutorial", label: "Tutorial", icon: GraduationCap, action: "tutorial", group: "app",
+  { id: "tutorial", label: "Tutorial", icon: GraduationCap, tab: "tutorial", group: "app",
     keywords: "tutorial tour hilfe anleitung help guide" },
   { id: "settings", label: "Einstellungen", icon: Settings, tab: "einstellungen", group: "app", start: "settings",
     keywords: "einstellungen design sprache konto admin verwaltung settings language account" },
