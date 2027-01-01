@@ -94,7 +94,7 @@ export default function CardDeck({
         <div className="stat-block-head-actions">
           {onHide && !stacked && <CardMenuButton onHide={onHide} label={solo ? undefined : (hideLabel || t("Diesen Reiter ausblenden"))} />}
           {filter && <FunnelButton funnel={funnel} label={filter.label} />}
-          {info && !stacked && <InfoButton title={active.title || title}>{info}</InfoButton>}
+          {info && !stacked && <InfoButton title={active.titleText || active.title || title}>{info}</InfoButton>}
         </div>
       </div>
       {(

@@ -12,7 +12,7 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 
 **Wer, wie, wo.** Eigentümer/Nutzer: STefan (GitHub `DaLaunge`), schreibt Deutsch, Antworten auf Deutsch. Repo `DaLaunge/billard-app` (privat), Deploy GitHub → Vercel (jeder Push baut). Supabase: ein Test- und ein Prod-Projekt, SQL spielt der Nutzer selbst ein (Claude hat nur Lesezugriff).
 
-**Versionen.** `main` = Prod **453** (Release 2027-01-01), `test` = **453.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
+**Versionen.** `main` = Prod **454** (Release 2027-01-01), `test` = **454.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
 
 **Arbeitsregeln (verbindlich).**
 1. Entwickeln auf `test` bzw. Feature-Branches mit PR gegen `test`. **PRs gegen `test` werden nach Fertigstellung ohne Rückfrage selbst gemergt** (Projektanweisung). Nach `main` nur auf ausdrückliche Anweisung.
@@ -38,6 +38,8 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 6. **Start-Story bleibt AUS** (Nutzer 2027-01-01: fuer die Spieler im Moment zu viel). Einschalten fruehestens ab Februar 2027 und nur auf seine Anweisung; bis dahin darf auf `test` an ihr probiert werden. Beim Einschalten in „Was ist neu?“ ankuendigen (Eintraege 452.6/452.11 sind `hidden`).
 
 **Wo anfangen.** `src/App.jsx` (Hub, State, Navigation), `src/components/` (ein Screen pro Menüpunkt), `src/lib/` (Logik, Caches, Prefs), `supabase/` (Migrationen), `scripts/` (Prüf-/Generatorskripte), `TESTKATALOG.md`, `REGELKUNDE_*.md`, `ANLEITUNG.md`, `PUSH_ANLEITUNG.md`, `ANDROID_ANLEITUNG.md`, `KONZEPT_CLUBS.md`.
+
+**Anzeige-Schalter der Rangliste (454.1, Nutzer):** Wechsel Rating/30 Tage („Karussell“, `ratingFlip`), Podest (`showPodium`) und Figuren-Animation (`podiumAnim`) sind abschaltbar: runde Symbole links neben „Sortiert nach“ UND Einstellungen (`widgets/StatMotionSwitches.jsx`), gemeinsamer Zustand `lib/useStatPrefs.js`. Seit 454.2 bleibt auch der Wert stehen (`ratingView`): wer Rating oder 30 Tage selbst wählt, schaltet damit den Wechsel dauerhaft aus; in den Einstellungen ist der Wert dann wählbar. Seit 454.4 (Nutzer) läuft der Wechsel durch ALLE Statistiken (Rating, 30 Tage, Siege, Quote, Serie, Tempo; leere werden übersprungen, Höhe wird gehalten, „Mehr anzeigen“ hält an). Beim Wechsel zeigt `widgets/StoryBar.jsx` je Ansicht einen Strich, der sich füllt; die Auswahl steht IN der Kartenüberschrift („Rangliste – [30 Tage]“), ein eigenes „Sortiert nach“ gibt es nicht mehr (454.4). Ersetzt den Pokal-Knopf im Podest. Eine neue Bewegung in den Statistiken bekommt einen Schalter an beiden Stellen.
 
 ## Commands
 

@@ -22,6 +22,15 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "454.4", icon: "📊", popup: false,
+    items: ["Die Rangliste schaltet jetzt wie eine Story durch alle Statistiken: Rating, 30 Tage, Siege, Quote, Serie und Tempo."],
+    en: ["The ranking now cycles through all statistics like a story: rating, 30 days, wins, win rate, streak and pace."] },
+  { version: "454.3", icon: "📊", popup: false,
+    items: ["Die Überschrift der Rangliste sagt jetzt, was du siehst. Wechselt sie von selbst, zeigen kurze Striche wie bei einer Story, wie weit sie ist."],
+    en: ["The ranking heading now says what you are looking at. While it switches by itself, short bars show its progress, like in a story."] },
+  { version: "454.1", icon: "🏆", popup: false,
+    items: ["Bei der Rangliste kannst du jetzt den Wechsel zwischen Rating und 30 Tagen, das Podest und die tanzenden Figuren ausschalten – über die Symbole über der Liste oder in den Einstellungen."],
+    en: ["On the ranking you can now turn off the switching between rating and 30 days, the podium and the dancing figures – with the icons above the list or in the settings."] },
   { version: "452.55", icon: "🎉", popup: false,
     items: ["Aktuell gratuliert dir, wenn du Punkte aus dem Jackpot bekommst, und zeigt, wer sonst noch etwas geholt hat."],
     en: ["What's new congratulates you when you win jackpot points and shows who else got some."] },

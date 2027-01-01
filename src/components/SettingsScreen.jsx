@@ -16,7 +16,7 @@ import ChangelogRow from "./widgets/ChangelogRow";
 import InfoButton from "./widgets/InfoButton";
 import MatchFlySwitch from "./widgets/MatchFlySwitch";
 import ShowTimesSwitch from "./widgets/ShowTimesSwitch";
-import ShowPodiumSwitch from "./widgets/ShowPodiumSwitch";
+import StatMotionSwitches from "./widgets/StatMotionSwitches";
 import RememberFiltersSwitch from "./widgets/RememberFiltersSwitch";
 import ListViewPick from "./widgets/ListViewPick";
 import PendingPopupSwitch from "./widgets/PendingPopupSwitch";
@@ -619,7 +619,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             {newLayout && <PlanRemindSetting />}
             {newLayout && notifySwitches}
             {newLayout && <ListViewPick />}
-            <ShowPodiumSwitch />
+            <StatMotionSwitches />
             {newLayout && (
               <button type="button" className="adv-toggle" aria-expanded={advOpen} onClick={() => setAdvOpen((v) => !v)}>
                 <SlidersHorizontal size={16} /> <span>{t("Erweitert")}</span>

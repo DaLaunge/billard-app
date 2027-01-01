@@ -1,6 +1,7 @@
 import { t } from "../../lib/i18n";
 import { fmtRating, hashColor, initials } from "../../lib/format";
 import useAutoFlip from "../../lib/useAutoFlip";
+import StoryBar from "./StoryBar";
 import Ball from "../Ball";
 import Emoji from "../Emoji";
 import ImprintFooter from "./ImprintFooter";
@@ -13,7 +14,7 @@ const signed = (g) => (g > 0 ? "+" : "") + fmtRating(g);
    von selbst zwischen beiden, ein Tipp auf einen der Knoepfe haelt sie an. */
 export default function PublicRanking({ rows }) {
   const month = (rows || []).filter((r) => r.ansicht === "30t");
-  const [view, pick] = useAutoFlip("gesamt", "30t", "gesamt", month.length > 0);
+  const { value: view, pick, pinned, since } = useAutoFlip((v) => (v === "gesamt" ? "30t" : "gesamt"), "gesamt", month.length > 0);
   const list = view === "30t" ? month : (rows || []).filter((r) => r.ansicht === "gesamt");
   return (
     <div className="screen">
@@ -29,6 +30,9 @@ export default function PublicRanking({ rows }) {
                 <button key={id} type="button" className={"stat-colbtn" + (view === id ? " active" : "")} aria-pressed={view === id} onClick={() => pick(id)}>{label}</button>
               ))}
             </div>
+          )}
+          {month.length > 0 && !pinned && (
+            <StoryBar steps={[{ id: "gesamt", label: t("Rating") }, { id: "30t", label: t("30 Tage") }]} active={view} since={since} onPick={pick} />
           )}
           <div className="stat-list flip-in" key={view}>
             {list.map((r, i) => (
