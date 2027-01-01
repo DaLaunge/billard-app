@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "454.3", icon: "📊", popup: false,
+    items: ["Die Überschrift der Rangliste sagt jetzt, was du siehst. Wechselt sie von selbst, zeigen kurze Striche wie bei einer Story, wie weit sie ist."],
+    en: ["The ranking heading now says what you are looking at. While it switches by itself, short bars show its progress, like in a story."] },
   { version: "454.1", icon: "🏆", popup: false,
     items: ["Bei der Rangliste kannst du jetzt den Wechsel zwischen Rating und 30 Tagen, das Podest und die tanzenden Figuren ausschalten – über die Symbole über der Liste oder in den Einstellungen."],
     en: ["On the ranking you can now turn off the switching between rating and 30 days, the podium and the dancing figures – with the icons above the list or in the settings."] },

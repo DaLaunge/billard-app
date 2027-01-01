@@ -4877,6 +4877,17 @@ span.ws-b-av { cursor: default; }
 .stat-toggle.on { color: var(--accent); }
 .stat-toggle:not(.on) { opacity: .6; }
 
+/* Story-Striche beim automatischen Durchschalten (widgets/StoryBar.jsx) */
+.story-bar { display: flex; gap: 5px; margin: -2px 0 4px; }
+.story-step { flex: 1; padding: 7px 0; border: 0; background: none; cursor: pointer; }
+.story-track { display: block; height: 3px; border-radius: 2px; overflow: hidden; background: var(--surface-btn); }
+.story-fill { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.story-step.done .story-fill, .story-step.now .story-fill { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .story-step.now .story-fill { animation: story-fill linear both; }
+  @keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
 /* Schnupperbereich ohne Konto (ShowcaseScreen.jsx): Kopf und Anmelde-Knopf stehen fest, nur die Mitte scrollt. */
 .showcase-top { display: flex; align-items: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) 12px 8px; }
 .showcase-brand { flex: 1; font-family: 'Bricolage Grotesque', 'Archivo', sans-serif; font-size: calc(17px * var(--fs, 1)); }
