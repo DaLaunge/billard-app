@@ -733,7 +733,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
   const board = groupTab[sortGroup]();
-  const segOfBase = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "fleissTopf" ? "jackpot" : "listen");
+  const segOfBase = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
   // Drei Kapitel seit 452.24 (Nutzer: zu viele Tabs): Rangliste, Verlauf, Matches. Siege, Quote, Serie und Tempo sind Sortierungen der
@@ -742,8 +742,6 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOfBase(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   const activeSeg = segments.some((x) => x.id === segPick) ? segPick : segments[0]?.id;
   const listSeg = activeSeg === "rangliste";
-  // Der Jackpot ist ein Rating-Bonus: er steht nur ueber der Rangliste, solange nach Rating sortiert ist.
-  const segOf = (id) => (id === "fleissTopf" ? (sortGroup === "rangliste" || flipRunning ? "listen" : "jackpot") : segOfBase(id));
   // Highscore / Meine Umgebung (Nutzer-Wunsch 422.5: in die Filterleiste) sind nur dann bedienbar, wenn sie etwas aendern:
   // es muss eine Liste zu sehen sein, in der man selbst vorkommt und die laenger ist als die 5 Zeilen der Umgebung.
   const nearbyRelevant = (b) => { const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
@@ -904,8 +902,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
           pinned={!chaptersMode} barRef={setBarEl} />
       )}
       <div className="stat-split" data-seg={chaptersMode && segments.length > 1 ? (listSeg ? "listen" : activeSeg) : undefined}>
-      <SortableCardList layout={cards} ids={visibleOrder} render={(id) => cardsById[id]} segOf={segOf} className="stat-chart-col"
-        isOff={chaptersMode && segments.length > 1 ? (id) => segOf(id) !== (listSeg ? "listen" : activeSeg) : undefined} />
+      <SortableCardList layout={cards} ids={visibleOrder} render={(id) => cardsById[id]} segOf={segOfBase} className="stat-chart-col"
+        isOff={chaptersMode && segments.length > 1 ? (id) => segOfBase(id) !== (listSeg ? "listen" : activeSeg) : undefined} />
       </div>
       <ShowAllCardsButton hiddenCount={cards.hiddenCount} onShowAll={cards.showAll} />
       <ImprintFooter />
