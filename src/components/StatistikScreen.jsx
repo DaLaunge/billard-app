@@ -26,7 +26,7 @@ import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
 import { useClubData } from "../lib/clubStore";
-import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView, getRatingView, storeRatingView } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -536,7 +536,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
   // bis jemand eine Spalte antippt (452.5, Nutzer).
   const [statPrefs, setStatPref] = useStatPrefs();
-  const [ratingSort, setRatingSort, flipPinned, resumeFlip] = useAutoFlip("rating", "gain", readTabPref() === "aufsteiger" ? "gain" : "rating", statPrefs.flip && gain30.size > 0);
+  const [ratingSort, setRatingSort, , resumeFlip] = useAutoFlip("rating", "gain", getRatingView() || (readTabPref() === "aufsteiger" ? "gain" : "rating"), statPrefs.flip && gain30.size > 0);
+  // Ohne Wechsel bleibt der sichtbare Wert auch nach Neuladen stehen (454.2, Nutzer)
+  useEffect(() => { if (!statPrefs.flip) storeRatingView(ratingSort); }, [statPrefs.flip, ratingSort]);
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
@@ -590,7 +592,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const sortValue = sortGroup === "rangliste" ? (ratingSort === "gain" ? "gain" : "rating") : rankSort;
   const pickSort = (v) => {
     const stored = v === "gain" ? "rating" : v;
-    if (v === "rating" || v === "gain") setRatingSort(v);
+    // selbst gewaehlt = bleibt dauerhaft stehen: der Wechsel geht aus (wieder einschaltbar ueber das Pfeil-Symbol)
+    if (v === "rating" || v === "gain") { setRatingSort(v); storeRatingView(v); if (statPrefs.flip) setStatPref("flip", false); }
     setSortPick(stored);
     try { localStorage.setItem("statSort", stored); } catch { /* ignore */ }
   };
@@ -758,8 +761,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
           <div className="stat-sort-row">
           {!!board.medals && (
             <div className="stat-toggles">
-              {sortGroup === "rangliste" && gain30.size > 0 && toggle(Repeat, statPrefs.flip && !flipPinned,
-                () => { if (statPrefs.flip && !flipPinned) setStatPref("flip", false); else { setStatPref("flip", true); resumeFlip(); } },
+              {sortGroup === "rangliste" && gain30.size > 0 && toggle(Repeat, statPrefs.flip,
+                () => { if (statPrefs.flip) setStatPref("flip", false); else { setStatPref("flip", true); resumeFlip(); } },
                 t("Wechsel Rating / 30 Tage ausschalten"), t("Wechsel Rating / 30 Tage einschalten"))}
               {toggle(Trophy, statPrefs.podium, () => setStatPref("podium", !statPrefs.podium), t("Podest ausblenden"), t("Podest anzeigen"))}
               {statPrefs.podium && toggle(PersonStanding, statPrefs.anim, () => setStatPref("anim", !statPrefs.anim),
