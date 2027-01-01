@@ -22,9 +22,6 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
-  { version: "452.53", icon: "🎉", popup: false,
-    items: ["Aktuell gratuliert dir, wenn du Punkte aus dem Jackpot bekommst, und zeigt, wer sonst noch etwas geholt hat."],
-    en: ["What's new congratulates you when you win jackpot points and shows who else got some."] },
   { version: "452.52", icon: "📄", popup: false,
     items: ["Matches kannst du jetzt als PDF teilen und speichern – direkt nach dem Match und im Protokoll."],
     en: ["Share and save matches as a PDF – right after the match and from the protocol."] },
