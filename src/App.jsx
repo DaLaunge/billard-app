@@ -73,6 +73,8 @@ import NewsScreen from "./components/NewsScreen";
 import { newsMatches, readNewsSeen } from "./lib/news";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
+import FeedbackScreen from "./components/FeedbackScreen";
+import { feedbackLabel } from "./lib/feedbackCategories";
 import TutorialScreen, { TUTORIAL_PAGES } from "./components/TutorialScreen";
 // Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
 const QuizScreen = lazy(() => import("./components/QuizScreen"));
@@ -1801,7 +1803,9 @@ export default function App() {
   };
 
   const submitFeedback = async (category, message) => {
-    const { error } = await supabase.rpc("submit_feedback", { p_category: category, p_message: message });
+    let { error } = await supabase.rpc("submit_feedback", { p_category: category, p_message: message });
+    // Ohne die Migration 2027-01-01_feedback_categories.sql kennt die DB Lob/Kritik noch nicht (23514 = Pruefregel)
+    if (error?.code === "23514") ({ error } = await supabase.rpc("submit_feedback", { p_category: "other", p_message: `[${feedbackLabel(category)}] ${message}` }));
     if (error) { toast(t("Fehler: ") + error.message); return false; }
     toast(t("Danke für dein Feedback!"));
     return true;
@@ -2268,7 +2272,7 @@ export default function App() {
                   hideTabbar={hideTabbarPref} onSetHideTabbar={setHideTabbarPref} pings={pings} onFoundSanta={findSanta} santaKnown={badgesOfId(player.id).has("easter_santa")}
                   notifyMode={notifyMode} onSetNotifyMode={setNotifyMode}
                   pendingPopup={pendingPopupOn} onSetPendingPopup={setPendingPopup}
-                  onSubmitFeedback={submitFeedback} onDeleteAccount={deleteAccount} />
+                  onOpenFeedback={() => navPush({ tab: "feedback" })} onDeleteAccount={deleteAccount} />
               )}
               {tab === "profilvorschau" && (
                 <ProfilScreen nickname={player.nickname} matches={matches} rangliste={rangliste}
@@ -2290,13 +2294,14 @@ export default function App() {
                   achievementCounters={achievementCounters}
                   onInvite={() => navPush({ tab: "invite" })} toast={toast}
                   lang={lang} onLang={changeLang} onSetTheme={setTheme}
-                  onSubmitFeedback={submitFeedback} onDeleteAccount={deleteAccount} onReload={loadData}
+                  onDeleteAccount={deleteAccount} onReload={loadData}
                   onSetCardLayout={setCardLayout}
                   onOpenProfile={openProfile} />
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
               {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} page={subPage} onPage={(id) => navPush({ tab: "regeln", sub: id })} />}
               {tab === "tutorial" && <TutorialScreen page={subPage} onPage={(id) => navPush({ tab: "tutorial", sub: id })} onStart={startTutorial} />}
+              {tab === "feedback" && <FeedbackScreen playerId={player.id} onSubmit={submitFeedback} toast={toast} />}
               {tab === "quiz" && (
                 <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
                   <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}

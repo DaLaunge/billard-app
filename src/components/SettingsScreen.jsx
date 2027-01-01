@@ -1,5 +1,5 @@
 import { useState, useEffect, Fragment, cloneElement, useRef } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye, ChevronLeft, ChevronRight } from "lucide-react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Phone, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
 import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
@@ -12,7 +12,6 @@ import { pushAvailability } from "../lib/notifications";
 import Ball from "./Ball";
 import PasswordSection from "./PasswordSection";
 import PublicNameSwitch from "./widgets/PublicNameSwitch";
-import MyFeedbackTickets from "./MyFeedbackTickets";
 import ChangelogRow from "./widgets/ChangelogRow";
 import InfoButton from "./widgets/InfoButton";
 import MatchFlySwitch from "./widgets/MatchFlySwitch";
@@ -47,7 +46,7 @@ import { ChevronDown } from "lucide-react";
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
   onResetCardLayout, onSetCardLayout, onResetMenu, adminPanel, section, find, onOpenSection, onBack, pendingCount = 0, newsDot, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
-  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
+  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onOpenFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
@@ -128,15 +127,9 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     && (s.needs !== "clubs" || clubs.loaded) && (s.needs !== "locations" || locations.available));
   const current = sectionList.find((s) => s.id === section) || null;
   const editChap = { key: "settings", chaptered: true, active: current ? (current.admin ? "admin" : current.id) : "" };
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [feedbackCat, setFeedbackCat] = useState("bug");
-  const [feedbackMsg, setFeedbackMsg] = useState("");
-  const [feedbackSent, setFeedbackSent] = useState(false);
-  const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [deleteStep, setDeleteStep] = useState(0); // 0 versteckt, 1 erste Warnung, 2 Namen eintippen
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [ticketsRefresh, setTicketsRefresh] = useState(0);
 
   // Farbthema und Startseite: jede Auswahl wird sofort live angewendet
   // (applyTheme) UND sofort gespeichert - kein separater Speichern-Schritt.
@@ -180,15 +173,6 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     await onSetStartTab(value);
     setBusy(false);
   };
-
-  const sendFeedback = async () => {
-    if (!feedbackMsg.trim()) return;
-    setFeedbackBusy(true);
-    const ok = await onSubmitFeedback(feedbackCat, feedbackMsg.trim());
-    setFeedbackBusy(false);
-    if (ok) { setFeedbackMsg(""); setFeedbackSent(true); setTicketsRefresh((n) => n + 1); }
-  };
-  const closeFeedback = () => { setFeedbackOpen(false); setFeedbackSent(false); setFeedbackMsg(""); setFeedbackCat("bug"); };
 
   const confirmDelete = async () => {
     setDeleteBusy(true);
@@ -707,55 +691,18 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 </div>
               </div>
             )}
-            <div className="acct-sub">
-              <div className="acct-row">
-                <MessageCircle size={16} className="acct-ico" />
-                <span className="acct-text">{t("Feedback")}</span>
-                {!feedbackOpen && (
-                  <button type="button" className="icon-btn" onClick={() => setFeedbackOpen(true)}
-                    aria-label={t("Feedback geben")} title={t("Feedback geben")}>
+            {onOpenFeedback && (
+              <div className="acct-sub">
+                <div className="acct-row">
+                  <MessageCircle size={16} className="acct-ico" />
+                  <span className="acct-text">{t("Deine Meinung")}</span>
+                  <button type="button" className="icon-btn" onClick={onOpenFeedback}
+                    aria-label={t("Lob, Kritik und neue Ideen")} title={t("Lob, Kritik und neue Ideen")}>
                     <MessageSquarePlus size={18} />
                   </button>
-                )}
-                <InfoButton title={t("Feedback")}>{t("Bug gefunden oder eine Idee? Schreib's uns direkt.")}</InfoButton>
-              </div>
-              {feedbackOpen && (feedbackSent ? (
-                <>
-                  <p className="hint" style={{ marginTop: 6 }}>{t("Danke fürs Feedback! Magst du zusätzlich direkt schreiben?")}</p>
-                  <div className="acct-actions">
-                    <a className="icon-btn" href="https://t.me/+3MKzIVnJBblmZWVk" target="_blank" rel="noopener noreferrer"
-                      aria-label={t("Per Telegram")} title={t("Per Telegram")}><Send size={18} /></a>
-                    <a className="icon-btn" href="mailto:dalaunge@gmx.at" aria-label={t("Per E-Mail")} title={t("Per E-Mail")}><Mail size={18} /></a>
-                    <button type="button" className="icon-btn primary" onClick={closeFeedback}
-                      aria-label={t("Fertig")} title={t("Fertig")}><Check size={18} /></button>
-                  </div>
-                </>
-              ) : (
-                <div className="challenge-form">
-                  <div className="chips small" style={{ paddingBottom: 0, marginBottom: 8 }}>
-                    {[["bug", t("Bug")], ["idea", t("Idee")], ["other", t("Sonstiges")]].map(([v, label]) => (
-                      <button key={v} className={"chip" + (feedbackCat === v ? " active" : "")} onClick={() => setFeedbackCat(v)}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="search-row" style={{ marginBottom: 8 }}>
-                    <textarea rows={3} placeholder={t("Was ist los?")} value={feedbackMsg} maxLength={1000}
-                      style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--ivory)", fontSize: 14, padding: "11px 0", fontFamily: "inherit", resize: "vertical" }}
-                      onChange={(e) => setFeedbackMsg(e.target.value)} />
-                  </div>
-                  <div className="acct-actions">
-                    <button type="button" className="icon-btn" onClick={closeFeedback}
-                      aria-label={t("Abbrechen")} title={t("Abbrechen")}><X size={18} /></button>
-                    <button type="button" className="icon-btn primary" disabled={!feedbackMsg.trim() || feedbackBusy} onClick={sendFeedback}
-                      aria-label={feedbackBusy ? t("Speichere ...") : t("Absenden")} title={feedbackBusy ? t("Speichere ...") : t("Absenden")}>
-                      <Send size={18} />
-                    </button>
-                  </div>
                 </div>
-              ))}
-            </div>
-            <MyFeedbackTickets playerId={meRow.id} toast={toast} refreshKey={ticketsRefresh} />
+              </div>
+            )}
             <div className="acct-sub acct-actions">
               <button type="button" className="icon-btn" onClick={onLogout}
                 aria-label={t("Abmelden")} title={t("Abmelden")}><LogOut size={18} /></button>

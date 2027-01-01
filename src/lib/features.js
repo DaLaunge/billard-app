@@ -1,4 +1,4 @@
-import { Newspaper, BarChart3, Trophy, Radio, User, Award, Activity, Medal, UserPlus, Users, BookOpen, BrainCircuit, GraduationCap, Settings } from "lucide-react";
+import { Newspaper, BarChart3, Trophy, Radio, User, Award, Activity, Medal, UserPlus, Users, BookOpen, BrainCircuit, GraduationCap, Settings, MessageSquarePlus } from "lucide-react";
 
 /* KATALOG aller Menuefunktionen (452.17, Nutzer: skalierbar). EINE Funktion = EIN Eintrag; Menue, Leiste, Wischen, Gruppen,
    Startseiten-Wahl und der Burger-Knopf entstehen daraus. Neue Funktion: hier eintragen (ans Ende bzw. an die gewuenschte Stelle -
@@ -38,6 +38,8 @@ export const FEATURES = [
     keywords: "regeln foul anstoss rules" },
   { id: "quiz", label: "Quiz", icon: BrainCircuit, tab: "quiz", group: "play", tour: "tab-quiz",
     keywords: "quiz fragen regeln questions" },
+  { id: "feedback", label: "Deine Meinung", icon: MessageSquarePlus, tab: "feedback", group: "app",
+    keywords: "feedback lob kritik wunsch wuensche idee vorschlag bug fehler melden ticket praise suggestion" },
   { id: "tutorial", label: "Tutorial", icon: GraduationCap, tab: "tutorial", group: "app",
     keywords: "tutorial tour hilfe anleitung help guide" },
   { id: "settings", label: "Einstellungen", icon: Settings, tab: "einstellungen", group: "app", start: "settings",

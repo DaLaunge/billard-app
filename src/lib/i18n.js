@@ -2462,6 +2462,14 @@ const TRANSLATIONS = {
     "In der App zeigen": "Show in the app",
     "Die App Schritt für Schritt": "The app step by step",
     "Ganze Tour starten": "Start the full tour",
+    "Deine Meinung": "Your opinion",
+    "Lob, Kritik und neue Ideen": "Praise, criticism and new ideas",
+    "Lob": "Praise",
+    "Kritik": "Criticism",
+    "Was gefällt dir, was stört dich, was wünschst du dir?": "What do you like, what bothers you, what would you wish for?",
+    "Lieber direkt schreiben?": "Rather write directly?",
+    "Meine Nachrichten": "My messages",
+    "E-Mail": "Email",
   },
 };
 export function setLangGlobal(l) {

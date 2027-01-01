@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, Check, X, Plus, RotateCcw, Award, User, Download, Pencil, Shield, MessageCircle, ChevronDown, Lock, Mail, Send, ArrowUp, ArrowDown, Users, Trash2, Search, MapPin } from "lucide-react";
 import { supabase, DB_REF } from "../supabase";
 import { t } from "../lib/i18n";
+import { feedbackLabel } from "../lib/feedbackCategories";
 import { appConfirm } from "../lib/confirmDialog";
 import { fmtDate, fmtDateTime, fmtAgo, mSide, initials } from "../lib/format";
 import { fileDate } from "../lib/pdfExport";
@@ -410,7 +411,7 @@ export default function AdminScreen({ allPending, players, onConfirm, me, colorO
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span className="m-txt">
-                    <b>{f.category === "bug" ? t("Bug") : f.category === "idea" ? t("Idee") : t("Sonstiges")}</b>
+                    <b>{t(feedbackLabel(f.category))}</b>
                     {" · "}{f.player?.nickname || t("Unbekannt")}{" · "}{fmtDateTime(f.created_at)}
                   </span>
                   <p className="hint" style={{ marginTop: 2, marginBottom: 0 }}><EmojiText>{f.message}</EmojiText></p>

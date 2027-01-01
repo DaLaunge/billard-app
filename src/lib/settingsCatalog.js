@@ -52,6 +52,6 @@ export const SETTING_ITEMS = [
   item("konto", "Anmeldung & Sicherheit", "passwort password login e-mail", { sel: ".acct-row:has(.lucide-lock)" }),
   item("konto", "Was ist neu?", "neuigkeiten changelog version news"),
   item("konto", "Tutorial", "tour hilfe"),
-  item("konto", "Feedback", "bug idee fehler melden ticket"),
+  item("konto", "Deine Meinung", "feedback lob kritik bug idee fehler melden ticket"),
   item("konto", "Abmelden", "logout sign out", { sel: ".acct-actions" }),
 ];

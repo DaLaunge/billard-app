@@ -5041,3 +5041,15 @@ div.ach-next.stat-block:empty { display: none; }
 /* Tutorial-Bildschirm (452.40) */
 .tut-all { width: 100%; justify-content: center; margin-bottom: var(--card-gap); }
 .tut-page p { margin: 0 0 14px; line-height: 1.5; }
+
+/* Deine Meinung (452.41) */
+.fb-form { display: flex; flex-direction: column; gap: 10px; }
+.fb-form .chips { padding-bottom: 0; margin-bottom: 0; }
+.fb-form textarea { width: 100%; box-sizing: border-box; background: var(--surface-btn); border: 1.5px solid transparent; border-radius: 12px; color: var(--ivory);
+  font: inherit; font-size: calc(16px * var(--fs, 1)); padding: 11px 12px; resize: vertical; }
+.fb-form textarea:focus { outline: none; border-color: var(--accent); }
+.fb-form .btn { justify-content: center; margin: 0; }
+.fb-form .hint { margin: 0; }
+.fb-form .hint a { color: var(--accent); margin-left: 6px; white-space: nowrap; }
+.fb-tickets:empty { display: none; }
+.fb-tickets .acct-sub { border-top: 0; margin-top: 0; padding-top: 0; }
