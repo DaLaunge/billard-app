@@ -12,7 +12,7 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 
 **Wer, wie, wo.** Eigentümer/Nutzer: STefan (GitHub `DaLaunge`), schreibt Deutsch, Antworten auf Deutsch. Repo `DaLaunge/billard-app` (privat), Deploy GitHub → Vercel (jeder Push baut). Supabase: ein Test- und ein Prod-Projekt, SQL spielt der Nutzer selbst ein (Claude hat nur Lesezugriff).
 
-**Versionen.** `main` = Prod **452**, `test` = **452.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
+**Versionen.** `main` = Prod **453** (Release 2027-01-01), `test` = **453.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
 
 **Arbeitsregeln (verbindlich).**
 1. Entwickeln auf `test` bzw. Feature-Branches mit PR gegen `test`. **PRs gegen `test` werden nach Fertigstellung ohne Rückfrage selbst gemergt** (Projektanweisung). Nach `main` nur auf ausdrückliche Anweisung.
@@ -34,7 +34,8 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 2. Testturniere auf der Testumgebung beenden: Skript `sql/testturniere_beenden.sql` liegt in den Projektdateien (nicht im Repo), Ausführung nicht bestätigt.
 3. Nicht im Browser geprüft: Ghost-Reiter und die Podest-Animationen.
 4. Weitere in diesem Dokument als „vom Nutzer einzuspielen“ markierte Migrationen (z. B. `2026-12-15b_quiz.sql`, `2026-12-15_season_skins.sql`, `2026-12-08_records_menu.sql`, `2026-12-05f_card_layout_screens.sql`) sind nicht bestätigt eingespielt; Stand erfragen. Die Client-Funktionen fallen ohne Migration meist still zurück.
-5. `2026-12-30_lock_internal_functions.sql` (Sperre interner Funktionen, sicherheitsrelevant): auf Test eingespielt (Nutzer 2026-12-30, Kontrollabfrage leer), Prod noch offen.
+5. Alle SQL-Dateien zu Release 453 (`2026-12-30` bis `2027-01-01`, inkl. Sperre interner Funktionen) sind auf Prod eingespielt (Nutzer 2027-01-01).
+6. **Start-Story bleibt AUS** (Nutzer 2027-01-01: fuer die Spieler im Moment zu viel). Einschalten fruehestens ab Februar 2027 und nur auf seine Anweisung; bis dahin darf auf `test` an ihr probiert werden. Beim Einschalten in „Was ist neu?“ ankuendigen (Eintraege 452.6/452.11 sind `hidden`).
 
 **Wo anfangen.** `src/App.jsx` (Hub, State, Navigation), `src/components/` (ein Screen pro Menüpunkt), `src/lib/` (Logik, Caches, Prefs), `supabase/` (Migrationen), `scripts/` (Prüf-/Generatorskripte), `TESTKATALOG.md`, `REGELKUNDE_*.md`, `ANLEITUNG.md`, `PUSH_ANLEITUNG.md`, `ANDROID_ANLEITUNG.md`, `KONZEPT_CLUBS.md`.
 

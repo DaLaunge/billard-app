@@ -554,10 +554,29 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const setPlayerFilter = (v) => { setPlayerFilterState(v); try { localStorage.setItem("statPlayerFilter", JSON.stringify(v)); } catch { /* ignore */ } };
   const clubData = useClubData();
   const allow = useMemo(() => allowedNicks(playerFilter, clubData, players), [playerFilter, clubData, players]);
+  // Spieler im Verlauf-Diagramm (453.1): ein eigener Zustand - dazugewaehlte kommen zur Umgebung dazu, entfernte bleiben weg.
+  // Bewusst getrennt vom Filter der Listen, sonst stuende dort nach dem Dazuwaehlen nur noch dieser eine Spieler.
+  const [chartPick, setChartPickState] = useState(() => {
+    try { const v = JSON.parse(localStorage.getItem("statChartPlayers") || "null"); if (v && Array.isArray(v.add) && Array.isArray(v.hidden)) return v; } catch { /* ignore */ }
+    return { add: [], hidden: [] };
+  });
+  const setChartPick = (v) => { setChartPickState(v); try { localStorage.setItem("statChartPlayers", JSON.stringify(v)); } catch { /* ignore */ } };
+  const chartClubs = useMemo(() => allowedNicks({ clubs: playerFilter.clubs, players: [] }, clubData, players), [playerFilter.clubs, clubData, players]);
+  const chartNicks = useMemo(() => {
+    const nickOf = new Map((players || []).map((p) => [p.id, p.nickname]));
+    return { add: chartPick.add.map((id) => nickOf.get(id)).filter(Boolean), hidden: chartPick.hidden.map((id) => nickOf.get(id)).filter(Boolean) };
+  }, [chartPick, players]);
+  const idOfNick = (n) => players.find((p) => p.nickname === n)?.id;
+  const chartAdd = (n) => { const id = idOfNick(n); if (id) setChartPick({ add: [...chartPick.add.filter((x) => x !== id), id], hidden: chartPick.hidden.filter((x) => x !== id) }); };
+  const chartRemove = (n) => { const id = idOfNick(n); if (id) setChartPick({ add: chartPick.add.filter((x) => x !== id), hidden: [...chartPick.hidden.filter((x) => x !== id), id] }); };
+  // Die Spieler-Pille waehlt im Kapitel "Verlauf" fuer das Diagramm
+  const setChartFromPill = (v) => {
+    if (!v.clubs.length && !v.players.length) { setPlayerFilter({ ...playerFilter, clubs: [] }); setChartPick({ add: [], hidden: [] }); return; }
+    setPlayerFilter({ ...playerFilter, clubs: v.clubs });
+    setChartPick({ add: v.players, hidden: chartPick.hidden.filter((id) => !v.players.includes(id)) });
+  };
   const [filterOpen, setFilterOpen] = useState(null);
   const [barEl, setBarEl] = useState(null);
-  // "Spieler waehlen" im Verlauf-Diagramm oeffnet dieselbe Auswahl in der Filterleiste
-  const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
   // EINE Rangliste mit "Sortiert nach" (452.24, Nutzer: zu viele Tabs) statt der Kapitel Rating / Siege / Tempo. Was waehlbar ist,
   // folgt den sichtbaren Katalog-Teilen; "gain" (30 Tage) steckt in ratingSort (wechselt von selbst, 452.5).
   const [sortPick, setSortPick] = useState(() => {
@@ -651,7 +670,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         onOpenProfile={onOpenProfile} {...cardHide("fleissTopf")} />
     ),
     entwicklung: (
-      <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} allow={allow} onPickPlayers={openWhoPanel} {...cardHide("entwicklung")} />
+      <EntwicklungBlock snapshots={snapshots} players={players} rangliste={rangliste} me={me} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} matches={matches} disc={ratingDisc} allow={chartClubs} added={chartNicks.add} hidden={chartNicks.hidden} onAdd={chartAdd} onRemove={chartRemove} {...cardHide("entwicklung")} />
     ),
     letzteMatches: (
       <MatchHistoryBlock view={listView} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} allow={allow} discFilter={globalDisc} modeFilter={globalMode} matches={matches} players={players} me={me} onOpenProfile={onOpenProfile} onOpenProtokoll={onOpenProtokoll} {...cardHide("letzteMatches")} />
@@ -828,7 +847,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
       {showChapterBar && <SegmentBar segments={segments} active={activeSeg} onChange={pickSeg} label={t("Bereich")} storageKey="stat" />}
       {(
         <StatFilterPills disc={globalDisc} disciplines={disciplines} onDisc={setGlobalDisc} mode={globalMode} onMode={setGlobalMode}
-          pf={playerFilter} onPf={setPlayerFilter} nearby={globalNearby} onNearby={setGlobalNearby} open={filterOpen} onOpen={setFilterOpen}
+          additive={chaptersMode && activeSeg === "verlauf"}
+          pf={chaptersMode && activeSeg === "verlauf" ? { clubs: playerFilter.clubs, players: chartPick.add } : playerFilter}
+          onPf={chaptersMode && activeSeg === "verlauf" ? setChartFromPill : setPlayerFilter} nearby={globalNearby} onNearby={setGlobalNearby} open={filterOpen} onOpen={setFilterOpen}
           me={me} players={players} matches={matches} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
           pinned={!chaptersMode} barRef={setBarEl} />
       )}
