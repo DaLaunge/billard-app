@@ -229,10 +229,16 @@ export default function App() {
   // den wiederhergestellten Zustand verwerfen. Das eigentliche Loeschen
   // passiert separat im Effekt direkt darunter (idempotent, daher unkritisch
   // bei ebenfalls doppeltem Aufruf).
+  // Auch ein ganz normales Neuladen (Herunterziehen, F5) bleibt auf derselben
+  // Seite: window.history.state ueberlebt den Reload, ein echter Neustart der
+  // App beginnt ohne und landet auf der Startseite. Ausgenommen die Match-
+  // Eingabe: dort uebernimmt die Rueckfrage "Unfertiges Match" (matchDraft.js).
   const [resumedNav] = useState(() => {
     try {
       const raw = sessionStorage.getItem(RESUME_NAV_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (raw) return JSON.parse(raw);
+      const s = window.history.state;
+      return s?.tab && s.tab !== "match" ? s : null;
     } catch { return null; }
   });
   useEffect(() => {
