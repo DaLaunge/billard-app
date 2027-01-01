@@ -38,8 +38,8 @@ export const START_TAB_OF = Object.fromEntries(FEATURES.filter((f) => f.start).m
 export const START_TABS = Object.values(START_TAB_OF);
 /* Die angehefteten Punkte in der Reihenfolge der Leiste (wie in App.jsx pinnedEntries). */
 export const pinnedOrder = (prefs) => prefs.order.filter((id) => prefs.pinned.includes(id));
-// Im neuen Layout (lib/uiLayout.js) sind "Meine Erfolge" und "Meine Zahlen" Kapitel von "Ich" und keine Menuepunkte; sie bleiben in der
-// gespeicherten Reihenfolge, damit das alte Layout sie unveraendert wiederfindet.
+// Im neuen Layout (lib/uiLayout.js) ist "Meine Zahlen" ein Kapitel von "Ich" und kein Menuepunkt ("Meine Erfolge" ist seit 452.37 beides); es bleibt in der
+// gespeicherten Reihenfolge, damit das alte Layout es unveraendert wiederfindet.
 export const hiddenInLayout = (id) => isNewLayout() && !!FEATURE_BY_ID[id]?.chapter;
 // Die Punkte der Leiste unten (Startseiten-Grafik): die obersten MAX_PINNED sichtbaren, (Grafik der Startseiten-Wahl)
 export const barOrder = (prefs) => prefs.order.filter((id) => !hiddenInLayout(id)).slice(0, MAX_PINNED);

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.37", icon: "🏅", popup: false,
+    items: ["Deine Erfolge findest du im neuen Layout jetzt auch im Hauptmenü und unter „Ich“ bei den Bereichen. Im Menü kannst du sie auch in die Leiste unten ziehen."],
+    en: ["In the new layout your achievements are now in the main menu too, and under “Me” in the sections list. You can also drag them from the menu into the bottom bar."] },
   { version: "452.36", icon: "📱", popup: false,
     items: ["Einstellungen: Unterseiten gleiten jetzt weich herein und hinaus, und beim Zurückgehen steht die Liste wieder an derselben Stelle."],
     en: ["Settings: subpages now slide in and out smoothly, and going back returns you to the same spot in the list."] },

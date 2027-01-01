@@ -79,7 +79,7 @@ import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
 import BottomBar from "./components/BottomBar";
-import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout } from "./lib/menuPrefs";
+import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout, barOrder } from "./lib/menuPrefs";
 import { FEATURES, FEATURE_TABS, TAB_OF, labelOf, isAvailable } from "./lib/features";
 import { isNewLayout } from "./lib/uiLayout";
 import SegmentBar from "./components/widgets/SegmentBar";
@@ -1818,9 +1818,11 @@ export default function App() {
     settings: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0,
   };
   const menuRun = { turnier: openTurniereMenu, tutorial: () => startTutorial(null) };
+  // "Ich" leuchtet auch bei seinen Kapiteln - bei den Erfolgen nur, solange sie nicht selbst in der Leiste stehen
+  const ichTabs = !NEW_LAYOUT ? [] : barOrder(menuPrefs).includes("achievements") ? ["zahlen"] : ["zahlen", "erfolge"];
   const menuMeta = Object.fromEntries(FEATURES.map((f) => [f.id, {
     icon: f.icon, label: labelOf(f.id, NEW_LAYOUT), tour: f.tour, badge: menuBadges[f.id],
-    on: !!f.tab && (tab === f.tab || !!f.also?.includes(tab) || (NEW_LAYOUT && f.id === "profil" && (tab === "zahlen" || tab === "erfolge"))),
+    on: !!f.tab && (tab === f.tab || !!f.also?.includes(tab) || (f.id === "profil" && ichTabs.includes(tab))),
     run: menuRun[f.id] || (() => navPush({ tab: f.tab })),
   }]));
   const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && isAvailable(id, { admin: player?.role === "admin", clubs: clubsMenu.loaded })).map((id) => ({ id, ...menuMeta[id] }));

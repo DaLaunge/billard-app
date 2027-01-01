@@ -2944,6 +2944,7 @@ html::-webkit-scrollbar-thumb, body::-webkit-scrollbar-thumb, .content::-webkit-
 
 .pf-id-card { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--accent-line);
   border-radius: 18px; background: var(--felt-2); color: var(--ivory); font: inherit; text-align: left; cursor: pointer; }
+.pf-identity-extra { display: flex; flex-direction: column; gap: 8px; }
 .pf-id-card:hover { border-color: var(--accent); }
 .pf-id-card > svg:first-child { color: var(--accent); flex: none; }
 .pf-id-card > svg:last-child { margin-left: auto; color: var(--ivory-dim); flex: none; }

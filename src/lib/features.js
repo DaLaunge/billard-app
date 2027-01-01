@@ -11,7 +11,7 @@ import { Newspaper, BarChart3, Trophy, Radio, User, Award, Activity, Medal, User
    tour     data-tour-Anker fuers Tutorial
    start    Wert in players.start_tab, wenn als Startseite waehlbar (neuer Wert braucht eine Migration der DB-Pruefung)
    needs    "clubs": nur, wenn die Club-Tabellen da sind; "admin": nur fuer Admins
-   chapter  im neuen Layout ein Kapitel von "Ich" und kein eigener Menuepunkt
+   chapter  im neuen Layout nur ein Kapitel von "Ich" und kein eigener Menuepunkt (Zahlen; die Erfolge sind seit 452.37 beides)
    keywords Suchwoerter (deutsch und englisch) fuer die Suche auf der Seite "Alles" */
 export const FEATURES = [
   { id: "stats", label: "Statistik", icon: BarChart3, tab: "stats", also: ["fremdprofil"], group: "play", tour: "tab-stats", start: "stats",
@@ -24,7 +24,7 @@ export const FEATURES = [
     keywords: "profil ich profile me" },
   { id: "news", label: "Aktuell", icon: Newspaper, tab: "aktuell", group: "community", tour: "tab-aktuell",
     keywords: "aktuell neuigkeiten heute news feed hoehepunkte" },
-  { id: "achievements", label: "Meine Erfolge", icon: Award, tab: "erfolge", group: "me", tour: "tab-erfolge", start: "erfolge", chapter: true,
+  { id: "achievements", label: "Meine Erfolge", icon: Award, tab: "erfolge", group: "me", tour: "tab-erfolge", start: "erfolge",
     keywords: "erfolge abzeichen badges achievements" },
   { id: "mystats", label: "Meine Zahlen", icon: Activity, tab: "zahlen", group: "me", tour: "tab-zahlen", start: "zahlen", chapter: true,
     keywords: "zahlen historie head to head numbers history" },
