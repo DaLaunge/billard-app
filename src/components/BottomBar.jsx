@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { Plus } from "lucide-react";
 import { t } from "../lib/i18n";
 
@@ -20,11 +21,27 @@ function Tab({ e, drag, tour }) {
 
 export default function BottomBar({ entries, onNewMatch, hidden, inMenu, arranging, Slot }) {
   const split = Math.ceil(entries.length / 2);
+  /* Die Hoehe haengt an der Beschriftung (zweizeilig, Schriftgroesse): der Balken ueber der Leiste (laufendes Match, Tisch bereit)
+     richtet sich ueber --tabbar-h danach aus. Das "+" ragt oben heraus und zaehlt mit. */
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const nav = ref.current;
+    if (inMenu || !nav || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const fab = nav.querySelector(".fab");
+      const h = nav.offsetHeight ? nav.offsetHeight + Math.max(0, -(fab?.offsetTop ?? 0)) : 0;
+      if (h) document.documentElement.style.setProperty("--tabbar-h", h + "px");
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [inMenu, entries.length]);
   const btn = (e) => (Slot
     ? <Slot key={e.id} e={e}>{(drag) => <Tab e={e} drag={drag} />}</Slot>
     : <Tab key={e.id} e={e} tour={e.tour} />);
   return (
-    <nav className={"tabbar" + (hidden ? " tabbar-off" : "") + (inMenu ? " in-menu" : "") + (arranging ? " arranging" : "")}>
+    <nav ref={ref} className={"tabbar" + (hidden ? " tabbar-off" : "") + (inMenu ? " in-menu" : "") + (arranging ? " arranging" : "")}>
       {entries.slice(0, split).map(btn)}
       <button data-tour={inMenu ? undefined : "tab-fab"} className="tab fab" onClick={onNewMatch} aria-label={t("Neues Match")}>
         <span className="fab-shine" />
