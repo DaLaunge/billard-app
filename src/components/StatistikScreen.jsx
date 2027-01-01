@@ -624,7 +624,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   };
   const siegeSort = sortGroup === "siege" ? sortValue : "siege";
   // Bestenlisten als Karten oder Liste (448.2, nur neues Layout, global in den Einstellungen, Standard Karten)
-  const [listView] = useState(() => (isNewLayout() ? getListView() : "table"));
+  const [listView] = useState(getListView);
   const siegeRows = useMemo(() => {
     const all = Object.values(stats);
     const qual = (p) => p.spiele >= 10;

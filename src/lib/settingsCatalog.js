@@ -38,7 +38,7 @@ export const SETTING_ITEMS = [
   item("geraet", "Erinnerung: Planung wird live", "planung reminder"),
   item("geraet", "Benachrichtigungen", "hinweise notifications"),
   item("geraet", "Push", "nachrichten notifications"),
-  item("geraet", "Bestenlisten als Karten", "tabelle ansicht list cards", { only: "new" }),
+  item("geraet", "Bestenlisten als Karten", "tabelle ansicht list cards"),
   item("geraet", "Rangliste schaltet von selbst durch", "karussell carousel story wechsel rangliste rating 30 tage siege automatisch"),
   item("geraet", "Stockerlplätze in den Statistiken anzeigen", "podest podium siegerpodest figuren"),
   item("geraet", "Figuren auf dem Podest bewegen", "animation tanzen podest podium bewegung"),
