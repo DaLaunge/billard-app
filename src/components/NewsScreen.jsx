@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronRight, Swords, TrendingUp, Trophy, Flame, Zap, UserPlus, FileText, CalendarDays, Sparkles, CircleDollarSign } from "lucide-react";
 import { t, getLang } from "../lib/i18n";
 import { fmtRating, initials } from "../lib/format";
 import { circles, computeNews, hardBadges, computeSince, dayKey, readNewsSeen, storeNewsSeen } from "../lib/news";
 import { loadBadgeAwards } from "../lib/badgeAwards";
+import { getBonusLedger, useBonusLedgerVersion, monthStartMs } from "../lib/activityBonus";
 import { useClubData, clubsOfPlayer } from "../lib/clubStore";
 import Emoji from "./Emoji";
 import { appConfirm } from "../lib/confirmDialog";
@@ -22,7 +23,7 @@ const RECORD = {
   day: ["Neuer Rekord: {name}, {n} Matches an einem Tag"],
   rating: ["Neues höchstes Rating: {name} mit {n}"],
 };
-const ICON = { record: Trophy, rank: TrendingUp, upset: Zap, streak: Flame, debut: UserPlus };
+const ICON = { record: Trophy, rank: TrendingUp, upset: Zap, streak: Flame, debut: UserPlus, jackpot: CircleDollarSign };
 
 const dayLabel = (key) => {
   if (key === dayKey(new Date())) return t("Heute");
@@ -30,7 +31,9 @@ const dayLabel = (key) => {
   const d = new Date(key + "T12:00:00");
   return d.toLocaleDateString(getLang() === "en" ? "en-US" : "de-AT", { weekday: "long", day: "numeric", month: "long", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
 };
-const hitText = (h, badges) => {
+const monthName = (month) => new Date(month + "T12:00:00").toLocaleDateString(getLang() === "en" ? "en-US" : "de-AT", { month: "long" });
+const hitText = (h, badges, mine) => {
+  if (h.type === "jackpot") return mine ? t("Glückwunsch! Du hast +{n} Punkte aus dem Jackpot geholt.", { n: fmtRating(h.value) }) : t("{name} holt +{n} Punkte aus dem Jackpot. Glückwunsch!", { name: h.nick, n: fmtRating(h.value) });
   if (h.type === "badge") return t("{name}: Erfolg „{badge}“", { name: h.nick, badge: t(badges.get(h.badge).name) }) + (h.more ? " " + t("und {n} weitere", { n: h.more }) : "");
   if (h.type === "record") return t(RECORD[h.kind][0], { name: h.nick, n: h.kind === "rating" ? fmtRating(h.value) : h.value });
   if (h.type === "rank") return t("{name} steigt von Platz {a} auf {b}", { name: h.nick, a: h.from, b: h.to });
@@ -59,8 +62,13 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
     const clubNicks = new Set(clubs.members.filter((m) => ids.has(m.club_id)).map((m) => clubs.nickById?.[m.player_id]).filter(Boolean));
     return circles({ me, matches, rangliste, clubNicks });
   }, [clubs, me, matches, rangliste]);
-  const days = useMemo(() => computeNews({ matches, players, snapshots, awards, holders, known: badges, hard: hardBadges(catalog), circle }),
-    [matches, players, snapshots, awards, holders, badges, catalog, circle]);
+  const ledgerVersion = useBonusLedgerVersion();
+  const days = useMemo(() => computeNews({ matches, players, snapshots, awards, holders, known: badges, hard: hardBadges(catalog), circle, bonuses: getBonusLedger() }),
+    [matches, players, snapshots, awards, holders, badges, catalog, circle, ledgerVersion]);
+  // Mein Jackpot-Gewinn: seit dem letzten Besuch ausgezahlt, bzw. noch drei Tage lang
+  const jackpot = getBonusLedger().filter((b) => b.player_id === me.id && b.discipline === "Gesamt" && b.amount >= 0.05).at(-1);
+  const paidAt = jackpot ? monthStartMs(jackpot.month, 1) : 0;
+  const won = jackpot && (paidAt > new Date(since).getTime() || Date.now() - paidAt < 3 * 86400000) ? jackpot : null;
   const mine = useMemo(() => computeSince({ matches, players, snapshots, me, since }), [matches, players, snapshots, me, since]);
   const [limit, setLimit] = useState(DAYS_STEP);
   const [open, setOpen] = useState({});
@@ -78,7 +86,7 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
   ));
   const ball = (name, size = 34) => <Ball nick={name} color={colorOf(name)} label={initials(name)} badge={badgeOf(name)} photo={photoOf(name)} size={size} />;
   // Der Block erscheint nur, wenn es wirklich etwas gibt, das MICH betrifft (452.30, Nutzer)
-  const forMe = !!(mine.to || mine.passedBy.length || pendingCount || challengeCount);
+  const forMe = !!(mine.to || mine.passedBy.length || pendingCount || challengeCount || won);
 
   return (
     <div className="screen">
@@ -93,16 +101,18 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
       <div className="screen-stack">
         {forMe && <section className="stat-block">
           <div className="stat-block-head"><h3><Sparkles size={17} /> {t("Neuigkeiten für dich")}</h3></div>
+          <p className="news-hello">{t("Hallo {name}, schön, dass du da bist!", { name: me.nickname })}</p>
+          {won && <button type="button" className="news-row news-main news-win" onClick={onOpenStats}><span className="news-emoji"><Emoji e="🎉" /></span><span>{t("Glückwunsch! Du hast im {month} fleißig gespielt. Dafür schenke ich dir +{n} Punkte aus dem Jackpot.", { month: monthName(won.month), n: fmtRating(won.amount) })}</span></button>}
           {mine.passedBy.slice(0, 3).map((n) => (
             <div className="news-row" key={n}>
-              <button type="button" className="news-main" onClick={() => onOpenProfile(n)}>{ball(n)}<span>{t("{name} hat dich in der Rangliste überholt", { name: n })}</span></button>
+              <button type="button" className="news-main" onClick={() => onOpenProfile(n)}>{ball(n)}<span>{t("{name} ist in der Rangliste an dir vorbeigezogen. Lust auf eine Revanche?", { name: n })}</span></button>
               {onChallenge && !busy.has(byNick.get(n)?.id) && <button type="button" className="icon-btn small" onClick={() => challenge(n)} aria-label={t("{name} herausfordern", { name: n })} title={t("Herausfordern")}><Swords size={16} /></button>}
             </div>
           ))}
-          {mine.to && <button type="button" className="news-row news-main" onClick={onOpenStats}><TrendingUp size={20} className="news-ico" /><span>{t("Du bist jetzt Platz {b} (vorher {a})", { a: mine.from, b: mine.to })}</span></button>}
-          {pendingCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenStats}><FileText size={20} className="news-ico" /><span>{pendingCount === 1 ? t("1 Match wartet auf deine Bestätigung") : t("{n} Matches warten auf deine Bestätigung", { n: pendingCount })}</span></button>}
-          {challengeCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenLive}><Swords size={20} className="news-ico" /><span>{challengeCount === 1 ? t("1 Herausforderung wartet auf dich") : t("{n} Herausforderungen warten auf dich", { n: challengeCount })}</span></button>}
-          {mine.fresh > 0 && <p className="hint">{mine.fresh === 1 ? t("1 neues Match seit deinem letzten Besuch") : t("{n} neue Matches seit deinem letzten Besuch", { n: mine.fresh })}</p>}
+          {mine.to && <button type="button" className="news-row news-main" onClick={onOpenStats}><TrendingUp size={20} className="news-ico" /><span>{mine.to < mine.from ? t("Stark! Du bist von Platz {a} auf {b} geklettert.", { a: mine.from, b: mine.to }) : t("Du bist jetzt auf Platz {b} (vorher {a}). Da geht noch was!", { a: mine.from, b: mine.to })}</span></button>}
+          {pendingCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenStats}><FileText size={20} className="news-ico" /><span>{pendingCount === 1 ? t("Schau mal: 1 Match wartet auf deine Bestätigung.") : t("Schau mal: {n} Matches warten auf deine Bestätigung.", { n: pendingCount })}</span></button>}
+          {challengeCount > 0 && <button type="button" className="news-row news-main" onClick={onOpenLive}><Swords size={20} className="news-ico" /><span>{challengeCount === 1 ? t("Du wurdest herausgefordert. Nimmst du an?") : t("{n} Herausforderungen warten auf dich. Nimmst du an?", { n: challengeCount })}</span></button>}
+          {mine.fresh > 0 && <p className="hint">{mine.fresh === 1 ? t("Seit deinem letzten Besuch gab es 1 neues Match.") : t("Seit deinem letzten Besuch gab es {n} neue Matches.", { n: mine.fresh })}</p>}
         </section>}
 
         <UpcomingCard me={me} pings={pings} plannings={plannings} circle={circle} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
@@ -121,7 +131,7 @@ export default function NewsScreen({ matches, players, snapshots, rangliste, cat
                   <button type="button" key={i} className={"news-row news-main" + (h.nick === me.nickname ? " mine" : "") + (h.big ? " big" : "")}
                     onClick={() => onOpenProfile(h.nick)}>
                     {h.type === "badge" ? <span className="news-emoji"><Emoji e={badges.get(h.badge).emoji} /></span> : <Icon size={20} className="news-ico" />}
-                    <span>{h.big && <em className="news-big">{t("Herausragend")}</em>}{hitText(h, badges)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
+                    <span>{h.big && <em className="news-big">{t("Herausragend")}</em>}{hitText(h, badges, h.nick === me.nickname)}{h.match && <small> {h.match.score1}:{h.match.score2}</small>}</span>
                     {ball(h.nick, 28)}
                   </button>
                 );
