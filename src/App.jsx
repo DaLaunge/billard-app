@@ -5,7 +5,7 @@ import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Radio, RefreshCw, FileText, Menu } from "lucide-react";
+import { Radio, RefreshCw, FileText, Menu, ChevronRight } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -19,7 +19,7 @@ import { loadSnapshots } from "./lib/snapshotCache";
 import { loadMatches, attachMatchPlayers } from "./lib/matchCache";
 import { loadBadgeCatalog } from "./lib/catalogCache";
 import { fetchAll } from "./lib/fetchAll";
-import { loadMatchDraft, clearMatchDraft, describeDraft } from "./lib/matchDraft";
+import { loadMatchDraft, clearMatchDraft, describeDraft, parkMatchDraft } from "./lib/matchDraft";
 import { hashColor, initials, isDoubles, mSide, fmtDate, withRatingDecimals } from "./lib/format";
 import { getPendingReport, sendPendingReport, isNetworkError } from "./lib/offlineReport";
 import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERSION, HEYBALL, ONE_POCKET } from "./lib/constants";
@@ -302,7 +302,19 @@ export default function App() {
   // Sowohl der Browser-Zurueck-Button als auch die eigenen "Zurueck"-Pfeile
   // in der App (per window.history.back(), siehe onBack-Props unten)
   // bringen zur vorherigen Ansicht zurueck.
-  const applyNavState = useCallback((s) => {
+  // Geparktes Match (452.42, Nutzer: waehrend eines Matches in der App stoebern koennen; lib/matchDraft.js): der Stand liegt im Entwurf.
+  // JEDER Weg in die Match-Eingabe ("+", Herausfordern, Verlauf ...) fuehrt dann zu diesem Match zurueck - ein neues wuerde es ueberschreiben.
+  const [parkedMatch, setParkedMatch] = useState(null);
+  const [resumeDraft, setResumeDraft] = useState(null);
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  const playerIdRef = useRef(null);
+  playerIdRef.current = player?.id ?? null;
+  const applyNavState = useCallback((s0) => {
+    // direkt aus dem Speicher: ein Link (?vs=) kann schon vor dem ersten loadData() hierher fuehren
+    const d = s0.tab === "match" && tabRef.current !== "match" ? loadMatchDraft(playerIdRef.current) : null;
+    const s = d ? { tab: "match", vsOpp: d.match.opp, matchTournamentCtx: d.match.tournamentCtx || null } : s0;
+    if (d) setResumeDraft(d);
     setTab(s.tab);
     setProfileName(s.profileName ?? null);
     setProtokollMatch(s.protokollMatch ?? null);
@@ -333,13 +345,13 @@ export default function App() {
   // gesetzt - so unterscheidet der Handler "gewollt verlassen" von einem
   // Zurueck/Vor-Klick mitten in der Eingabe (dann: einfach den Match-
   // Stand erneut pushen, tab bleibt "match", nichts geht verloren).
-  const tabRef = useRef(tab);
-  tabRef.current = tab;
   const vsOppRef = useRef(vsOpp);
   vsOppRef.current = vsOpp;
   const matchTournamentCtxRef = useRef(matchTournamentCtx);
   matchTournamentCtxRef.current = matchTournamentCtx;
   const allowLeaveMatchRef = useRef(false);
+  // Setzt MatchScreen: parkt das laufende Match und liefert true; false, wenn nichts zu parken ist (Auswahl, gerade beim Speichern, gemeldet)
+  const parkMatchRef = useRef(null);
   // Startseite: beim allerersten Player-Laden nach App-Start (nicht bei
   // jedem Session-Refresh, siehe unten) auf die in den Profileinstellungen
   // gespeicherte Startseite springen. Der Ref sorgt dafuer, dass spaetere
@@ -349,7 +361,8 @@ export default function App() {
   useEffect(() => {
     try { window.history.replaceState(resumedNav || { tab: "stats" }, ""); } catch { /* ignore */ }
     const onPop = (e) => {
-      if (tabRef.current === "match" && !allowLeaveMatchRef.current) {
+      // Zurueck im laufenden Match parkt es (nichts geht verloren, der Balken fuehrt zurueck); in der Auswahl bleibt es wie bisher gesperrt
+      if (tabRef.current === "match" && !allowLeaveMatchRef.current && !parkMatchRef.current?.()) {
         try { window.history.pushState({ tab: "match", vsOpp: vsOppRef.current, matchTournamentCtx: matchTournamentCtxRef.current }, ""); } catch { /* ignore */ }
         return;
       }
@@ -903,12 +916,23 @@ export default function App() {
   // fortgesetzt werden soll. resumeDraft geht beim Fortsetzen an MatchScreen
   // und wird beim Verlassen der Match-Eingabe wieder geleert.
   const [draftOffer, setDraftOffer] = useState(null);
-  const [resumeDraft, setResumeDraft] = useState(null);
   useEffect(() => {
-    if (!player?.id || !initialLoadDone || tab === "match") return;
+    if (!player?.id) { setParkedMatch(null); return; }
+    if (tab === "match") { setParkedMatch(null); return; }
+    if (!initialLoadDone) return;
+    const d = loadMatchDraft(player.id);
     setResumeDraft(null);
-    setDraftOffer(loadMatchDraft(player.id));
+    setParkedMatch(d?.parked ? d : null);
+    setDraftOffer(d && !d.parked ? d : null);
   }, [player?.id, initialLoadDone, tab]);
+  const backToMatch = () => navPush({ tab: "match" });
+  // Wer bei geparktem Match ein anderes beginnen will, landet beim laufenden und erfaehrt, warum
+  const openMatch = (s) => {
+    const d = loadMatchDraft(player?.id)?.match;
+    const same = d && (s.matchTournamentCtx ? d.tournamentCtx?.tournamentMatchId === s.matchTournamentCtx.tournamentMatchId : !s.vsOpp || d.opp?.id === s.vsOpp.id);
+    if (d && !same) toast(t("Du hast noch ein laufendes Match. Beende es zuerst."));
+    navPush({ tab: "match", ...s });
+  };
   const resumeMatch = () => {
     const d = draftOffer;
     setDraftOffer(null); setResumeDraft(d);
@@ -1394,7 +1418,7 @@ export default function App() {
     if (!vs || !player || players.length === 0) return;
     clearVs();
     const o = players.find((p) => p.id === vs && p.id !== player.id && !p.is_ghost && !p.blocked);
-    if (o) { navPush({ tab: "match", vsOpp: o }); }
+    if (o) { openMatch({ vsOpp: o }); }
     else toast(t("Der gescannte Spieler wurde nicht gefunden."));
   }, [player, players, toast, navPush]);
 
@@ -1792,7 +1816,7 @@ export default function App() {
 
   const openProfile = (nick) => navPush({ tab: "fremdprofil", profileName: nick });
   const openProtokoll = (m) => navPush({ tab: "protokoll", protokollMatch: m, protokollBackTab: tab });
-  const startMatchVs = (opponent) => navPush({ tab: "match", vsOpp: opponent });
+  const startMatchVs = (opponent) => openMatch({ vsOpp: opponent });
   // Push-Abo vor dem Abmelden loeschen (braucht noch die Sitzung) - sonst
   // bekaeme dieses Geraet weiter die Nachrichten des abgemeldeten Spielers.
   // Die Stufe selbst bleibt stehen; nach dem naechsten Anmelden legt
@@ -2061,7 +2085,7 @@ export default function App() {
                 </div>
               </div>
             )}
-            {tourneyReady && notifyMode !== "off" && tab !== "match" && !celebrate && (() => {
+            {tourneyReady && notifyMode !== "off" && tab !== "match" && !parkedMatch && !celebrate && (() => {
               const iAmP1 = tourneyReady.player1_id === player.id;
               const oppName = (iAmP1 ? tourneyReady.player2 : tourneyReady.player1)?.nickname;
               return (
@@ -2086,7 +2110,7 @@ export default function App() {
                 </div>
               );
             })()}
-            {wsReady && notifyMode !== "off" && tab !== "match" && tab !== "winnerstays" && !celebrate && !tourneyReady && (() => {
+            {wsReady && notifyMode !== "off" && tab !== "match" && !parkedMatch && tab !== "winnerstays" && !celebrate && !tourneyReady && (() => {
               const nameOfId = (id) => players.find((p) => p.id === id)?.nickname;
               const oppName = [nameOfId(wsReady.oppPlayer1Id), nameOfId(wsReady.oppPlayer2Id)].filter(Boolean).join(" & ");
               return (
@@ -2146,7 +2170,7 @@ export default function App() {
                   updateMenuPrefs({ order, pinned: order.slice(0, MAX_PINNED) });
                 }} />
             )}
-            <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
+            <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((parkedMatch || tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
               {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && !openSub && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
@@ -2181,6 +2205,7 @@ export default function App() {
                   onReload={loadData} initialOpp={matchTournamentCtx ? tourOpp : vsOpp} onChallenge={createChallenge}
                   onOpenProtokoll={openProtokoll} tournamentCtx={matchTournamentCtx}
                   keepAwake={keepAwakeNow} onSetKeepAwake={setKeepAwakeNow} resumeDraft={resumeDraft}
+                  parkRef={parkMatchRef} onBrowse={() => window.history.back()}
                   onDone={() => { clearMatchDraft(player.id); loadData(); allowLeaveMatchRef.current = true; window.history.back(); }}
                   onCancel={() => {
                     clearMatchDraft(player.id);
@@ -2319,7 +2344,7 @@ export default function App() {
               {tab === "turnierdetail" && tournamentId && (
                 <TurnierRasterScreen tournamentId={tournamentId} me={player} players={players} matches={matches} toast={toast}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onReload={loadData} onBack={() => navReplace({ tab: "turnier" })}
-                  onReportTournamentMatch={(ctx) => navPush({ tab: "match", matchTournamentCtx: ctx })}
+                  onReportTournamentMatch={(ctx) => openMatch({ matchTournamentCtx: ctx })}
                   keepAwake={keepAwakeNow} onSetKeepAwake={setKeepAwakeNow} />
               )}
               {tab === "winnerstays" && winnerStaysId && (
@@ -2336,14 +2361,25 @@ export default function App() {
                 bleibt dieser Banner sichtbar, solange tourneyReadyList etwas
                 enthaelt - verschwindet von selbst, sobald das Ergebnis gemeldet
                 wurde (dieselbe Quelle wie der Turniere-Tabbar-Badge). */}
-            {tourneyReadyList.length > 0 && tab !== "match" && (() => {
+            {/* Laufendes, geparktes Match (452.42): ein Tipp fuehrt zurueck. Geht vor den Tisch-Hinweisen darunter - wer spielt, spielt. */}
+            {parkedMatch && tab !== "match" && (() => {
+              const d = describeDraft(parkedMatch);
+              return (
+                <button type="button" className={"tourney-table-banner running-match" + (tabbarHidden ? " tabbar-off" : "")} onClick={backToMatch}>
+                  <span className="running-dot" aria-hidden="true" />
+                  <span className="running-text"><small>{t("Laufendes Match")}</small><strong>{t("gegen {name}", { name: d.opponent })}</strong></span>
+                  <b className="running-score">{d.score}</b>
+                  <span className="running-go">{t("Zum Match")} <ChevronRight size={17} /></span>
+                </button>
+              );
+            })()}
+            {tourneyReadyList.length > 0 && tab !== "match" && !parkedMatch && (() => {
               const next = tourneyReadyList[0];
               const iAmP1 = next.player1_id === player.id;
               const oppName = (iAmP1 ? next.player2 : next.player1)?.nickname;
               return (
                 <button className={"tourney-table-banner" + (tabbarHidden ? " tabbar-off" : "")}
-                  onClick={() => navPush({
-                    tab: "match",
+                  onClick={() => openMatch({
                     matchTournamentCtx: {
                       tournamentMatchId: next.id, discipline: next.tournament?.discipline,
                       player1Id: next.player1_id, player2Id: next.player2_id,
@@ -2358,7 +2394,7 @@ export default function App() {
             {/* Wie der Turnier-Banner oben, nur fuer Winner Stays - auf dem
                 Winner-Stays-Screen selbst weggelassen, weil "Am Tisch" dort
                 schon direkt sichtbar ist. */}
-            {wsReadyList.length > 0 && tab !== "match" && tab !== "winnerstays" && (() => {
+            {wsReadyList.length > 0 && tab !== "match" && tab !== "winnerstays" && !parkedMatch && (() => {
               const next = wsReadyList[0];
               const nameOfId = (id) => players.find((p) => p.id === id)?.nickname;
               const oppName = [nameOfId(next.oppPlayer1Id), nameOfId(next.oppPlayer2Id)].filter(Boolean).join(" & ");

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.42", icon: "🎱",
+    items: ["Während eines Matches kannst du jetzt in der App stöbern: Das Kachel-Symbol oben im Match oder „Zurück“ am Handy öffnet die App, das Match läuft weiter. Ein Tipp auf den Balken unten bringt dich zurück zum Spielstand."],
+    en: ["You can now browse the app during a match: the tiles icon at the top of the match or your phone’s back button opens the app while the match keeps running. Tap the bar at the bottom to return to the score."] },
   {
     version: "452.41", icon: "💬",
     items: ["„Deine Meinung“ steht jetzt im Menü: Lob, Kritik und Ideen für Neues direkt schicken."],

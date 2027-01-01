@@ -1356,6 +1356,15 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
    heraus, deshalb 140% statt 100% - sonst bliebe seine obere Haelfte am
    Bildschirmrand kleben. */
 .tabbar.tabbar-off { transform: translate(-50%, 140%); }
+.tourney-table-banner.running-match { justify-content: flex-start; gap: 10px; text-align: left; padding: 8px 12px 8px 14px; }
+.running-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-ink); flex: none; }
+.running-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.running-text small { font-size: calc(11px * var(--fs, 1)); font-weight: 600; opacity: .8; }
+.running-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.running-score { font-size: calc(18px * var(--fs, 1)); font-variant-numeric: tabular-nums; flex: none; }
+.running-go { display: inline-flex; align-items: center; flex: none; }
+.keepawake-btn.browse-btn { color: var(--ivory); }
+.browse-btn + .keepawake-btn { margin-left: 0; }
 .tourney-table-banner.tabbar-off { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tab { flex: 1; background: none; border: none; color: var(--ivory-dim);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -1418,6 +1427,8 @@ button:focus-visible, input:focus-visible, [role="button"]:focus-visible { outli
   .content { scroll-behavior: smooth; }
   .tabbar { transition: transform .22s ease; }
   .tourney-table-banner { transition: bottom .22s ease; }
+  @keyframes running-pulse { 50% { opacity: .3; } }
+  .running-dot { animation: running-pulse 1.8s ease-in-out infinite; }
   /* Einblenden beim Hineinscrollen (siehe lib/useRevealOnScroll.js). Der
      versteckte Ausgangszustand steht BEWUSST nur hier drin: ohne
      Animationen - oder falls das JavaScript nie laeuft - ist der Inhalt
