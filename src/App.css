@@ -4098,6 +4098,13 @@ span.ws-b-av { cursor: default; }
     grid-template-areas: "ml pa score score score pb mr" "ml ca . ok . cb mr"; }
 }
 
+/* Hochformat (452.48, Nutzer): die Zahlen gross und zentriert UNTER den Avataren. Die Zahlenzeile hat dieselben Spalten wie die Personen
+   darueber (gleiche Breite, gleicher Abstand), der Doppelpunkt sitzt in der Luecke. Die breite Tafel bleibt "Person | Stand | Person". */
+@container wsb (max-width: 559.98px) {
+  .ws-b-score:has(.score-num) { display: grid; grid-template-columns: minmax(0, 1fr) var(--ws-u) minmax(0, 1fr); column-gap: 0; justify-items: center; --base: min(calc(var(--ws-u) * 16), 30cqw); }
+  .ws-b-score:has(.score-num) .score-num { width: auto; text-align: center; }
+  .ws-b-score:has(.score-num) .ws-b-colon { justify-self: center; font-size: .24em; }
+}
 
 /* Personen oben buendig (auch wenn ein Name mehrzeilig ist, sitzen alle Avatare auf gleicher Hoehe) */
 .ws-b-person { align-self: start; }
@@ -5077,4 +5084,9 @@ div.ach-next.stat-block:empty { display: none; }
   .match-head .match-head-disc { gap: 1px; }
   .match-head .match-head-disc .disc-pick { padding: 1px; }
   .match-head .match-head-disc .pool-ball { width: 26px !important; height: 26px !important; }
+}
+/* Doppel auf schmalen Handys (452.48): die Kugeln eines Paars ueberlappen leicht, damit sich die Ringe beider Paare nicht schneiden */
+@container wsb (max-width: 320px) {
+  .ws-b-av .sc-avatars { gap: 0; }
+  .ws-b-av .sc-avatars > * + * { margin-left: -12px; }
 }
