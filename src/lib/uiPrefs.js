@@ -211,7 +211,7 @@ export function clearFontScale() {
   applyFontScale(1);
 }
 
-// Bestenlisten als Karten oder als Liste (448.2, nur neues Layout, Nutzer: Karten als Standard, global in den Einstellungen waehlbar).
+// Bestenlisten als Karten oder als Liste (448.2, seit 456.1 in beiden Layouts, Nutzer: Karten als Standard, global in den Einstellungen waehlbar).
 // Gilt fuer alle Bestenlisten der Statistik (Rating, Siege/Quote/Serie, Tempo). Nur "table" wird gespeichert, sonst Karten.
 const LIST_VIEW_KEY = "listView";
 export function getListView() {

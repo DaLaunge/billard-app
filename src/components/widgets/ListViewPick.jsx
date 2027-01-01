@@ -4,7 +4,7 @@ import { t } from "../../lib/i18n";
 import { getListView, storeListView } from "../../lib/uiPrefs";
 import InfoButton from "./InfoButton";
 
-/* Bestenlisten als Karten oder Liste (448.2, nur neues Layout, Einstellungen -> App-Verhalten). Standard Karten, gilt fuer
+/* Bestenlisten als Karten oder Liste (448.2, seit 456.1 in beiden Layouts, Einstellungen -> App-Verhalten). Standard Karten, gilt fuer
    alle Bestenlisten der Statistik und nur auf diesem Geraet (lib/uiPrefs.js). Die Statistik liest den Wert beim Oeffnen. */
 export default function ListViewPick() {
   const [view, setView] = useState(getListView);

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "456.1", icon: "📊",
+    items: ["Statistik: Rangliste und letzte Matches erscheinen jetzt als Karten. Die kompakte Liste wählst du in den Einstellungen unter „Bestenlisten als Karten“."],
+    en: ["Statistics: rankings and recent matches now show as cards. You can pick the compact list in the settings under “Leaderboards as cards”."] },
   { version: "454.4", icon: "📊", popup: false,
     items: ["Die Rangliste schaltet jetzt wie eine Story durch alle Statistiken: Rating, 30 Tage, Siege, Quote, Serie und Tempo."],
     en: ["The ranking now cycles through all statistics like a story: rating, 30 days, wins, win rate, streak and pace."] },
