@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
 import useAutoFlip from "../lib/useAutoFlip";
 import useStatPrefs from "../lib/useStatPrefs";
+import StoryBar from "./widgets/StoryBar";
 import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords, Repeat, PersonStanding } from "lucide-react";
 import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
@@ -536,7 +537,7 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
   // bis jemand eine Spalte antippt (452.5, Nutzer).
   const [statPrefs, setStatPref] = useStatPrefs();
-  const [ratingSort, setRatingSort, , resumeFlip] = useAutoFlip("rating", "gain", getRatingView() || (readTabPref() === "aufsteiger" ? "gain" : "rating"), statPrefs.flip && gain30.size > 0);
+  const [ratingSort, setRatingSort, flipPinned, resumeFlip, flipSince] = useAutoFlip("rating", "gain", getRatingView() || (readTabPref() === "aufsteiger" ? "gain" : "rating"), statPrefs.flip && gain30.size > 0);
   // Ohne Wechsel bleibt der sichtbare Wert auch nach Neuladen stehen (454.2, Nutzer)
   useEffect(() => { if (!statPrefs.flip) storeRatingView(ratingSort); }, [statPrefs.flip, ratingSort]);
 
@@ -756,6 +757,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     );
     const tab = {
       ...board, id: "liste",
+      // Die Ueberschrift nennt, was gerade zu sehen ist (454.3, Nutzer): "Rangliste – Rating / 30 Tage / Siege …"
+      title: `${t("Rangliste")} – ${t(sortOptions.find(([id]) => id === sortValue)?.[1] || "Rating")}`,
       render: () => (
         <>
           <div className="stat-sort-row">
@@ -776,6 +779,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
             </select>
           </label>
           </div>
+          {(!chaptersMode || listSeg) && sortGroup === "rangliste" && statPrefs.flip && !flipPinned && gain30.size > 0 && (
+            <StoryBar steps={[{ id: "rating", label: t("Rating") }, { id: "gain", label: t("30 Tage") }]} active={ratingSort} since={flipSince} onPick={pickSort} />
+          )}
           <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
         </>
       ),
