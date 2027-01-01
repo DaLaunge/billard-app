@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import NickClubTag from "./widgets/NickClubTag";
-import { ChevronLeft, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
+import { ChevronLeft, LayoutGrid, Trash2, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
@@ -13,7 +13,7 @@ import { useRevealOnScroll } from "../lib/useRevealOnScroll";
 import { recentOpponentFreq } from "../lib/frequency";
 import { minGhostSeconds } from "../lib/ghostTiming";
 import { savePendingReport, isNetworkError } from "../lib/offlineReport";
-import { saveMatchDraft, clearMatchDraft } from "../lib/matchDraft";
+import { saveMatchDraft, clearMatchDraft, parkMatchDraft } from "../lib/matchDraft";
 import Ball from "./Ball";
 import StraightPoolScorer from "./StraightPoolScorer";
 import { myCodeLink } from "../lib/inviteLink";
@@ -36,7 +36,7 @@ import Emoji from "./Emoji";
 import ScoreBoard, { softName } from "./widgets/ScoreBoard";
 import BreakCueIcon from "./widgets/BreakCueIcon";
 
-export default function MatchScreen({ me, players, matches, disciplines, ratingOf, onDone, onCancel, onReload, toast, colorOf, badgeOf, photoOf, initialOpp, onChallenge, onOpenProtokoll, tournamentCtx, keepAwake, onSetKeepAwake, resumeDraft }) {
+export default function MatchScreen({ me, players, matches, disciplines, ratingOf, onDone, onCancel, onReload, toast, colorOf, badgeOf, photoOf, initialOpp, onChallenge, onOpenProtokoll, tournamentCtx, keepAwake, onSetKeepAwake, resumeDraft, parkRef, onBrowse }) {
   // Fortgesetztes Match nach einem unfreiwilligen Neuladen (siehe lib/matchDraft.js):
   // Anfangswerte aus dem Entwurf statt leer. Spieler werden per id frisch aus
   // der Spielerliste geholt (der Entwurf hat nur eine Kopie von damals).
@@ -678,10 +678,22 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     setRunLog(null); setGhostStartedAt(null); setPendingDisc(null); setAbortAsk(false);
     setStep(0);
   };
+  // Stoebern (452.42): das laufende Match parken und die App oeffnen. App.jsx ruft dasselbe beim Zurueck des Geraets auf. Nicht waehrend
+  // des Speicherns - sonst bliebe der Entwurf eines schon gemeldeten Matches liegen und es liesse sich doppelt melden.
+  const canBrowse = (step === 2 || step === 3) && !!opp && !busy;
+  useEffect(() => {
+    if (!parkRef) return undefined;
+    parkRef.current = () => { if (!canBrowse) return false; persistDraft(); return !!parkMatchDraft(me.id); };
+    return () => { parkRef.current = null; };
+  });
   const onBackPress = () => {
     if (step === 0 || step === 4) { onCancel(); return; }
-    if (tournamentCtx) { setAbortAsk(true); return; }
-    if (hasEntered()) setAbortAsk(true); else backToSelection();
+    // Der Pfeil verwirft nie mehr etwas (452.43, Nutzer): von der Pruefseite zurueck zum Zaehler, sonst in die App (das Match laeuft weiter).
+    // Ohne Eingabe geht es wie bisher zur Auswahl; verwerfen nur noch ueber den eigenen Knopf ganz unten. 14/1: der Scorer ist auf der
+    // Pruefseite abgeschlossen, deshalb dort ebenfalls in die App.
+    if (busy) return;
+    if (step === 3 && !is141) { setStep(2); return; }
+    if (tournamentCtx || hasEntered()) onBrowse(); else backToSelection();
   };
 
 
@@ -708,17 +720,22 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
             ))
             : disc && (<><DiscBall disc={disc} size={34} /><span className="match-head-name">{t(disc)}</span></>)}
         </div>
+        {canBrowse && (
+          <button type="button" className="keepawake-btn browse-btn" onClick={onBrowse} title={t("In der App stöbern – das Match läuft weiter")} aria-label={t("In der App stöbern – das Match läuft weiter")}>
+            <LayoutGrid size={18} />
+          </button>
+        )}
         <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />
       </header>
 
       {abortAsk && (
         <div className="modal-overlay" onClick={() => setAbortAsk(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3>{tournamentCtx ? t("Match abbrechen?") : t("Zurück zur Auswahl?")}</h3>
+            <h3>{t("Match verwerfen?")}</h3>
             <p>{t("Alle Eingaben gehen verloren")}{is141 ? t(" – ein 14/1-Protokoll lässt sich nicht wiederherstellen") : ""}.</p>
             <div className="sp-controls">
               <button className="btn ghost warn" onClick={() => { if (tournamentCtx) { setAbortAsk(false); onCancel(); } else backToSelection(); }}>
-                {tournamentCtx ? t("Ja – beenden") : t("Ja – zurück")}
+                {t("Verwerfen")}
               </button>
               <button className="btn primary" onClick={() => setAbortAsk(false)}>{t("Match fortführen")}</button>
             </div>
@@ -1113,6 +1130,12 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
             ? t("Das Doppel zählt erst, wenn alle drei anderen bestätigt haben.")
             : t("Das Match fliesst erst ins Rating ein, wenn {name} es bestaetigt.", { name: opp.nickname })}</p>}
         </div>
+      )}
+
+      {canBrowse && (
+        <button type="button" className="btn subtle discard-match" onClick={() => { if (tournamentCtx || hasEntered()) setAbortAsk(true); else backToSelection(); }}>
+          <Trash2 size={15} /> {t("Match verwerfen")}
+        </button>
       )}
 
       {step === 4 && opp && (
