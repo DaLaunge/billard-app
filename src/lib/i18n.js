@@ -1086,7 +1086,6 @@ const TRANSLATIONS = {
     "Laufendes Match": "Match in progress",
     "Zum Match": "Resume",
     "Du hast noch ein laufendes Match. Beende es zuerst.": "You still have a match in progress. Finish it first.",
-    "In der App stöbern – das Match läuft weiter": "Browse the app – the match keeps running",
     "Gegen {opp} · {disc} · Stand {score}": "Against {opp} · {disc} · score {score}",
     "Die App wurde während der Eingabe neu gestartet. Noch nichts davon ist gemeldet.": "The app was restarted during entry. Nothing of it has been reported yet.",
     "Fortsetzen": "Continue",
