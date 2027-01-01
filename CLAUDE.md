@@ -12,7 +12,7 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 
 **Wer, wie, wo.** Eigentümer/Nutzer: STefan (GitHub `DaLaunge`), schreibt Deutsch, Antworten auf Deutsch. Repo `DaLaunge/billard-app` (privat), Deploy GitHub → Vercel (jeder Push baut). Supabase: ein Test- und ein Prod-Projekt, SQL spielt der Nutzer selbst ein (Claude hat nur Lesezugriff).
 
-**Versionen.** `main` = Prod **455** (Release 2027-01-01), `test` = **455.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
+**Versionen.** `main` = Prod **456** (Release 2027-01-01), `test` = **456.0**. Schema: Prod nur ganze Zahlen und nur nach ausdrücklicher Freigabe, `test` zählt `<Prod>.<Minor>`; `APP_VERSION` in `src/lib/constants.js` bei JEDEM Code-Push erhöhen; Prod-Nummer aus `origin/main` lesen. Release-Merge: Merge-Commit auf `main` setzt die nächste ganze Zahl, danach `test: weiter bei N.0` (bei Konflikten in `constants.js` die Release-Nummer nehmen).
 
 **Arbeitsregeln (verbindlich).**
 1. Entwickeln auf `test` bzw. Feature-Branches mit PR gegen `test`. **PRs gegen `test` werden nach Fertigstellung ohne Rückfrage selbst gemergt** (Projektanweisung). Nach `main` nur auf ausdrückliche Anweisung.
