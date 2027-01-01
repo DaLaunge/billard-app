@@ -170,11 +170,11 @@ export default function AppDrawer({
     );
   });
   if (otherList.length === 0) drawerItems.push(<p key="none" className="app-drawer-hint">{t("Alles ist an der Leiste angeheftet.")}</p>);
-  // Suche: Name in beiden Sprachen + Suchwoerter; im neuen Layout findet "Ich" auch die Kapitel Zahlen und Erfolge
+  // Suche: Name in beiden Sprachen + Suchwoerter; im neuen Layout findet "Ich" auch das Kapitel Zahlen
   const searching = query.trim() !== "";
   const textsOf = (id) => {
     const f = FEATURE_BY_ID[id];
-    const chapters = grouped && id === "profil" ? ["achievements", "mystats"].map((c) => textsOf(c)) : [];
+    const chapters = grouped && id === "profil" ? [textsOf("mystats")] : [];
     return [f.label, f.newLabel || "", t(f.label), f.keywords, ...chapters].join(" ");
   };
   const found = searching ? entries.filter((e) => matchesQuery(query, textsOf(e.id), t(e.label))) : entries;

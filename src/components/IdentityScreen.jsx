@@ -49,11 +49,10 @@ export default function IdentityScreen({ chapterBar, nickname, matches, ranglist
         <section className="stat-block pf-more">
           <div className="stat-block-head"><h3><User size={17} /> {t("Bereiche")}</h3></div>
           <div className="pf-identity-extra">
-            {!chapterBar && (
-              <button type="button" className="pf-id-card" onClick={onOpenAchievements}>
-                <Award size={20} /><span className="pf-id-card-text"><strong>{t("Meine Erfolge")}</strong><small>{t("{n} von {m} freigeschaltet", { n: earnedBadges.size, m: catalog.length })}</small></span><ChevronRight size={18} />
-              </button>
-            )}
+            {/* Auch im neuen Layout, obwohl die Erfolge dort ein Kapitel sind (452.37, Nutzer: leicht erreichbar, gerne ueber mehrere Wege) */}
+            <button type="button" className="pf-id-card" onClick={onOpenAchievements}>
+              <Award size={20} /><span className="pf-id-card-text"><strong>{t("Meine Erfolge")}</strong><small>{t("{n} von {m} freigeschaltet", { n: earnedBadges.size, m: catalog.length })}</small></span><ChevronRight size={18} />
+            </button>
             <button type="button" className="pf-id-card" onClick={onPreview}>
               <Eye size={20} /><span className="pf-id-card-text"><strong>{t("So sehen dich andere")}</strong><small>{t("Kugel, Name, Motto, Rating und Erfolge")}</small></span><ChevronRight size={18} />
             </button>
