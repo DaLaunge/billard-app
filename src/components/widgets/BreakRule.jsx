@@ -14,13 +14,12 @@ const shortName = (rule) => (rule === "winner" ? t("Winner") : t("Wechsel"));
 
 /* Wer stoesst das NAECHSTE Rack an (0 = erste, 1 = zweite Seite)?
    score: [s1, s2] aktueller Stand; log: Punktestand-Protokoll [[s1,s2,ts], ...];
-   first: wer das erste Rack anstoesst, null = noch offen (dann null; beim Winner-Break
-   steht der Anstoss ab dem ersten gewonnenen Rack trotzdem fest). Wechselbreak: abwechselnd ab `first`.
+   first: wer das erste Rack anstoesst. Wechselbreak: abwechselnd ab `first`.
    Winner-Break: der Sieger des letzten Racks - aus dem Protokoll nachgespielt,
    Korrekturen (minus) nehmen das zuletzt gewonnene Rack dieser Seite zurueck. */
 export function nextBreaker(rule, first, score, log) {
   const played = (score?.[0] || 0) + (score?.[1] || 0);
-  if (rule !== "winner") return first == null ? null : played % 2 === 0 ? first : 1 - first;
+  if (rule !== "winner") return played % 2 === 0 ? first : 1 - first;
   const winners = [];
   let prev = [0, 0];
   for (const e of log || []) {

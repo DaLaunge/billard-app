@@ -124,7 +124,7 @@ export default function GuestTournamentScreen({ session, onLogin, onForget, onSe
                 </>
               ),
             }))}
-            action={{ onClick: () => setFinishAsk(true), label: t("Beenden") }} />
+            action={{ onClick: () => setFinishAsk(true), label: t("Match beenden"), flag: true }} />
           {err && <p className="nick-status err"><X size={14} /> {err}</p>}
           {!finishAsk ? (
             <button className="btn ghost" onClick={() => setTracking(false)}>{t("Zurück")}</button>

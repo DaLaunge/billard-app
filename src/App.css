@@ -3943,11 +3943,10 @@ button.route-link { background: none; border: 0; padding: 0; font: inherit; curs
 [data-eid] { position: relative; }
 @media (prefers-reduced-motion: no-preference) {
   /* Haken ist bereit (Ergebnis nicht unentschieden): ein ganz leiser Ring zeigt, dass jetzt eingetragen werden kann. */
-  .ws-board .ws-ok.ready { animation: ok-pop .32s ease-out, ok-ready 2.4s ease-out infinite; }
+  .ws-board .ws-ok.ready { animation: ok-pop .32s ease-out; }
   /* Fahne <-> Haken: der Knopf wird beim Wechsel neu eingehaengt (key) und federt einmal kurz ein. */
   .ws-board .ws-b-ok.flag, .ws-board .ws-b-ok:not(.ready) { animation: ok-pop .32s ease-out; }
   @keyframes ok-pop { 0% { transform: scale(.86); opacity: .4; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: none; } }
-  @keyframes ok-ready { 0% { box-shadow: 0 0 0 6px var(--felt), 0 0 0 6px var(--accent-line); } 70%, 100% { box-shadow: 0 0 0 6px var(--felt), 0 0 0 18px transparent; } }
 }
 
 /* Winner Stays: Dabei/Pause als ein runder Knopf wie beim Musikplayer - gruen + Play = dabei, rot + Pause = pausiert. */
@@ -3994,10 +3993,14 @@ span.ws-b-av { cursor: default; }
 .ws-b-cap button + button { border-left: 1.5px solid var(--btn-border, var(--line)); color: var(--ivory); }
 .ws-b-cap button:active:not(:disabled) { background: var(--surface-btn); }
 .ws-b-cap button:disabled { opacity: .35; cursor: default; }
-.ws-b-ok.ws-ok { grid-area: ok; width: 100%; height: calc(var(--ws-u) * 3.236); border-radius: 999px; }
-.ws-b-ok.ws-ok svg { width: calc(var(--ws-u) * 1.618); height: calc(var(--ws-u) * 1.618); }
-.ws-b-ok.ws-ok:disabled { opacity: .5; }
-.ws-b-ok.ws-ok.flag svg { width: calc(var(--ws-u) * 2.2); height: calc(var(--ws-u) * 2.2); }
+.ws-b-ok.ws-ok { grid-area: ok; width: 100%; max-width: 360px; justify-self: center; min-height: 52px; padding: 9px 14px; border-radius: 16px; border: 1.5px solid transparent;
+  background: var(--surface-btn); color: var(--ivory); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: 'Bricolage Grotesque', sans-serif; font-size: calc(16px * var(--fs, 1)); font-weight: 700; }
+.ws-ok-main { display: inline-flex; align-items: center; gap: 8px; }
+.ws-ok-hint { font-family: 'Inter', sans-serif; font-size: calc(11.5px * var(--fs, 1)); font-weight: 500; color: var(--ivory-dim); }
+.ws-b-ok.ws-ok.ready { border-color: var(--accent-line); color: var(--accent); }
+.ws-b-ok.ws-ok:hover:not(:disabled) { border-color: var(--btn-border); }
+.ws-b-ok.ws-ok:disabled { opacity: .5; cursor: default; }
 .ws-b-del { color: var(--ivory-dim); }
 .ws-head-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .et-short { display: none; }
@@ -4006,14 +4009,13 @@ span.ws-b-av { cursor: default; }
 /* Breite Tafel (Container-Abfrage: es zaehlt die Breite der Tafel, nicht des Fensters - am PC steht links noch das Menue) */
 @container wsb (min-width: 560px) {
   /* Mitte in drei Teile: Zaehler | Haken | Zaehler - die Zaehler sitzen direkt neben dem Haken, der Spielstand liegt ueber allen dreien */
-  .ws-board { grid-template-columns: minmax(0, 1fr) minmax(0, .809fr) auto minmax(0, .809fr) minmax(0, 1fr); grid-template-areas: "pa score score score pb" "ca . ok . cb"; padding: calc(var(--ws-u) * 1.618); }
+  .ws-board { grid-template-columns: minmax(0, 1fr) minmax(0, .809fr) auto minmax(0, .809fr) minmax(0, 1fr); grid-template-areas: "pa score score score pb" "ca . . . cb" "ok ok ok ok ok"; padding: calc(var(--ws-u) * 1.618); }
   /* Der Spielstand richtet sich nach der Breite SEINER Spalte (Container-Einheit cqw der Tafel), nicht nach dem Fenster: so passt er mit zwei
      reservierten Stellen immer hinein und drueckt die Personen nie schmal. */
   .ws-b-score { --base: min(calc(var(--ws-u) * 11.09), 12.5cqw); }
   /* Zaehler zentriert UNTER dem Avatar ihrer Person (Nutzer 2026-11-01), der Haken bleibt in der Mitte; Hoehe/Breite bleiben gross genug zum Tippen */
   .ws-b-cap { width: min(100%, calc(var(--ws-u) * 13)); justify-self: center; }
   .ws-b-cap.cb { justify-self: center; }
-  .ws-b-ok.ws-ok { width: calc(var(--ws-u) * 4.236); height: calc(var(--ws-u) * 4.236); border-radius: 50%; justify-self: center; }
 }
 .ws-b-person .score-name, .ws-b-person .ws-quiet { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; hyphens: manual; }
 /* Rolle: nie mitten im Wort umbrechen ("text-wrap" setzt sonst nowrap ausser Kraft) */
@@ -4091,13 +4093,12 @@ span.ws-b-av { cursor: default; }
 .ws-break-mark .bci-stick { flex: 1 1 auto; width: 100%; min-height: 8px; background: currentColor; clip-path: polygon(41% 0, 59% 0, 76% 100%, 24% 100%); position: relative; }
 .ws-break-mark .bci-stick::after { content: ""; position: absolute; left: 0; right: 0; top: 72%; height: 6%; background: var(--felt); opacity: .5; }
 .ws-break-mark.off { opacity: 0; }
-.ws-break-mark.grey { color: var(--ivory-dim); opacity: .3; }
-.ws-break-mark.pick { color: var(--ivory-dim); pointer-events: auto; opacity: .3; cursor: pointer; background: none; border: 0; padding: 0; transition: opacity .2s ease; }
+.ws-break-mark.pick { pointer-events: auto; opacity: .3; cursor: pointer; background: none; border: 0; padding: 0; transition: opacity .2s ease; }
 .ws-break-mark.pick:hover, .ws-break-mark.pick:focus-visible { opacity: .65; }
 /* Breite Tafel (Container-Abfrage: es zaehlt die Breite der Tafel, nicht des Fensters - am PC steht links noch das Menue) */
 @container wsb (min-width: 560px) {
   .ws-board.has-break { grid-template-columns: var(--gw) minmax(0, 1fr) minmax(0, .809fr) auto minmax(0, .809fr) minmax(0, 1fr) var(--gw);
-    grid-template-areas: "ml pa score score score pb mr" "ml ca . ok . cb mr"; }
+    grid-template-areas: "ml pa score score score pb mr" "ml ca . . . cb mr" "ok ok ok ok ok ok ok"; }
 }
 
 /* Hochformat (452.48, Nutzer): die Zahlen gross und zentriert UNTER den Avataren. Die Zahlenzeile hat dieselben Spalten wie die Personen
@@ -4123,7 +4124,7 @@ span.ws-b-av { cursor: default; }
   .ws-b-score { --base: min(calc(var(--ws-u) * 11.09), 30vh, 12.5cqw); padding-bottom: calc(var(--ws-u) * 1.8); }
   .ws-b-note { height: calc(var(--ws-u) * 1.8); }
   .ws-b-cap button { min-height: 44px; }
-  .ws-board .ws-b-ok.ws-ok { width: 46px; height: 46px; }
+  .ws-board .ws-b-ok.ws-ok { min-height: 40px; padding: 4px 12px; flex-direction: row; gap: 10px; }
 }
 
 /* QR-Code als aufklappbares Panel der Turnier-Kopfzeile (bleibt offen, waehrend Matches eingetragen werden) */

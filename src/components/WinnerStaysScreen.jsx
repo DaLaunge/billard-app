@@ -536,16 +536,17 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
     );
   };
 
-  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? In der ERSTEN Partie der Runde ist das offen, bis jemand eine
-  // Queue antippt. Danach ohne eigene Wahl: Winner-Break = der Verteidiger (= Sieger der letzten Partie) bzw. der Sieger des letzten Racks,
-  // Wechselbreak = abwechselnd ab dem Herausforderer. Beim 14/1 gibt es das nicht.
+  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? In der ERSTEN Partie wer die Runde angelegt hat (sonst der
+  // Verteidiger), danach nach Regel: Winner-Break = der Verteidiger (= Sieger der letzten Partie) bzw. der Sieger des letzten Racks,
+  // Wechselbreak = abwechselnd ab dem Herausforderer. Bei 0:0 laesst sich der Anstoss jederzeit tauschen. Beim 14/1 gibt es das nicht.
   const breakRule = normalizeBreakRule(session.break_rule);
   const showBreak = breakApplies(session.discipline) && !!posA && !!posB && session.status === "running";
-  const firstBreaker = pickedFirst ?? (lastGameNo === 0 ? null : breakRule === "winner" ? 0 : 1);
+  const creatorSide = [posB?.player1_id, posB?.player2_id].includes(session.organizer_id) ? 1 : 0;
+  const firstBreaker = pickedFirst ?? (lastGameNo === 0 ? creatorSide : breakRule === "winner" ? 0 : 1);
   const breakSide = showBreak ? nextBreaker(breakRule, firstBreaker, [sA, sB], rackLog) : null;
-  const canSwapBreak = breakRule === "alternate" || sA + sB === 0;
+  const canSwapBreak = sA + sB === 0;
   const pickBreaker = (side) => {
-    const pick = { key: breakKey, first: (sA + sB) % 2 === 0 ? side : 1 - side };
+    const pick = { key: breakKey, first: side };
     setBreakPick(pick);
     try { localStorage.setItem("wsBreak:" + sessionId, JSON.stringify(pick)); } catch { /* Privatmodus */ }
   };
@@ -678,14 +679,9 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
               ),
               /* Anstoss: Queue trifft Kugel, senkrecht in einer eigenen Randspalte der Tafel - von den Personen bis zu den Zaehlern. Die
                  Spalte bleibt auch ungenutzt (Etikett unsichtbar) stehen, damit beim Wechsel nichts springt. */
-              breakMark: breakSide == null && canReport ? (
-                <button type="button" className={"ws-break-mark pick m" + k} title={t("{name} stößt an", { name: entryName(e) })}
-                  aria-label={t("{name} stößt an", { name: entryName(e) })} onClick={() => pickBreaker(sideIdx)}><BreakCueIcon /></button>
-              ) : breakSide === sideIdx && canReport && canSwapBreak ? (
+              breakMark: breakSide === sideIdx && canReport && canSwapBreak ? (
                 <button type="button" className={"ws-break-mark swap m" + k} title={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })}
                   aria-label={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })} onClick={() => pickBreaker(1 - sideIdx)}><BreakCueIcon /></button>
-              ) : breakSide == null ? (
-                <span className={"ws-break-mark grey m" + k} aria-hidden="true"><BreakCueIcon /></span>
               ) : (
                 <span className={"ws-break-mark m" + k + (breakSide === sideIdx ? "" : " off")} aria-hidden={breakSide !== sideIdx}
                   title={t("Diese Person stößt das nächste Rack an")} role="img" aria-label={t("Diese Person stößt das nächste Rack an")}>
