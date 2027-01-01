@@ -90,7 +90,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     if (d) return normalizeBreakRule(d);
     try { return normalizeBreakRule(localStorage.getItem("matchBreakRule")); } catch { return normalizeBreakRule(null); }
   });
-  const [breakFirst, setBreakFirst] = useState(dv("breakFirst", 0));
+  const [breakFirst, setBreakFirst] = useState(dv("breakFirst", null));
   // 8 Ball: welche Seite die Vollen spielt (0 = links, 1 = rechts, null = noch offen). Nur
   // Gedaechtnisstuetze fuer die Spieler, wird nicht gespeichert und zaehlt in keiner Statistik.
   const [solidSide, setSolidSide] = useState(dv("solidSide", null));
@@ -211,6 +211,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   // Umstellen darf man: beim Wechselbreak jederzeit (korrigiert die Reihenfolge), beim
   // Winner-Break nur vor dem ersten Rack (danach entscheidet der Sieger des letzten Racks).
   const canPickBreak = breakRule === "alternate" || s1 + s2 === 0;
+  // Noch nicht gewaehlt (452.49, Nutzer): beide Queues ausgegraut und jederzeit antippbar; ab dem naechsten Rack gilt die Regel.
   const pickBreaker = (side) => setBreakFirst((s1 + s2) % 2 === 0 ? side : 1 - side);
 
   // Laufenden Stand bei jeder Aenderung sichern (Schritt 1-3 = Gegner gewaehlt,
@@ -466,7 +467,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   const prob = winProb(myRating, oppRating);
   const total = s1 + s2;
 
-  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setOp(emptyOp()); setSolidSide(null); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
+  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setOp(emptyOp()); setSolidSide(null); setBreakFirst(null); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
 
   // One Pocket: ein im Tracker gewonnenes Rack zaehlt im grossen Zaehler (wie ein Klick auf +).
   const awardRack = (side) => {
@@ -1011,7 +1012,11 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
                   ),
                   // Anstoss: NUR wer ihn hat, zeigt die Queue-Grafik (Nutzer 2026-11-01), die andere Seite bleibt leer (die Spalte bleibt stehen,
                   // damit nichts springt). Darf der Anstoss noch getauscht werden, ist die Queue selbst der Knopf: Antippen gibt ihn der anderen Seite.
-                  breakMark: breakNow === idx ? (
+                  breakMark: breakNow == null ? (
+                    <button type="button" className={"ws-break-mark pick m" + (idx === 0 ? "a" : "b")} key={"bp" + idx}
+                      title={t("{name} stößt an", { name })} aria-label={t("{name} stößt an", { name })}
+                      onClick={() => pickBreaker(idx)}><BreakCueIcon /></button>
+                  ) : breakNow === idx ? (
                     canPickBreak ? (
                       <button type="button" className={"ws-break-mark swap m" + (idx === 0 ? "a" : "b")} key={"b" + breakNow + breakRule}
                         title={t("{name} stößt an – antippen zum Wechseln", { name })} aria-label={t("{name} stößt an – antippen zum Wechseln", { name })}
