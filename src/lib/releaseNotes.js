@@ -23,6 +23,11 @@ const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
   {
+    version: "452.41", icon: "💬",
+    items: ["„Deine Meinung“ steht jetzt im Menü: Lob, Kritik und Ideen für Neues direkt schicken."],
+    en: ["“Your opinion” is now in the menu: send praise, criticism and ideas for new things right away."],
+  },
+  {
     version: "452.40", icon: "🎓", popup: false,
     items: ["Das Tutorial hat eine eigene Seite: jeden Schritt nachlesen und direkt in der App zeigen lassen."],
     en: ["The tutorial has its own page: read each step and have it shown right in the app."],

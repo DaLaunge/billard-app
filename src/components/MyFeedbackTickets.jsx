@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { ChevronDown, MessageSquare, Check, RotateCcw } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
+import { feedbackLabel } from "../lib/feedbackCategories";
 import FeedbackThread from "./FeedbackThread";
 import { EmojiText } from "./Emoji";
 
-// Zeile in der Karte "Konto & Hilfe" (Profil bearbeiten), keine eigene Karte.
+// Eigene Nachrichten mit Antworten, auf der Seite "Deine Meinung" (FeedbackScreen).
 export default function MyFeedbackTickets({ playerId, toast, refreshKey }) {
   const [tickets, setTickets] = useState(null);
   const [msgsByTicket, setMsgsByTicket] = useState({});
@@ -63,12 +64,12 @@ export default function MyFeedbackTickets({ playerId, toast, refreshKey }) {
     <div className="acct-sub">
       <div className="acct-row">
         <MessageSquare size={16} className="acct-ico" />
-        <span className="acct-text">{t("Meine Tickets")} <span className="acct-dim">{tickets.filter((x) => x.status !== "done").length}</span></span>
+        <span className="acct-text">{t("Meine Nachrichten")} <span className="acct-dim">{tickets.filter((x) => x.status !== "done").length}</span></span>
       </div>
       {tickets.map((tk) => (
         <div key={tk.id} className={"ticket-item" + (tk.status === "done" ? " done" : "")}>
           <button className="ticket-head" onClick={() => toggle(tk.id)}>
-            <span className="ticket-cat">{tk.category === "bug" ? t("Bug") : tk.category === "idea" ? t("Idee") : t("Sonstiges")}</span>
+            <span className="ticket-cat">{t(feedbackLabel(tk.category))}</span>
             <span className="ticket-msg"><EmojiText>{tk.message}</EmojiText></span>
             {tk.status === "done" && <Check size={14} className="ticket-done-ico" aria-label={t("erledigt")} />}
             {hasNew(tk) && <span className="new-dot" />}
