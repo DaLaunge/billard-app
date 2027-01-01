@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, cloneElement } from "react";
 import SegmentBar from "./SegmentBar";
+import SubList, { SubHead } from "./SubList";
 import InfoButton from "./InfoButton";
 import { BarChart3, History, Trophy, Star, Swords, Clock, PartyPopper, Ghost } from "lucide-react";
 import { t } from "../../lib/i18n";
@@ -44,7 +45,7 @@ const readTab = () => { try { return localStorage.getItem(TAB_KEY); } catch { re
 const writeTab = (v) => { try { localStorage.setItem(TAB_KEY, v); } catch { /* Privatmodus */ } };
 
 export default function NumbersDeck({ nickname, isMe = true, parts, matches, rangliste, players, challenges,
-  catalog, earnedBadges, onOpenProfile, colorOf, badgeOf, photoOf, onHidePart, roomy, stacked = false, barMode = false, onOpenStats }) {
+  catalog, earnedBadges, onOpenProfile, colorOf, badgeOf, photoOf, onHidePart, roomy, stacked = false, barMode = false, onOpenStats, paged, page, onPage }) {
   const playerObj = players.find((p) => p.nickname === nickname);
   // 'Doppel:D'/'Gesamt:D' (Ratings je Disziplin und Spielart) bleiben der Statistik vorbehalten
   const myRows = rangliste.filter((r) => r.nickname === nickname && !r.discipline.includes(":"));
@@ -172,6 +173,20 @@ export default function NumbersDeck({ nickname, isMe = true, parts, matches, ran
     ghost: { tab: t("Ghost"), title: t("Ghost-Training"), icon: <Ghost size={15} />,
       info: t("Deine Trainings gegen den Ghost: Spiele, Siege, Schnitt und Bestwert je Disziplin sowie deine Zusatzzähler. Nur du siehst das. Ghost-Spiele zählen nicht fürs Rating – die Werte gibst du selbst ein, wer schummelt, betrügt nur sich selbst.") },
   };
+
+  // Seite "Meine Zahlen" (452.36): Liste der Bereiche, jeder eine eigene Unterseite
+  if (paged) {
+    const sub = page && shown.includes(page) ? page : null;
+    if (!sub) {
+      return <SubList label={t("Kapitel")} onOpen={onPage} items={shown.map((id) => ({ id, label: meta[id].title, icon: cloneElement(meta[id].icon, { size: 20 }) }))} />;
+    }
+    return (
+      <>
+        <SubHead title={meta[sub].title}>{meta[sub].info && <InfoButton title={meta[sub].title}>{meta[sub].info}</InfoButton>}</SubHead>
+        <section className="stat-block">{bodies[sub]}</section>
+      </>
+    );
+  }
 
   // Tab-Freak auf der Seite "Meine Zahlen": dieselbe Gestalt wie die Statistik - Kapitel-Leiste (Pillen) und darunter EINE Karte mit
   // Kopf (Symbol + Titel) und dem Inhalt des gewaehlten Kapitels.

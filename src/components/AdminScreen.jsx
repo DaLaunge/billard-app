@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { ChevronLeft, Check, X, Plus, RotateCcw, Award, User, Download, Pencil, Shield, MessageCircle, ChevronDown, Lock, Mail, Send, ArrowUp, ArrowDown, Users, Trash2, Search, MapPin } from "lucide-react";
 import { supabase, DB_REF } from "../supabase";
 import { t } from "../lib/i18n";
+import { feedbackLabel } from "../lib/feedbackCategories";
 import { appConfirm } from "../lib/confirmDialog";
 import { fmtDate, fmtDateTime, fmtAgo, mSide, initials } from "../lib/format";
 import { fileDate } from "../lib/pdfExport";
@@ -13,10 +14,8 @@ import { rpcRetry } from "../lib/rpcRetry";
 import { EmojiText } from "./Emoji";
 import ClubTag from "./widgets/ClubTag";
 import { useClubData, reloadClubs } from "../lib/clubStore";
-import { useChapters, ChapterBar } from "../lib/useChapters";
 import { useCardLayout } from "../lib/useCardLayout";
-import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
-import ImprintFooter from "./widgets/ImprintFooter";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
 import AdminLocations from "./widgets/AdminLocations";
 import AdminMatchEditor from "./widgets/AdminMatchEditor";
 import AdminFold from "./widgets/AdminFold";
@@ -32,20 +31,13 @@ const ADMIN_CHAP = {
   statistikErfolge: "system", funktionen: "system", smtp: "system", diagnose: "system",
 };
 
-export default function AdminScreen({ allPending, players, onConfirm, me, onBack, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout }) {
+export default function AdminScreen({ allPending, players, onConfirm, me, colorOf, badgeOf, photoOf, toast, onReload, matches, onSetCardLayout, section }) {
   const clubData = useClubData();
   const locData = useLocations();
-  // Kapitel der Verwaltung (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  // Karten per Ziehen sortierbar (442.17, widgets/SortableCards.jsx); die Kapitel-Leiste folgt der Reihenfolge der Karten
+  // Karten per Ziehen sortierbar (442.17, widgets/SortableCards.jsx). Welches Kapitel zu sehen ist, waehlt seit 452.22 die
+  // Einstellungsliste (section); die anderen Karten sind nur versteckt.
   const cards = useCardLayout("verwaltung", me?.card_layout, onSetCardLayout, toast);
-  const adminChap = useChapters("admin", chaptersInOrder([
-    { id: "matches", label: t("Matches") },
-    { id: "feedback", label: t("Feedback") },
-    { id: "mitglieder", label: t("Mitglieder") },
-    ...(clubData.loaded ? [{ id: "clubs", label: t("Clubs") }] : []),
-    ...(locData.available ? [{ id: "standorte", label: t("Standorte") }] : []),
-    { id: "system", label: t("System") },
-  ], cards.order, (id) => ADMIN_CHAP[id]));
+  const adminChap = { key: "admin", chaptered: true, active: section };
   // Gaeste: Name, Matches, zuletzt gespielt, angelegt - plus Loeschen. Nur Anzeige und Aufraeumen; Gaeste zaehlen nicht fuers Rating.
   const guestRows = (() => {
     const stat = {};
@@ -388,12 +380,8 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
   };
 
   return (
-    <div className="screen">
-      <header className="screen-head">
-        <h2>{t("Verwaltung")}</h2>
-      </header>
+    <div className="admin-embed">
 
-      <ChapterBar c={adminChap} label={t("Kapitel")} />
       <div className="admin-grid">
       <SortableCards layout={cards} chapters={adminChap} undoToast={toast}>
       <CardItem id="offeneMatches" chap="matches"><section className="stat-block">
@@ -423,7 +411,7 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span className="m-txt">
-                    <b>{f.category === "bug" ? t("Bug") : f.category === "idea" ? t("Idee") : t("Sonstiges")}</b>
+                    <b>{t(feedbackLabel(f.category))}</b>
                     {" · "}{f.player?.nickname || t("Unbekannt")}{" · "}{fmtDateTime(f.created_at)}
                   </span>
                   <p className="hint" style={{ marginTop: 2, marginBottom: 0 }}><EmojiText>{f.message}</EmojiText></p>
@@ -762,8 +750,6 @@ export default function AdminScreen({ allPending, players, onConfirm, me, onBack
       </section></CardItem>
       </SortableCards>
       </div>
-
-      <ImprintFooter />
     </div>
   );
 }

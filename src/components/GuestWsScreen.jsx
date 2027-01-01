@@ -123,7 +123,7 @@ export default function GuestWsScreen({ session, onLogin, onForget, onSession })
         {running && st.in_queue && st.at_table && (
           <>
             <p className="hint center"><b>{t("Du stehst am Tisch")}</b> – {t("gegen {name}", { name: st.opponent || "?" })}.</p>
-            <ScoreBoard sides={[["a", st.me], ["b", st.opponent || "?"]].map(([who, name], i) => ({
+            <ScoreBoard tapScore={s.discipline !== "14/1 Endlos"} sides={[["a", st.me], ["b", st.opponent || "?"]].map(([who, name], i) => ({
                 id: who, score: score[who], label: name, onBump: (d) => bump(who, d),
                 person: (size) => (
                   <>

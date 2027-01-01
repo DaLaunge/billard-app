@@ -1,6 +1,7 @@
+import MatchPdfButtons from "./widgets/MatchPdfButtons";
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import NickClubTag from "./widgets/NickClubTag";
-import { ChevronLeft, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
+import { ChevronLeft, Trash2, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
@@ -13,7 +14,7 @@ import { useRevealOnScroll } from "../lib/useRevealOnScroll";
 import { recentOpponentFreq } from "../lib/frequency";
 import { minGhostSeconds } from "../lib/ghostTiming";
 import { savePendingReport, isNetworkError } from "../lib/offlineReport";
-import { saveMatchDraft, clearMatchDraft } from "../lib/matchDraft";
+import { saveMatchDraft, clearMatchDraft, parkMatchDraft } from "../lib/matchDraft";
 import Ball from "./Ball";
 import StraightPoolScorer from "./StraightPoolScorer";
 import { myCodeLink } from "../lib/inviteLink";
@@ -36,7 +37,7 @@ import Emoji from "./Emoji";
 import ScoreBoard, { softName } from "./widgets/ScoreBoard";
 import BreakCueIcon from "./widgets/BreakCueIcon";
 
-export default function MatchScreen({ me, players, matches, disciplines, ratingOf, onDone, onCancel, onReload, toast, colorOf, badgeOf, photoOf, initialOpp, onChallenge, onOpenProtokoll, tournamentCtx, keepAwake, onSetKeepAwake, resumeDraft }) {
+export default function MatchScreen({ me, players, matches, disciplines, ratingOf, onDone, onCancel, onReload, toast, colorOf, badgeOf, photoOf, initialOpp, onChallenge, onOpenProtokoll, tournamentCtx, keepAwake, onSetKeepAwake, resumeDraft, parkRef, onBrowse }) {
   // Fortgesetztes Match nach einem unfreiwilligen Neuladen (siehe lib/matchDraft.js):
   // Anfangswerte aus dem Entwurf statt leer. Spieler werden per id frisch aus
   // der Spielerliste geholt (der Entwurf hat nur eine Kopie von damals).
@@ -90,7 +91,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     if (d) return normalizeBreakRule(d);
     try { return normalizeBreakRule(localStorage.getItem("matchBreakRule")); } catch { return normalizeBreakRule(null); }
   });
-  const [breakFirst, setBreakFirst] = useState(dv("breakFirst", 0));
+  const [breakFirst, setBreakFirst] = useState(dv("breakFirst", null) ?? 0);
   // 8 Ball: welche Seite die Vollen spielt (0 = links, 1 = rechts, null = noch offen). Nur
   // Gedaechtnisstuetze fuer die Spieler, wird nicht gespeichert und zaehlt in keiner Statistik.
   const [solidSide, setSolidSide] = useState(dv("solidSide", null));
@@ -121,7 +122,6 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
       return at < 0 ? l : l.filter((_, i) => i !== at);
     });
   };
-  const [sharing, setSharing] = useState(false);
   const [savedMatch, setSavedMatch] = useState(null); // gerade gespeichertes Match, fuers direkte "Protokoll"-Ansehen
   const [confirmedNow, setConfirmedNow] = useState(false); // Turniermatch direkt nach dem Melden auf diesem Geraet bestaetigt (siehe confirmNow unten)
   const [oppQuery, setOppQuery] = useState("");
@@ -210,7 +210,8 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   const breakNow = nextBreaker(breakRule, breakFirst, [s1, s2], scoreLog);
   // Umstellen darf man: beim Wechselbreak jederzeit (korrigiert die Reihenfolge), beim
   // Winner-Break nur vor dem ersten Rack (danach entscheidet der Sieger des letzten Racks).
-  const canPickBreak = breakRule === "alternate" || s1 + s2 === 0;
+  // Wer das Match anlegt (Seite 0), stoesst an; aendern geht, solange 0:0 steht (452.51, Nutzer).
+  const canPickBreak = s1 + s2 === 0;
   const pickBreaker = (side) => setBreakFirst((s1 + s2) % 2 === 0 ? side : 1 - side);
 
   // Laufenden Stand bei jeder Aenderung sichern (Schritt 1-3 = Gegner gewaehlt,
@@ -466,7 +467,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
   const prob = winProb(myRating, oppRating);
   const total = s1 + s2;
 
-  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setOp(emptyOp()); setSolidSide(null); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
+  const resetScores = () => { scorerStateRef.current = null; setResumeScorer(null); setS1(0); setS2(0); setHr([null, null]); setDef([null, null]); setAvg([null, null]); setTb([null, null]); setScoreLog([[0, 0, Date.now()]]); setCounters(emptyCounters()); setFoulLog([]); setOp(emptyOp()); setSolidSide(null); setBreakFirst(0); setClk({ acc: 0, since: null, paused: false, pausedAt: null, pauseMs: 0 }); };
 
   // One Pocket: ein im Tracker gewonnenes Rack zaehlt im grossen Zaehler (wie ein Klick auf +).
   const awardRack = (side) => {
@@ -678,10 +679,22 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
     setRunLog(null); setGhostStartedAt(null); setPendingDisc(null); setAbortAsk(false);
     setStep(0);
   };
+  // Stoebern (452.42): das laufende Match parken und die App oeffnen. App.jsx ruft dasselbe beim Zurueck des Geraets auf. Nicht waehrend
+  // des Speicherns - sonst bliebe der Entwurf eines schon gemeldeten Matches liegen und es liesse sich doppelt melden.
+  const canBrowse = (step === 2 || step === 3) && !!opp && !busy;
+  useEffect(() => {
+    if (!parkRef) return undefined;
+    parkRef.current = () => { if (!canBrowse) return false; persistDraft(); return !!parkMatchDraft(me.id); };
+    return () => { parkRef.current = null; };
+  });
   const onBackPress = () => {
     if (step === 0 || step === 4) { onCancel(); return; }
-    if (tournamentCtx) { setAbortAsk(true); return; }
-    if (hasEntered()) setAbortAsk(true); else backToSelection();
+    // Der Pfeil verwirft nie mehr etwas (452.43, Nutzer): von der Pruefseite zurueck zum Zaehler, sonst in die App (das Match laeuft weiter).
+    // Auch bei 0:0 in die App (452.46, Nutzer); verwerfen bzw. zurueck zur Auswahl nur noch ueber den Knopf ganz unten. 14/1: der Scorer ist auf der
+    // Pruefseite abgeschlossen, deshalb dort ebenfalls in die App.
+    if (busy) return;
+    if (step === 3 && !is141) { setStep(2); return; }
+    onBrowse();
   };
 
 
@@ -714,11 +727,11 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
       {abortAsk && (
         <div className="modal-overlay" onClick={() => setAbortAsk(false)}>
           <div className="modal-box" onClick={(e) => e.stopPropagation()}>
-            <h3>{tournamentCtx ? t("Match abbrechen?") : t("Zurück zur Auswahl?")}</h3>
+            <h3>{t("Match verwerfen?")}</h3>
             <p>{t("Alle Eingaben gehen verloren")}{is141 ? t(" – ein 14/1-Protokoll lässt sich nicht wiederherstellen") : ""}.</p>
             <div className="sp-controls">
               <button className="btn ghost warn" onClick={() => { if (tournamentCtx) { setAbortAsk(false); onCancel(); } else backToSelection(); }}>
-                {tournamentCtx ? t("Ja – beenden") : t("Ja – zurück")}
+                {t("Verwerfen")}
               </button>
               <button className="btn primary" onClick={() => setAbortAsk(false)}>{t("Match fortführen")}</button>
             </div>
@@ -1010,7 +1023,7 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
                   ) : <span className={"ws-break-mark off m" + (idx === 0 ? "a" : "b")} aria-hidden="true" />,
                 }))}
                 note={s1 === s2 && total > 0 ? <span className="ws-b-tie">{t("Unentschieden gibt's beim Billard nicht ;-)")}</span> : null}
-                action={{ onClick: () => setStep(3), label: t("Beenden") }} />
+                action={{ onClick: () => setStep(3), label: t("Match beenden"), flag: true, hint: t("danach speichern oder verwerfen") }} />
               {/* Optionale Zusatzzaehler (Fluke/Runout/Scratch/Foul), zugeklappt.
                   Hier, waehrend des Spiels, nicht erst am Ende. */}
               {/* Ghost-Training: nur die eigene Seite, dazu Long Pot/Bandenstoss/Kombination/Karambol */}
@@ -1115,6 +1128,12 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
         </div>
       )}
 
+      {canBrowse && (
+        <button type="button" className="btn subtle discard-match" onClick={() => { if (tournamentCtx || hasEntered()) setAbortAsk(true); else backToSelection(); }}>
+          <Trash2 size={15} /> {t("Match verwerfen")}
+        </button>
+      )}
+
       {step === 4 && opp && (
         <div className="saved match-center-step step-enter">
           <div className="sent-check big"><Check size={34} /></div>
@@ -1163,25 +1182,15 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
               </button>
             </>
           )}
-          {/* Ergebnisbild (lib/shareImage.js, Paket 2): Kugeln, Namen, Ergebnis, Datum - ueber das Teilen-Menue (PC: Download).
-              Bild-Generator erst beim Tippen laden. Nicht fuer das Ghost-Training. */}
+          {/* Das Match als PDF (lib/pdfExport.js) teilen bzw. speichern - aus dem Stand am Geraet, geht also auch ohne Netz.
+              PDF-Modul erst beim Tippen laden. Nicht fuer das Ghost-Training. */}
           {!isGhost && (
-            <button className="btn ghost" disabled={sharing} onClick={async () => {
-              setSharing(true);
-              try {
-                const { drawMatchImage, shareImage, matchImageName } = await import("../lib/shareImage");
-                const person = (p) => ({ nickname: p.nickname, color: colorOf(p.nickname) });
-                const sideA = mode === "double" && partner ? [person(me), person(partner)] : [person(me)];
-                const sideB = mode === "double" && opp2 ? [person(opp), person(opp2)] : [person(opp)];
-                const blob = await drawMatchImage({ disc, discLabel: t(disc), sideA, sideB, s1, s2, date: new Date(), winLabel: t("SIEG"),
-                  caption: tournamentCtx ? t("Turnier") : mode === "double" ? t("Doppel") : undefined });
-                await shareImage(blob, matchImageName(new Date(), teamA, teamB), `${teamA} ${s1}:${s2} ${teamB} · ${t(disc)}`);
-              } catch (e) {
-                console.warn("Ergebnisbild fehlgeschlagen", e);
-                toast(t("Bild konnte nicht erstellt werden."));
-              }
-              setSharing(false);
-            }}><ImageIcon size={17} /> {t("Ergebnis als Bild teilen")}</button>
+            <MatchPdfButtons toast={toast} make={async (action) => {
+              const { exportMatchPdf } = await import("../lib/pdfExport");
+              const log = is141 ? runLog : (scoreLog.length > 1 ? scoreLog : null);
+              await exportMatchPdf({ id: savedMatch?.id, discipline: disc, score1: s1, score2: s2, played_at: savedMatch?.played_at || new Date().toISOString(), run_log: log },
+                [teamA, teamB], tournamentCtx ? t("Turnier") : undefined, null, action);
+            }} />
           )}
           {savedMatch?.run_log?.length > 0 && (
             <button className="btn ghost" onClick={() => onOpenProtokoll(savedMatch)}>{t("Protokoll ansehen")}</button>

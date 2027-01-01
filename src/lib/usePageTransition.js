@@ -22,12 +22,19 @@ const MAIN = ["stats", "turnier", "live", "profil"];
 // order = die Reihenfolge der in der Leiste angehefteten Bildschirme (Standard: die vier Hauptpunkte); alles andere liegt "tiefer".
 const rankIn = (order, tab) => { const i = order.indexOf(tab); return i === -1 ? 10 : i; };
 
-export function usePageTransition(scrollEl, tab, order = MAIN) {
+export function usePageTransition(scrollEl, tab, order = MAIN, sub = null) {
   const prev = useRef(tab);
+  const prevSub = useRef(sub);
   useLayoutEffect(() => {
     const from = prev.current;
     prev.current = tab;
-    if (!scrollEl || from === tab) return;
+    const fromSub = prevSub.current;
+    prevSub.current = sub;
+    if (!scrollEl || (from === tab && fromSub === sub)) return;
+    // Rest einer Wischgeste (useSwipeNav) entfernen, bevor die neue Seite gezeichnet wird
+    const old = scrollEl.querySelector(":scope > .screen");
+    if (old) { old.style.transform = ""; old.style.transition = ""; }
+    if (from === tab) return; // Unterseiten animiert widgets/SubPageSlide.jsx
     // Jede Seite beginnt oben - der Scroll-Container bleibt zwischen den Seiten derselbe und wuerde sonst die alte Position mitnehmen.
     scrollEl.scrollTop = 0;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -47,5 +54,5 @@ export function usePageTransition(scrollEl, tab, order = MAIN) {
     page.addEventListener("animationend", onEnd);
     const id = setTimeout(done, 700);
     return () => clearTimeout(id);
-  }, [scrollEl, tab]);
+  }, [scrollEl, tab, sub]);
 }

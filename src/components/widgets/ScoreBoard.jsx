@@ -9,9 +9,10 @@ import CheckeredFlag from "./CheckeredFlag";
 
    sides[i] = { id, person (Knoten ODER Funktion(avatarGroesse) -> Knoten: Avatar + Name im .ws-b-person), score, onBump(d), label (aria), breakMark? (Knoten in der
                 Randspalte, nur wenn hasBreak) }
+   tapScore  Tipp auf die Zahl zaehlt einen Punkt hoch (452.50); beim 14/1 aus
    counters  false -> keine Kapseln, in der Mitte steht "vs" (Teilnehmer ohne Eingabe-Recht)
    note      Knoten im reservierten Streifen unter den Zahlen (blendet nur ein/aus, verschiebt nichts)
-   action    { onClick, busy, label }   Haken: gesperrt bei Gleichstand, "ready" (pulsiert leise) sobald ein Ergebnis feststeht
+   action    { onClick, busy, label, flag?, hint? }   Abschluss-Knopf (Haken bzw. mit flag die Fahne): gesperrt bei Gleichstand, "ready" sobald ein Ergebnis feststeht
    emptyAction { onClick, label, disabled? }  nur wenn gegeben UND beide Seiten 0 sind: statt des Hakens die karierte Fahne
              (gleiche Stelle, gleiche Groesse). Bei 0:0 gibt es kein gueltiges Ergebnis - der Haken waere ohnehin tot, und die
              Fahne schlaegt den einzigen sinnvollen Schritt vor. Ohne emptyAction bleibt es beim gesperrten Haken. */
@@ -51,7 +52,7 @@ const nameFont = (label, colW, boardW) => {
 // Rollenzeile ("HERAUSFORDERER", 14 Grossbuchstaben mit Sperrung): soll in der Spalte in EINER Zeile bleiben, statt mitten im Wort umzubrechen.
 const roleFont = (colW, boardW) => (!colW || !boardW ? undefined : Math.floor(Math.max(8, Math.min(wsUnit(boardW) * 0.8, colW / 10.2))));
 
-export default function ScoreBoard({ sides, counters = true, hasBreak = false, note = null, action, emptyAction = null, className = "" }) {
+export default function ScoreBoard({ sides, counters = true, hasBreak = false, note = null, action, emptyAction = null, className = "", tapScore = true }) {
   // Die Avatargroesse richtet sich nach der Breite der TAFEL (nicht des Fensters): am PC steht links noch das Menue, am Tablet ist die App
   // schmaler als das Fenster. person(size) bekommt sie als Zahl.
   const [avatar, setAvatar] = useState(56);
@@ -105,23 +106,29 @@ export default function ScoreBoard({ sides, counters = true, hasBreak = false, n
         <div className="ws-b-score" aria-live="polite" style={{ "--d": Math.max(2, digits), "--sc": digits > 2 ? 2 / digits : 1 }}>
           {counters ? (
             <>
-              <span className="score-num sc-a" key={"a" + a.score}>{a.score}</span>
+              {tapScore
+                ? <button type="button" className="score-num score-tap sc-a" key={"a" + a.score} onClick={() => a.onBump(1)} aria-label={`${a.label}: ${a.score} (+1)`}>{a.score}</button>
+                : <span className="score-num sc-a" key={"a" + a.score}>{a.score}</span>}
               <span className="ws-b-colon">:</span>
-              <span className="score-num sc-b" key={"b" + b.score}>{b.score}</span>
+              {tapScore
+                ? <button type="button" className="score-num score-tap sc-b" key={"b" + b.score} onClick={() => b.onBump(1)} aria-label={`${b.label}: ${b.score} (+1)`}>{b.score}</button>
+                : <span className="score-num sc-b" key={"b" + b.score}>{b.score}</span>}
             </>
           ) : <span className="ws-b-colon">vs</span>}
           <span className="ws-b-note" role="status" aria-live="polite">{note}</span>
         </div>
+        {/* Wie "Turnier beenden" (452.51, Nutzer): ruhige Flaeche mit Zeichen, dazu der Name und ggf. was danach kommt. */}
         {counters && (showFlag ? (
-          <button type="button" key="flag" className="icon-btn ws-ok ws-b-ok flag" disabled={emptyAction.disabled} onClick={emptyAction.onClick}
-            aria-label={emptyAction.label} title={emptyAction.label}>
-            <CheckeredFlag size={26} />
+          <button type="button" key="flag" className="ws-ok ws-b-ok flag" disabled={emptyAction.disabled} onClick={emptyAction.onClick}
+            aria-label={emptyAction.label}>
+            <span className="ws-ok-main"><CheckeredFlag size={22} /><span>{emptyAction.label}</span></span>
           </button>
         ) : (
-          <button type="button" key="check" className={"icon-btn primary ws-ok ws-b-ok" + (a.score !== b.score ? " ready" : "")}
+          <button type="button" key="check" className={"ws-ok ws-b-ok" + (a.score !== b.score ? " ready" : "")}
             disabled={action.busy || a.score === b.score} onClick={action.onClick}
-            aria-label={action.label || t("Eintragen")} title={action.label || t("Eintragen")}>
-            <Check size={26} />
+            aria-label={action.label || t("Eintragen")}>
+            <span className="ws-ok-main">{action.flag ? <CheckeredFlag size={22} /> : <Check size={22} />}<span>{action.label || t("Eintragen")}</span></span>
+            {action.hint && <span className="ws-ok-hint">{action.hint}</span>}
           </button>
         ))}
       </section>

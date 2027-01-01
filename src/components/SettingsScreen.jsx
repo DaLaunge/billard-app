@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { User, X, Check, Pencil, Palette, Play, Smartphone, Shield, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Mail, Send, Phone, Eye } from "lucide-react";
+import { useState, useEffect, Fragment, cloneElement, useRef } from "react";
+import { User, X, Check, Pencil, Palette, Play, Smartphone, LogOut, MessageCircle, SlidersHorizontal, UserCog, MessageSquarePlus, RotateCcw, GraduationCap, Phone, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { loadPhone, saveMyPhone, phoneValid, cleanPhone, messengerFlag, saveMyMessengers, intlDigits, MESSENGERS, MESSENGER_NAME } from "../lib/phone";
 import { MessengerIcon } from "./widgets/MessengerButtons";
 import { t } from "../lib/i18n";
@@ -11,7 +11,7 @@ import SeasonFxSwitches from "./widgets/SeasonFxSwitches";
 import { pushAvailability } from "../lib/notifications";
 import Ball from "./Ball";
 import PasswordSection from "./PasswordSection";
-import MyFeedbackTickets from "./MyFeedbackTickets";
+import PublicNameSwitch from "./widgets/PublicNameSwitch";
 import ChangelogRow from "./widgets/ChangelogRow";
 import InfoButton from "./widgets/InfoButton";
 import MatchFlySwitch from "./widgets/MatchFlySwitch";
@@ -28,22 +28,25 @@ import FontScaleSlider from "./widgets/FontScaleSlider";
 import { getFontScale, clearFontScale } from "../lib/uiPrefs";
 import StartPagePicker from "./widgets/StartPagePicker";
 import { appConfirm } from "../lib/confirmDialog";
-import { useChapters, ChapterBar } from "../lib/useChapters";
-import SortableCards, { CardItem, chaptersInOrder } from "./widgets/SortableCards";
+import { SETTING_SECTIONS, SECTION_BY_ID, SETTING_ITEMS } from "../lib/settingsCatalog";
+import { useLocations } from "../lib/locationStore";
+import { useClubData } from "../lib/clubStore";
+import SortableCards, { CardItem } from "./widgets/SortableCards";
 import CardOrderReset from "./widgets/CardOrderReset";
 import { clearLocalCardLayout } from "../lib/cardLayout";
 import { useCardLayout } from "../lib/useCardLayout";
 import { START_TABS } from "../lib/menuPrefs";
 import ImprintFooter from "./widgets/ImprintFooter";
 import LayoutPick from "./widgets/LayoutPick";
+import SubPageSlide from "./widgets/SubPageSlide";
 import { isNewLayout } from "../lib/uiLayout";
 import { ChevronDown } from "lucide-react";
 
 /* EINSTELLUNGEN als eigener Bildschirm (Tab "einstellungen", 417.5; vorher ein Zustand von ProfilScreen). Kapitel: Profil, Aussehen, Allgemein,
    App-Verhalten, Konto & Hilfe (lib/useChapters.jsx). Alle Auswahlen wirken sofort und werden sofort gespeichert. */
 export default function SettingsScreen({ nickname, players, meRow, photoOf, toast, lang, onLang, onSaveProfile, onSelectBadge, onSetTheme, onSetStartTab,
-  onResetCardLayout, onSetCardLayout, onResetMenu, onOpenAdmin, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
-  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onSubmitFeedback, onDeleteAccount, onPreview }) {
+  onResetCardLayout, onSetCardLayout, onResetMenu, adminPanel, section, find, onOpenSection, onBack, pendingCount = 0, newsDot, onLogout, onStartTutorial, updateInterval, onSetUpdateInterval, keepAwake, onSetKeepAwake,
+  hideTabbar, onSetHideTabbar, pings, onFoundSanta, santaKnown, notifyMode, onSetNotifyMode, pendingPopup, onSetPendingPopup, onOpenFeedback, onDeleteAccount, onPreview }) {
   // Karten-Anordnung aller Bildschirme: fuer "Alle Einstellungen zuruecksetzen", das Zuruecksetzen je Bildschirm (CardOrderReset) und
   // die eigenen, per Ziehen sortierbaren Karten dieses Bildschirms ("einstellungen"). clearLocal haelt den lokalen Stand synchron.
   const layoutByScreen = {
@@ -116,24 +119,17 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     }
   };
   const [fontScale, setFontScale] = useState(getFontScale);
-  // Kapitel der Einstellungen (Tab-Freak: Leiste + ein Kapitel, Doomscroller: alles untereinander, lib/useChapters.jsx)
-  // Die Leiste folgt der Reihenfolge der Karten (per Ziehen sortierbar, 442.17)
-  const editChap = useChapters("settings", chaptersInOrder([
-    { id: "profil", label: t("Profil") },
-    { id: "aussehen", label: t("Aussehen") },
-    { id: "allgemein", label: t("Allgemein") },
-    { id: "geraet", label: t("App-Verhalten") },
-    { id: "konto", label: t("Konto & Hilfe") },
-  ], layoutByScreen.einstellungen.order, (id) => id));
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [feedbackCat, setFeedbackCat] = useState("bug");
-  const [feedbackMsg, setFeedbackMsg] = useState("");
-  const [feedbackSent, setFeedbackSent] = useState(false);
-  const [feedbackBusy, setFeedbackBusy] = useState(false);
+  // Liste der Bereiche, jeder mit eigener Unterseite (452.22, lib/settingsCatalog.js). section kommt aus der Navigation (Zurueck = Liste).
+  // Die Karten bleiben immer eingehaengt (nur versteckt), damit angefangene Eingaben erhalten bleiben.
+  const clubs = useClubData();
+  const locations = useLocations();
+  const sectionList = SETTING_SECTIONS.filter((s) => (!s.admin || adminPanel)
+    && (s.needs !== "clubs" || clubs.loaded) && (s.needs !== "locations" || locations.available));
+  const current = sectionList.find((s) => s.id === section) || null;
+  const editChap = { key: "settings", chaptered: true, active: current ? (current.admin ? "admin" : current.id) : "" };
   const [deleteStep, setDeleteStep] = useState(0); // 0 versteckt, 1 erste Warnung, 2 Namen eintippen
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [ticketsRefresh, setTicketsRefresh] = useState(0);
 
   // Farbthema und Startseite: jede Auswahl wird sofort live angewendet
   // (applyTheme) UND sofort gespeichert - kein separater Speichern-Schritt.
@@ -177,15 +173,6 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
     await onSetStartTab(value);
     setBusy(false);
   };
-
-  const sendFeedback = async () => {
-    if (!feedbackMsg.trim()) return;
-    setFeedbackBusy(true);
-    const ok = await onSubmitFeedback(feedbackCat, feedbackMsg.trim());
-    setFeedbackBusy(false);
-    if (ok) { setFeedbackMsg(""); setFeedbackSent(true); setTicketsRefresh((n) => n + 1); }
-  };
-  const closeFeedback = () => { setFeedbackOpen(false); setFeedbackSent(false); setFeedbackMsg(""); setFeedbackCat("bug"); };
 
   const confirmDelete = async () => {
     setDeleteBusy(true);
@@ -297,12 +284,40 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
   })();
   const newLayout = isNewLayout();
   const [advOpen, setAdvOpen] = useState(false);
+  const rootRef = useRef(null);
+  // Kommt man aus der Suche, wird der gesuchte Punkt in die Mitte geholt und kurz markiert (Scrollstand beim Wechsel: SubPageSlide)
+  useEffect(() => {
+    const hit = find && SETTING_ITEMS.find((i) => i.label === find && i.section === section);
+    if (!hit) return undefined;
+    if (hit.section === "geraet") setAdvOpen(true); // neues Layout: manches steht unter "Erweitert"
+    let tries = 0, timer = null, marked = null;
+    const look = () => {
+      const visible = (el) => el.getClientRects().length > 0;
+      const want = t(hit.label);
+      const root = rootRef.current;
+      const el = !root ? null : hit.sel ? [...root.querySelectorAll(hit.sel)].find(visible)
+        : [...root.querySelectorAll(".settings-switch-label, .acct-text, .field-label, .field-label span, .field-label label, label.field-label, button, span, strong, h3, h4")]
+          .find((x) => x.textContent.trim() === want && visible(x));
+      if (el) {
+        marked = el.closest(".switch-row, .acct-row, .field-label") || el;
+        marked.scrollIntoView({ block: "center" });
+        marked.classList.add("set-flash");
+        timer = setTimeout(() => marked.classList.remove("set-flash"), 2600);
+      } else if (++tries < 15) timer = setTimeout(look, 150); // manche Zeilen laden erst
+    };
+    timer = setTimeout(look, 350);
+    return () => { clearTimeout(timer); marked?.classList.remove("set-flash"); };
+  }, [section, find]);
 
   return (
-      <div className="screen">
-        <header className="screen-head">
-          <h2>{t("Einstellungen")}</h2>
+      <div className={"screen" + (current ? " set-sub" : "")} ref={rootRef}>
+        <SubPageSlide pageKey={current?.id || ""} rootRef={rootRef} />
+        <header className={"screen-head" + (current ? " with-back" : "")}>
+          {current && <button type="button" className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>}
+          <h2>{current ? t(current.label) : t("Einstellungen")}</h2>
         </header>
+
+        {!current && (<>
 
         {/* Oben, gut sichtbar (443.2, Nutzer: in den Einstellungen wird vieles geaendert, das das Aussehen betrifft):
             "So sehen dich andere" als hervorgehobener Knopf, daneben (am Handy darunter) das Zuruecksetzen */}
@@ -330,8 +345,25 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
 
         {/* Der Update-Knopf (mit Versionsanzeige) wohnt seit 411.10 im Menue (AppDrawer). */}
 
-        <ChapterBar c={editChap} label={t("Kapitel")} />
-        <div className="pf-edit-layout">
+        <nav className="set-list" aria-label={t("Einstellungen")}>
+          {sectionList.map((s, i) => {
+            const Icon = s.icon;
+            const badge = s.id === "konto" && newsDot ? t("Neu") : s.id === "admin-matches" ? pendingCount : 0;
+            return (
+              <Fragment key={s.id}>
+                {s.admin && !sectionList[i - 1]?.admin && <div className="set-list-head">{t("Admin")}</div>}
+                <button type="button" className="set-row" onClick={() => onOpenSection(s.id)}>
+                  <Icon size={20} />
+                  <span className="set-row-text"><strong>{t(s.label)}</strong>{s.summary && <small>{t(s.summary)}</small>}</span>
+                  {badge ? <em className="app-drawer-badge">{badge}</em> : null}
+                  <ChevronRight size={18} className="set-row-go" />
+                </button>
+              </Fragment>
+            );
+          })}
+        </nav>
+        </>)}
+        <div className={"pf-edit-layout" + (current ? "" : " set-hidden")}>
         {/* Linke Spalte: Profilangaben + Karten-Sichtbarkeit. Beide stecken
             in EINEM Grid-Feld, das sie per Flexbox stapelt - sonst faengt
             die Karten-Sektion erst unterhalb der hoechsten Spalte der
@@ -348,6 +380,7 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
               onBlur={() => { if (nickValid && cleanNick !== nickname) persist(); }} />
           </div>
           {taken && <p className="nick-status err"><X size={14} /> {t("Dieser Name ist schon vergeben.")}</p>}
+          {meRow && <PublicNameSwitch playerId={meRow.id} toast={toast} />}
           {!taken && cleanNick !== nickname && nickValid && (
             <p className="nick-status ok"><Check size={14} /> "{cleanNick}" {t("ist verfügbar.")}</p>
           )}
@@ -658,65 +691,30 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
                 </div>
               </div>
             )}
-            <div className="acct-sub">
-              <div className="acct-row">
-                <MessageCircle size={16} className="acct-ico" />
-                <span className="acct-text">{t("Feedback")}</span>
-                {!feedbackOpen && (
-                  <button type="button" className="icon-btn" onClick={() => setFeedbackOpen(true)}
-                    aria-label={t("Feedback geben")} title={t("Feedback geben")}>
+            {onOpenFeedback && (
+              <div className="acct-sub">
+                <div className="acct-row">
+                  <MessageCircle size={16} className="acct-ico" />
+                  <span className="acct-text">{t("Deine Meinung")}</span>
+                  <button type="button" className="icon-btn" onClick={onOpenFeedback}
+                    aria-label={t("Lob, Kritik und neue Ideen")} title={t("Lob, Kritik und neue Ideen")}>
                     <MessageSquarePlus size={18} />
                   </button>
-                )}
-                <InfoButton title={t("Feedback")}>{t("Bug gefunden oder eine Idee? Schreib's uns direkt.")}</InfoButton>
-              </div>
-              {feedbackOpen && (feedbackSent ? (
-                <>
-                  <p className="hint" style={{ marginTop: 6 }}>{t("Danke fürs Feedback! Magst du zusätzlich direkt schreiben?")}</p>
-                  <div className="acct-actions">
-                    <a className="icon-btn" href="https://t.me/+3MKzIVnJBblmZWVk" target="_blank" rel="noopener noreferrer"
-                      aria-label={t("Per Telegram")} title={t("Per Telegram")}><Send size={18} /></a>
-                    <a className="icon-btn" href="mailto:dalaunge@gmx.at" aria-label={t("Per E-Mail")} title={t("Per E-Mail")}><Mail size={18} /></a>
-                    <button type="button" className="icon-btn primary" onClick={closeFeedback}
-                      aria-label={t("Fertig")} title={t("Fertig")}><Check size={18} /></button>
-                  </div>
-                </>
-              ) : (
-                <div className="challenge-form">
-                  <div className="chips small" style={{ paddingBottom: 0, marginBottom: 8 }}>
-                    {[["bug", t("Bug")], ["idea", t("Idee")], ["other", t("Sonstiges")]].map(([v, label]) => (
-                      <button key={v} className={"chip" + (feedbackCat === v ? " active" : "")} onClick={() => setFeedbackCat(v)}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="search-row" style={{ marginBottom: 8 }}>
-                    <textarea rows={3} placeholder={t("Was ist los?")} value={feedbackMsg} maxLength={1000}
-                      style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "var(--ivory)", fontSize: 14, padding: "11px 0", fontFamily: "inherit", resize: "vertical" }}
-                      onChange={(e) => setFeedbackMsg(e.target.value)} />
-                  </div>
-                  <div className="acct-actions">
-                    <button type="button" className="icon-btn" onClick={closeFeedback}
-                      aria-label={t("Abbrechen")} title={t("Abbrechen")}><X size={18} /></button>
-                    <button type="button" className="icon-btn primary" disabled={!feedbackMsg.trim() || feedbackBusy} onClick={sendFeedback}
-                      aria-label={feedbackBusy ? t("Speichere ...") : t("Absenden")} title={feedbackBusy ? t("Speichere ...") : t("Absenden")}>
-                      <Send size={18} />
-                    </button>
-                  </div>
                 </div>
-              ))}
-            </div>
-            <MyFeedbackTickets playerId={meRow.id} toast={toast} refreshKey={ticketsRefresh} />
+              </div>
+            )}
             <div className="acct-sub acct-actions">
-              {meRow?.role === "admin" && (
-                <button type="button" className="icon-btn" onClick={onOpenAdmin}
-                  aria-label={t("Verwaltung oeffnen")} title={t("Verwaltung oeffnen")}><Shield size={18} /></button>
-              )}
               <button type="button" className="icon-btn" onClick={onLogout}
                 aria-label={t("Abmelden")} title={t("Abmelden")}><LogOut size={18} /></button>
             </div>
           </section>
           </CardItem>
+        {/* Admin: erst beim Oeffnen des Kapitels eingehaengt, damit die Verwaltung nicht bei jedem Aufruf laedt */}
+        {adminPanel && (
+          <CardItem id="admin" chap="admin">
+            {current?.admin ? cloneElement(adminPanel, { section: current.chap }) : null}
+          </CardItem>
+        )}
         </SortableCards>
         </div>
 
@@ -735,13 +733,13 @@ export default function SettingsScreen({ nickname, players, meRow, photoOf, toas
             === 1 unten). Label bleibt "Meine Daten löschen", weil genau
             dieser Text auch in der Datenschutzerklaerung (LegalModal.jsx) als
             Fundstelle genannt wird. */}
-        <div className="pf-edit-foot">
+        {!current && <div className="pf-edit-foot">
           <button className="pf-edit-danger-link" onClick={() => setDeleteStep(1)}>
             {t("Meine Daten löschen")}
           </button>
-        </div>
+        </div>}
 
-        <ImprintFooter />
+        {!current && <ImprintFooter />}
 
         {deleteStep === 1 && (
           <div className="modal-overlay" onClick={() => setDeleteStep(0)}>

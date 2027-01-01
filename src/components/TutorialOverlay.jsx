@@ -13,7 +13,7 @@ import { t } from "../lib/i18n";
    - Am Ende, bei "Ueberspringen" und beim Schliessen ruft es onFinish() - der
      Aufrufer markiert dann ALLE gezeigten Schritte als gesehen (ein
      halbgesehenes Tutorial soll nicht bei jedem Start wiederkommen). */
-const ICONS = {
+export const TUTORIAL_ICONS = {
   welcome: Hand, match: Plus, stats: BarChart3, turnier: Trophy, live: Radio,
   profil: User, achievements: Award, customize: SlidersHorizontal, extras: Timer, menu: Menu,
 };
@@ -85,7 +85,7 @@ export default function TutorialOverlay({ steps, news, tab, onGoTab, onFinish })
     if (d > 0 && last) { onFinish(); return; }
     setIdx((i) => Math.max(0, Math.min(steps.length - 1, i + d)));
   };
-  const Icon = ICONS[step.icon] || Sparkles;
+  const Icon = TUTORIAL_ICONS[step.icon] || Sparkles;
   // Karte ueber oder unter dem Ziel, je nachdem wo mehr Platz ist.
   const cardAtTop = rect ? rect.top + rect.height / 2 > window.innerHeight / 2 : false;
 

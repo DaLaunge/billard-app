@@ -43,6 +43,16 @@ export function clearMatchDraft(playerId) {
   try { localStorage.removeItem(key(playerId)); } catch { /* ignore */ }
 }
 
+// Match bewusst "geparkt" (452.42): der Spieler stoebert zwischendurch in der App. Das Zeichen unterscheidet das vom ungewollten Neustart -
+// geparkt erscheint nur der Hinweis-Balken, sonst die Rueckfrage. Es verschwindet, sobald MatchScreen den Stand wieder selbst schreibt.
+export function parkMatchDraft(playerId) {
+  const d = loadMatchDraft(playerId);
+  if (!d) return null;
+  const parked = { ...d, parked: true };
+  try { localStorage.setItem(key(playerId), JSON.stringify(parked)); } catch { /* ignore */ }
+  return parked;
+}
+
 // Kurzbeschreibung fuer die Nachfrage beim Neustart, z.B. "gegen Odko · 9 Ball · 3:2".
 export function describeDraft(d) {
   const m = d.match || {};

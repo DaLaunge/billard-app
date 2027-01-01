@@ -18,7 +18,8 @@ import { rpcRetry } from "../lib/rpcRetry";
 import DiscBall from "./widgets/DiscBall";
 import PlaceLink from "./widgets/PlaceLink";
 import { PlannedPill, OrganizerBadge, TurnierInfoEditor } from "./widgets/TurnierInfoBits";
-import { TurnierQrPanel } from "./widgets/TurnierQr";
+import { TurnierQrPanel, TurnierQrInline } from "./widgets/TurnierQr";
+import { useWideScreen } from "../lib/useWideScreen";
 import { RefereeIcon, StatusIcon, FormatInfoIcon } from "./widgets/TurnierInfoIcons";
 import { ModeGlyph } from "./widgets/ModePick";
 import Emoji from "./Emoji";
@@ -209,8 +210,15 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
     if (prevTableKeyRef.current !== null && prevTableKeyRef.current !== tableKey) { setSA(0); setSB(0); setRackLog([]); }
     prevTableKeyRef.current = tableKey;
   }, [tableKey]);
+  // Gewaehlter Anstoss (452.50, Nutzer): gilt fuer die laufende Partie dieser Paarung, nur auf diesem Geraet (auch nach Neuladen).
+  const breakKey = `${lastGameNo}|${tableKey}`;
+  const [breakPick, setBreakPick] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("wsBreak:" + sessionId)); } catch { return null; }
+  });
+  const pickedFirst = breakPick?.key === breakKey ? breakPick.first : null;
   const [showAdd, setShowAdd] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const wide = useWideScreen(); // am PC steht der Anmelde-QR offen in der Kopfzeile
   const [showInfo, setShowInfo] = useState(false);
   // Nutzer-Feedback: nach dem Anlegen einer Runde ist der leere Zwischen-
   // Screen ("Hinzufügen" erst extra antippen) unnoetig - beim allerersten
@@ -528,16 +536,25 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
     );
   };
 
-  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? Winner-Break: der Sieger des letzten Racks, im ersten Rack der
-  // Verteidiger (= Sieger der letzten Partie). Wechselbreak: abwechselnd, im ersten Rack der Herausforderer. Beim 14/1 gibt es das nicht.
+  // Wer stoesst das naechste Rack an (0 = Verteidiger, 1 = Herausforderer)? In der ERSTEN Partie wer die Runde angelegt hat (sonst der
+  // Verteidiger), danach nach Regel: Winner-Break = der Verteidiger (= Sieger der letzten Partie) bzw. der Sieger des letzten Racks,
+  // Wechselbreak = abwechselnd ab dem Herausforderer. Bei 0:0 laesst sich der Anstoss jederzeit tauschen. Beim 14/1 gibt es das nicht.
   const breakRule = normalizeBreakRule(session.break_rule);
-  const breakSide = breakApplies(session.discipline) && posA && posB && session.status === "running"
-    ? nextBreaker(breakRule, breakRule === "winner" ? 0 : 1, [sA, sB], rackLog) : null;
+  const showBreak = breakApplies(session.discipline) && !!posA && !!posB && session.status === "running";
+  const creatorSide = [posB?.player1_id, posB?.player2_id].includes(session.organizer_id) ? 1 : 0;
+  const firstBreaker = pickedFirst ?? (lastGameNo === 0 ? creatorSide : breakRule === "winner" ? 0 : 1);
+  const breakSide = showBreak ? nextBreaker(breakRule, firstBreaker, [sA, sB], rackLog) : null;
+  const canSwapBreak = sA + sB === 0;
+  const pickBreaker = (side) => {
+    const pick = { key: breakKey, first: side };
+    setBreakPick(pick);
+    try { localStorage.setItem("wsBreak:" + sessionId, JSON.stringify(pick)); } catch { /* Privatmodus */ }
+  };
 
   return (
     <div className="screen" ref={rootRef}>
       <div className="turnier-layout">
-      <header className="screen-head with-back">
+      <header className={"screen-head with-back" + (wide && session.status === "running" && !session.is_doubles ? " has-inline-qr" : "")}>
         <button className="back-btn" onClick={onBack} aria-label={t("Zurueck")}><ChevronLeft size={22} /></button>
         <h2>{session.name}</h2>
         {/* Name in EINER Zeile, die Knoepfe darunter nebeneinander und gleich gross (.head-actions). */}
@@ -547,7 +564,7 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
             <CalendarButton variant="tool" uid={"ws-" + session.id} title={session.name} start={session.planned_at} locationId={session.location_id} locationText={session.location_text}
               description={t(session.discipline) + " · Winner Stays"} toast={toast} />
           )}
-          {session.status === "running" && !session.is_doubles && <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />}
+          {!wide && session.status === "running" && !session.is_doubles && <ToolBtn icon={QrCode} label={t("Einladungslink / QR-Code")} active={showQr} onClick={() => setShowQr((s) => !s)} />}
           {isOrganizer && session.status === "running" && <ToolBtn icon={Pencil} label={t("Allgemeine Angaben bearbeiten")} active={showInfo} onClick={() => setShowInfo((s) => !s)} />}
           {isOrganizer && session.status === "running" && <ToolBtn icon={UserPlus} label={t("Spieler hinzufügen")} active={showAdd} onClick={() => setShowAdd((s) => !s)} />}
           {canFinish && <EndTournamentButton disabled={busy} onClick={finishSession} />}
@@ -570,6 +587,7 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
         <PlaceLink locationId={session.location_id} text={session.location_text} />
       </div>
         </div>
+        {wide && session.status === "running" && !session.is_doubles && <TurnierQrInline tour={session} toast={toast} kind="ws" />}
       </header>
 
       {isOrganizer && session.status === "running" && (
@@ -582,7 +600,7 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
         </ToolPanel>
       )}
 
-      {session.status === "running" && !session.is_doubles && (
+      {!wide && session.status === "running" && !session.is_doubles && (
         <ToolPanel open={showQr}><TurnierQrPanel tour={session} toast={toast} kind="ws" /></ToolPanel>
       )}
 
@@ -629,7 +647,7 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
           {/* Scoreboard B1 (Nutzer-Wahl 2026-11-01, aeltere Vorgaben fuer diese Eingabe gelten nicht mehr): Person und Spielstand
               sind das Erste, was man sieht; Zaehler und Haken sind logisch angeordnet, aber leise. Hochformat: zwei Personen oben,
               die Zahlen gross in der Mitte, darunter die Zaehler und der Haken als breite Leiste. Querformat/PC: drei Spalten. */}
-          <ScoreBoard hasBreak={breakSide != null} counters={canReport}
+          <ScoreBoard hasBreak={showBreak} counters={canReport} tapScore={session.discipline !== "14/1 Endlos"}
             sides={[[posA, "A", "a", sA, t("Verteidigt")], [posB, "B", "b", sB, t("Herausforderer")]].map(([e, slot, k, val, role], sideIdx) => ({
               id: e.id, score: val, paused: e.is_paused, label: entryName(e), onBump: (d) => bumpScore(k, d),
               person: (boardAvatar) => (
@@ -661,7 +679,10 @@ export default function WinnerStaysScreen({ sessionId, me, players, matches, toa
               ),
               /* Anstoss: Queue trifft Kugel, senkrecht in einer eigenen Randspalte der Tafel - von den Personen bis zu den Zaehlern. Die
                  Spalte bleibt auch ungenutzt (Etikett unsichtbar) stehen, damit beim Wechsel nichts springt. */
-              breakMark: (
+              breakMark: breakSide === sideIdx && canReport && canSwapBreak ? (
+                <button type="button" className={"ws-break-mark swap m" + k} title={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })}
+                  aria-label={t("{name} stößt an – antippen zum Wechseln", { name: entryName(e) })} onClick={() => pickBreaker(1 - sideIdx)}><BreakCueIcon /></button>
+              ) : (
                 <span className={"ws-break-mark m" + k + (breakSide === sideIdx ? "" : " off")} aria-hidden={breakSide !== sideIdx}
                   title={t("Diese Person stößt das nächste Rack an")} role="img" aria-label={t("Diese Person stößt das nächste Rack an")}>
                   {breakSide === sideIdx && <BreakCueIcon />}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
+import useAutoFlip from "../lib/useAutoFlip";
 import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords } from "lucide-react";
 import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
@@ -32,6 +33,7 @@ import BonusPotCard from "./widgets/BonusPotCard";
 // Beamer-Ansicht erst beim Oeffnen laden (eigener Chunk).
 const BeamerView = lazy(() => import("./BeamerView"));
 import Emoji from "./Emoji";
+import PodFig from "./widgets/PodFig";
 
 const MEDAL_EMOJI = ["🥇", "🥈", "🥉"];
 // Die sechs Bestenlisten teilen sich EINE Karte (siehe CardDeck.jsx) - als
@@ -44,7 +46,6 @@ const LEADERBOARD_ID_LIST = deckIds("stats", "bestenlisten");
 // nicht aufs Profil (siehe uiPrefs.js / CLAUDE.md).
 const LEADERBOARD_TAB_KEY = "statLeaderboardTab";
 const readTabPref = () => { try { return localStorage.getItem(LEADERBOARD_TAB_KEY) || null; } catch { return null; } };
-const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v); } catch { /* Privatmodus */ } };
 
 // Gemeinsamer Listenkoerper aller Bestenlisten - stand bis 2026-09-30
 // zweimal fast wortgleich da (LeaderboardBlock und RankingBlock).
@@ -66,104 +67,7 @@ const writeTabPref = (v) => { try { localStorage.setItem(LEADERBOARD_TAB_KEY, v)
 // view (448.1/448.2, NUR neues Layout, Nutzer: Tabellen unuebersichtlich): "cards" zeigt jede Zeile als eigene Karte mit allen Spalten
 // als beschriftete Werte (+ cardExtra, z. B. Spiele; ohne Spalten der eine Wert mit cardLabel). Die Wahl steht global in den
 // Einstellungen (getListView in lib/uiPrefs.js), Standard sind Karten.
-// Jubelndes Figuerchen (Podest): Kopf = Avatar, Koerperfarbe = gewaehlte Avatarfarbe.
-// Bewegung = zufaellige Folge von Posen (Anlauf/Hocke -> Sprung -> Landung, ab und zu Tanzschritt); CSS-Transitions
-// ueberblenden die Posen, daher gibt es keinen Sprung beim Wechsel. Winkel: linke Seite, rechts wird gespiegelt.
-const rnd = (a) => a[Math.floor(Math.random() * a.length)];
-const between = (a, b) => a + Math.random() * (b - a);
-// [Oberarm links, Unterarm links, Oberarm rechts, Unterarm rechts]
-const ARM_AIR = [[150, 6, 150, 6], [135, 12, 135, 12], [160, -4, 50, -100], [50, -100, 160, -4], [118, 60, 118, 60], [100, 70, 100, 70], [110, 5, 110, 5], [140, 30, 160, 0]];
-const ARM_GROUND = [[25, 8, 25, 8], [40, -30, 40, -30], [60, 5, 60, 5], [20, 20, 55, -20]];
-// [Oberschenkel l, Unterschenkel l, Oberschenkel r, Unterschenkel r]
-const LEG_GROUND = [[10, -22, 10, -22], [14, -38, 14, -38], [8, -6, 8, -6], [12, -28, 8, -14]];
-const LEG_AIR = [[20, -45, 20, -45], [20, -10, 20, -10], [24, -40, 6, 8], [14, -18, 26, -55], [16, -34, 16, -34]];
-const LEG_DANCE = [[16, -50, 5, -6], [5, -6, 16, -50], [14, -22, 14, 4]];
-function nextPose(kind) {
-  const r = Math.random();
-  if (kind !== "dance" && r < 0.15) {
-    const side = rnd([-1, 1]);
-    return { kind: "dance", y: -3, x: side * between(3, 6), r: -side * between(2, 5), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_DANCE), dur: between(420, 560), ease: "cubic-bezier(.4,0,.2,1)" };
-  }
-  if (kind === "air" || (kind === "dance" && r < 0.5)) {
-    return { kind: "ground", y: 5, x: 0, r: rnd([-3, 0, 3]), sx: 1.03, sy: 0.95, arms: Math.random() < 0.3 ? rnd(ARM_AIR) : rnd(ARM_GROUND), legs: rnd(LEG_GROUND), dur: between(380, 480), ease: "cubic-bezier(.5,0,.9,.55)" };
-  }
-  return { kind: "air", y: -between(11, 19), x: between(-3, 3), r: between(-5, 5), sx: 1, sy: 1, arms: rnd(ARM_AIR), legs: rnd(LEG_AIR), dur: between(480, 620), ease: "cubic-bezier(.1,.7,.3,1)" };
-}
-// Tanz-Routinen ohne Springen: je eine Folge von Posen, die Reihenfolge der Routinen ist zufaellig
-const B = (o) => ({ kind: "dance", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: [12, 6, 12, 6], legs: [6, -4, 6, -4], dur: 260, ease: "cubic-bezier(.4,0,.2,1)", ...o });
-const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-const ROUTINES = [
-  () => { const o = []; let k = "ground"; for (let i = 0; i < 4; i += 1) { const q = nextPose(k); k = q.kind; o.push(q); } return o; },
-  // Irischer Stepptanz: Arme steif am Koerper, Beine kicken schnell im Wechsel, Oberkoerper ruhig
-  () => rep(10, (i) => B({ arms: [6, 0, 6, 0], legs: i % 2 ? [4, -4, 38, -85] : [38, -85, 4, -4], y: i % 4 === 3 ? -5 : -2, r: i % 2 ? 1.5 : -1.5, dur: between(150, 190), ease: "cubic-bezier(.3,1.3,.5,1)" })),
-  // Welle: Arme schwingen abwechselnd ueber den Kopf, Oberkoerper pendelt
-  () => rep(6, (i) => B({ arms: i % 2 ? [165, 5, 70, -30] : [70, -30, 165, 5], x: i % 2 ? 6 : -6, r: i % 2 ? 5 : -5, legs: i % 2 ? [14, -20, 4, -4] : [4, -4, 14, -20], dur: between(420, 520) })),
-  // Disco: ein Arm zeigt nach oben, die andere Hand an der Huefte, Hueftschwung
-  () => rep(6, (i) => B({ arms: i % 2 ? [170, 0, 40, -110] : [40, -110, 170, 0], x: i % 2 ? 5 : -5, r: i % 2 ? -7 : 7, legs: i % 2 ? [14, -10, 2, -2] : [2, -2, 14, -10], dur: between(430, 520) })),
-  // Roboter: rechtwinklige Arme, ruckartige Wechsel
-  () => rep(6, (i) => B({ arms: [[90, 90, 90, 90], [90, -90, 90, -90], [45, 90, 135, -90], [135, -90, 45, 90]][i % 4], legs: [6, -4, 6, -4], r: 0, dur: between(260, 320), ease: "cubic-bezier(.8,0,.2,1)" })),
-  // Hueftschwung / Polonaise: seitlich pendeln, Arme locker, Beine treten im Takt
-  () => rep(6, (i) => B({ arms: i % 2 ? [55, 25, 20, 10] : [20, 10, 55, 25], x: i % 2 ? 8 : -8, r: i % 2 ? 8 : -8, legs: i % 2 ? [20, -40, 3, -3] : [3, -3, 20, -40], dur: between(380, 460) })),
-  // Verbeugung: tief runter, dann Arme hoch zum Dank
-  () => [B({ y: 9, sy: 0.82, sx: 1.06, arms: [30, 10, 30, 10], legs: [14, -30, 14, -30], dur: 520 }), B({ y: 9, sy: 0.82, sx: 1.06, arms: [30, 10, 30, 10], legs: [14, -30, 14, -30], dur: 300 }), B({ arms: [170, 5, 170, 5], dur: 480 })],
-  // Klatschen ueber dem Kopf
-  () => rep(8, (i) => B({ arms: i % 2 ? [176, 2, 176, 2] : [150, 12, 150, 12], legs: [6, -6, 6, -6], y: i % 2 ? -2 : 0, dur: between(180, 230) })),
-  // Muskelmann: Bizeps zeigen, leicht wackeln
-  () => rep(5, (i) => B({ arms: [90, 85, 90, 85], legs: [14, -8, 14, -8], r: i % 2 ? 3 : -3, sy: i % 2 ? 0.97 : 1, dur: between(380, 480) })),
-  // Twist: schnelles Wackeln, Fauste seitlich
-  () => rep(8, (i) => B({ arms: [60, 80, 60, 80], legs: [10, -20, 10, -20], r: i % 2 ? 8 : -8, x: i % 2 ? 3 : -3, dur: between(170, 220) })),
-  // Moonwalk: gleitet seitlich, die Beine wechseln zwischen Zehenstand und flachem Fuss, Oberkoerper leicht nach hinten, am Ende Hutkrempe
-  () => { const d = rnd([-1, 1]); return [...rep(9, (i) => B({ arms: [30, 65, 30, 65], legs: i % 2 ? [3, -3, 3, -36] : [3, -36, 3, -3], x: d * (-10 + i * 2.5), r: -d * 3, y: i % 2 ? -1 : 0, dur: 330, ease: "linear" })), B({ arms: [170, 0, 30, 65], legs: [4, -4, 4, -4], x: d * 10, r: -d * 3, dur: 420 })]; },
-  // Luftgitarre: eine Hand am Hals, die andere schrubbt
-  () => rep(8, (i) => B({ arms: [75, -30, i % 2 ? 25 : 60, i % 2 ? 20 : 5], legs: [14, -30, 14, -30], r: -6, y: i % 2 ? 1 : 3, dur: between(190, 240) })),
-];
-const POSE0 = { kind: "ground", y: 0, x: 0, r: 0, sx: 1, sy: 1, arms: ARM_AIR[0], legs: LEG_GROUND[2], dur: 300, ease: "ease-out" };
-function PodFig({ head, big, color, animate }) {
-  const [pose, setPose] = useState(POSE0);
-  useEffect(() => {
-    if (!animate) { setPose(POSE0); return undefined; }
-    if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let t; let dead = false; let queue = []; let last = -1;
-    const step = () => {
-      if (dead) return;
-      if (!queue.length) {
-        let n = last; while (n === last) n = Math.floor(Math.random() * ROUTINES.length);
-        last = n; queue = ROUTINES[n]();
-      }
-      const np = queue.shift(); setPose(np);
-      t = setTimeout(step, np.dur + 20);
-    };
-    t = setTimeout(step, between(0, 700));
-    return () => { dead = true; clearTimeout(t); };
-  }, [animate]);
-  const [ual, fal, uar, far] = pose.arms; const [thl, shl, thr, shr] = pose.legs;
-  const st = {
-    color: color || undefined,
-    "--dur": pose.dur + "ms", "--ease": pose.ease,
-    "--bx": pose.x + "px", "--by": pose.y + "px", "--br": pose.r + "deg", "--sx": pose.sx, "--sy": pose.sy,
-    "--ua-l": ual + "deg", "--fa-l": fal + "deg", "--ua-r": -uar + "deg", "--fa-r": -far + "deg",
-    "--th-l": thl + "deg", "--sh-l": shl + "deg", "--th-r": -thr + "deg", "--sh-r": -shr + "deg",
-  };
-  return (
-    <span className="lb-fig" aria-hidden="true" style={st}>
-      {head}
-      <svg className="lb-fig-body" viewBox="0 -14 60 70" width="60" height="70" fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" style={big ? { width: 72, height: 84 } : undefined}>
-        <path d="M22 3 Q30 -1 38 3 L36.5 29 Q30 33 23.5 29 Z" fill="currentColor" strokeWidth="2" />
-        {["l", "r"].map((sd) => {
-          const f = sd === "l" ? -1 : 1;
-          return (
-            <g key={sd}>
-              <g transform="translate(30 6)"><g className={"lb-ua lb-ua-" + sd}><line x1="0" y1="0" x2="0" y2="12" /><g transform="translate(0 12)"><g className={"lb-fa lb-fa-" + sd}><line x1="0" y1="0" x2="0" y2="10" strokeWidth="4.5" /><circle cx="0" cy="11.5" r="3.2" fill="currentColor" stroke="none" /></g></g></g></g>
-              <g transform="translate(30 30)"><g className={"lb-th lb-th-" + sd}><line x1="0" y1="0" x2="0" y2="13" /><g transform="translate(0 13)"><g className={"lb-sh lb-sh-" + sd}><line x1="0" y1="0" x2="0" y2="12" strokeWidth="4.5" /><line x1="0" y1="13" x2={f * 5.5} y2="13" strokeWidth="4.5" /></g></g></g></g>
-            </g>
-          );
-        })}
-      </svg>
-    </span>
-  );
-}
-
-function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, onSort, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
+function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, emptyText, me, colorOf, badgeOf, photoOf, onOpenProfile, cols, colVal, sortId, nearby, challengeable, onChallenge, view, cardExtra, cardLabel }) {
   const asCards = view === "cards";
   const cardVals = [
     ...(cols ? cols.map((c) => ({ id: c.id, label: c.label, val: (r) => colVal(r, c.id), on: c.id === sortId })) : [{ id: "v", label: cardLabel, val: valOf, on: true }]),
@@ -268,12 +172,9 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
   const listRows = podium ? visible.slice(3 - sliceStart) : visible;
   return (
     <>
-      {cols && (
-        <div className={"stat-colhead" + (asCards ? " as-sort" : "")} role="group" aria-label={t("Sortieren nach")}>
-          {cols.map((c) => (
-            <button key={c.id} type="button" className={"stat-colbtn" + (c.id === sortId ? " active" : "")}
-              aria-pressed={c.id === sortId} onClick={() => onSort(c.id)}>{c.label}</button>
-          ))}
+      {cols && !asCards && (
+        <div className="stat-colhead">
+          {cols.map((c) => <span key={c.id} className={"stat-colbtn" + (c.id === sortId ? " active" : "")}>{c.label}</span>)}
         </div>
       )}
       {myIndex < 0 && rows.length > 0 && <p className="stat-my-rank hint">{t("Du bist in dieser Liste nicht vertreten.")}</p>}
@@ -637,12 +538,12 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     rangliste.forEach((r) => { if (r.discipline === ratingDisc && baseByNick.has(r.nickname)) out.set(r.nickname, Math.round((r.rating - baseByNick.get(r.nickname)) * 10) / 10); });
     return out;
   }, [snapshots, players, rangliste, ratingDisc]);
-  // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger")
-  const [ratingSort, setRatingSort] = useState(() => (readTabPref() === "aufsteiger" ? "gain" : "rating"));
+  // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
+  // bis jemand eine Spalte antippt (452.5, Nutzer).
+  const [ratingSort, setRatingSort] = useAutoFlip("rating", "gain", readTabPref() === "aufsteiger" ? "gain" : "rating", gain30.size > 0);
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
-  const [leaderboardTab, setLeaderboardTab] = useState(readTabPref);
   const [globalNearby, setGlobalNearby] = useState(() => !!savedFilters?.nearby);
   useEffect(() => { saveStatFilters({ disc: globalDisc, mode: globalMode, nearby: globalNearby }); }, [globalDisc, globalMode, globalNearby]);
   // Spieler-Filter (443.3, Nutzer: die gewaehlten Spieler sollen immer gleich bleiben): IMMER gespeichert, unabhaengig von "Filter merken"
@@ -657,8 +558,28 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const [barEl, setBarEl] = useState(null);
   // "Spieler waehlen" im Verlauf-Diagramm oeffnet dieselbe Auswahl in der Filterleiste
   const openWhoPanel = () => { setFilterOpen("who"); if (barEl && barEl.getBoundingClientRect().top < 0) barEl.scrollIntoView({ block: "start", behavior: "smooth" }); };
-  // Sortierung der Siege-Tabelle (Siege / Quote / Serie) - EIN Reiter statt drei.
-  const [siegeSort, setSiegeSort] = useState("siege");
+  // EINE Rangliste mit "Sortiert nach" (452.24, Nutzer: zu viele Tabs) statt der Kapitel Rating / Siege / Tempo. Was waehlbar ist,
+  // folgt den sichtbaren Katalog-Teilen; "gain" (30 Tage) steckt in ratingSort (wechselt von selbst, 452.5).
+  const [sortPick, setSortPick] = useState(() => {
+    try { const v = localStorage.getItem("statSort"); if (v) return v; } catch { /* ignore */ }
+    const old = readTabPref();
+    return old === "siege" || old === "tempo" ? old : "rating";
+  });
+  const boardParts = foldedDeck(cards.visibleOrder, LEADERBOARD_ID_LIST).parts;
+  const sortOptions = [
+    ["rating", "Rating", ["rangliste"]], ["gain", "30 Tage", ["rangliste"]], ["siege", "Siege", ["meisteSiege"]],
+    ["quote", "Quote", ["besteSiegquote"]], ["streak", "Serie", ["aktuelleSerien"]], ["tempo", "Tempo", ["schnellstesTempo", "schnellste141"]],
+  ].filter(([, , ids]) => ids.some((id) => boardParts.includes(id)));
+  const rankSort = sortOptions.some(([id]) => id === sortPick) ? sortPick : sortOptions[0]?.[0] || "rating";
+  const sortGroup = rankSort === "tempo" ? "tempo" : ["siege", "quote", "streak"].includes(rankSort) ? "siege" : "rangliste";
+  const sortValue = sortGroup === "rangliste" ? (ratingSort === "gain" ? "gain" : "rating") : rankSort;
+  const pickSort = (v) => {
+    const stored = v === "gain" ? "rating" : v;
+    if (v === "rating" || v === "gain") setRatingSort(v);
+    setSortPick(stored);
+    try { localStorage.setItem("statSort", stored); } catch { /* ignore */ }
+  };
+  const siegeSort = sortGroup === "siege" ? rankSort : "siege";
   // Bestenlisten als Karten oder Liste (448.2, nur neues Layout, global in den Einstellungen, Standard Karten)
   const [listView] = useState(() => (isNewLayout() ? getListView() : "table"));
   const siegeRows = useMemo(() => {
@@ -691,10 +612,10 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         const g = gain30.get(r.nickname);
         return g == null ? "–" : (g > 0 ? "+" : "") + fmtRating(g);
       },
-      sortId: ratingSort, onSort: setRatingSort,
+      sortId: ratingSort,
       extra: (r) => <DecayBadge player={r} iconSize={15} />,
       emptyText: t("Noch keine Ratings in dieser Disziplin."),
-      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Tippe auf die Spaltenüberschrift, um danach zu sortieren – so siehst du die größten Aufsteiger.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen."),
+      info: t("Rating nach einem Fargo-ähnlichen Elo-System: mehr Punkte = besser, 100 Punkte Unterschied entsprechen ungefähr einer Gewinnchance von 2:1. Jeder Sieg bringt Punkte, jede Niederlage kostet welche – gegen Stärkere und mit deutlichem Ergebnis mehr. Das Rating zählt ab dem ersten Spiel voll. Ohne bestätigtes Match sinkt ein Rating über 500 nach 30 Tagen langsam wieder Richtung 500 (Startwert): Nach gut einem Jahr Pause ist die Hälfte des Vorsprungs weg. Ein Rating darunter bleibt unverändert. In den ersten 10 Spielen zählt jedes Match doppelt so stark (Anfänger-Bonus); ohne Match seit 60 Tagen steht ein Spieler nicht in dieser Rangliste (ruhend).") + " " + t("Die Spalte „30 Tage“ zeigt, wie viele Punkte jemand in den letzten 30 Tagen gewonnen oder verloren hat. Sortiere nach „30 Tage“, um die größten Aufsteiger zu sehen.") + " " + t("Je Disziplin gibt es drei Ratings: nur Einzel, nur Doppel und Einzel + Doppel zusammen („Beides“). Ohne Disziplin-Auswahl gilt dasselbe über alle Disziplinen.") + " " + t("Die Liste wechselt von selbst zwischen Rating und 30 Tagen. Sobald du selbst eine Sortierung wählst, bleibt sie stehen."),
     },
     meisteSiege: {
       id: "meisteSiege", tab: t("Siege"), title: t("Meiste Siege"), icon: <Trophy size={15} />,
@@ -748,18 +669,6 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   // unveraendert - die Karte laesst sich ziehen wie jede andere, und
   // @dnd-kit sieht weiterhin genau die ids, die auch wirklich als Knoten im
   // DOM stehen.
-  // Vier Reiter statt sieben: Siege/Quote/Serien sind EINE Tabelle mit sortierbaren Spalten, die beiden
-  // Tempo-Listen EINE (14/1 -> Zeit pro Kugel, sonst Zeit pro Spiel). Die sieben Katalog-ids bleiben
-  // (gespeicherte Reihenfolgen), ein Reiter steht an der Stelle seines ersten Teils.
-  const TAB_GROUPS = {
-    rangliste: ["rangliste"],
-    siege: ["meisteSiege", "besteSiegquote", "aktuelleSerien"],
-    tempo: ["schnellstesTempo", "schnellste141"],
-  };
-  const groupOf = (id) => Object.keys(TAB_GROUPS).find((g) => g === id || TAB_GROUPS[g].includes(id));
-  const groupIds = [];
-  deckParts.forEach((id) => { const g = groupOf(id); if (g && !groupIds.includes(g)) groupIds.push(g); });
-  const deckActive = groupIds.includes(groupOf(leaderboardTab)) ? groupOf(leaderboardTab) : groupIds[0];
   const is141 = globalDisc === "14/1 Endlos";
   const SIEGE_COLS = [{ id: "siege", label: t("Siege") }, { id: "quote", label: t("Quote") }, { id: "streak", label: t("Serie") }];
   const siegeVal = (p, id) => (id === "siege" ? p.siege : id === "quote" ? (p.spiele >= 10 ? `${p.quote} %` : "–") : p.streak);
@@ -767,9 +676,9 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
     rangliste: () => ({ ...leaderboardById.rangliste, tab: t("Rating") }),
     siege: () => ({
       id: "siege", tab: t("Siege"), title: t("Siege, Quote, Serie"), icon: <Trophy size={15} />,
-      rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort, onSort: setSiegeSort,
+      rows: siegeRows, nameOf: (p) => p.name, cols: SIEGE_COLS, colVal: siegeVal, sortId: siegeSort,
       cardExtra: [{ label: t("Spiele"), val: (p) => p.spiele }],
-      info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel.") + " " + t("Tippe auf eine Spaltenüberschrift, um danach zu sortieren."),
+      info: t("Anteil gewonnener Matches (Siege ÷ Spiele) in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel. Um verlässlich zu sein, zählt die Quote erst ab 10 Spielen in dieser Auswahl.") + " " + t("Wie viele Matches in Folge gewonnen wurden, seit der letzten Niederlage, in der aktuell gewählten Auswahl aus Disziplin und Einzel/Doppel."),
     }),
     tempo: () => (is141 ? { ...leaderboardById.schnellste141, tab: t("Tempo"), icon: <Timer size={15} /> }
       : { ...leaderboardById.schnellstesTempo, tab: t("Tempo") }),
@@ -780,23 +689,23 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   const chaptersMode = getListMode() === "chapters";
   const [segPick, setSegPick] = useState(() => { try { return localStorage.getItem("statSeg") || ""; } catch { return ""; } });
   const pickSeg = (sid) => { setSegPick(sid); try { localStorage.setItem("statSeg", sid); } catch { /* ignore */ } };
+  const board = groupTab[sortGroup]();
   const segOfBase = (id) => (id === "entwicklung" ? "verlauf" : id === "letzteMatches" ? "matches" : id === "fleissTopf" ? "jackpot" : "listen");
   const visibleOrder = withoutFolded(cards.visibleOrder, LEADERBOARD_IDS, deckAnchor);
   const segments = [];
-  // Fuenf Kapitel seit 445.1 (Nutzer: die Statistik war mit neun unuebersichtlich): Rating, Siege, Tempo, Verlauf, Matches. Rekorde und
-  // Auszeichnungen des Monats sind ins Menue "Rekorde" gezogen, Aufsteiger ist die Spalte "30 Tage" der Rating-Liste, und der Jackpot
-  // (Rating-Bonus, bis 444 eigenes Kapitel) steht im Kapitel Rating ueber der Rangliste.
-  groupIds.forEach((g) => segments.push({ id: g, label: groupTab[g]().tab }));
+  // Drei Kapitel seit 452.24 (Nutzer: zu viele Tabs): Rangliste, Verlauf, Matches. Siege, Quote, Serie und Tempo sind Sortierungen der
+  // Rangliste; Rekorde und Auszeichnungen stehen im Menue "Rekorde".
+  if (deckAnchor) segments.push({ id: "rangliste", label: t("Rangliste") });
   ["verlauf", "matches"].forEach((sid) => { if (visibleOrder.some((id) => segOfBase(id) === sid)) segments.push({ id: sid, label: t(sid === "verlauf" ? "Verlauf" : "Matches") }); });
   const activeSeg = segments.some((x) => x.id === segPick) ? segPick : segments[0]?.id;
-  const listSeg = groupIds.includes(activeSeg);
-  // Der Jackpot zaehlt zur Liste, aber nur, solange das Kapitel Rating offen ist (sonst stuende er auch ueber Siege und Tempo).
-  const segOf = (id) => (id === "fleissTopf" ? (activeSeg === "rangliste" ? "listen" : "jackpot") : segOfBase(id));
+  const listSeg = activeSeg === "rangliste";
+  // Der Jackpot ist ein Rating-Bonus: er steht nur ueber der Rangliste, solange nach Rating sortiert ist.
+  const segOf = (id) => (id === "fleissTopf" ? (sortGroup === "rangliste" ? "listen" : "jackpot") : segOfBase(id));
   // Highscore / Meine Umgebung (Nutzer-Wunsch 422.5: in die Filterleiste) sind nur dann bedienbar, wenn sie etwas aendern:
   // es muss eine Liste zu sehen sein, in der man selbst vorkommt und die laenger ist als die 5 Zeilen der Umgebung.
-  const nearbyRelevant = (g) => { const b = groupTab[g](); const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
+  const nearbyRelevant = (b) => { const rows = (b.rows || []).filter((r) => !allow || allow.has(b.nameOf(r))); return rows.length > 5 && rows.some((r) => b.nameOf(r) === me?.nickname); };
   // Doomscroller (Nutzer-Wunsch 424.1): Leiste haftet oben und der Umschalter ist immer bedienbar.
-  const nearbyUsable = chaptersMode ? (listSeg && nearbyRelevant(activeSeg)) : true;
+  const nearbyUsable = chaptersMode ? (listSeg && nearbyRelevant(board)) : true;
   useEffect(() => {
     if (!barEl || chaptersMode) return undefined;
     const screen = barEl.closest(".screen");
@@ -821,19 +730,23 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         onChallenge(p.id);
       },
     } : {};
-    const tabOf = (g) => { const b = groupTab[g](); return { ...b, id: g, render: () => <LeaderboardRows key={g + (is141 ? "141" : "")} {...rowProps} {...(g === "rangliste" ? duelProps : {})} {...b} /> }; };
-    cardsById[deckAnchor] = chaptersMode ? (
-      <CardDeck icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={groupIds.map(tabOf)}
-        activeId={listSeg ? activeSeg : deckActive} onActive={(id) => { setLeaderboardTab(id); writeTabPref(id); }} hideTabs />
-    ) : (
-      // Doomscroller (422.5): jede Liste ist eine eigene Karte, gleichrangig mit Verlauf, Matches und Rekorden - keine Unterkapitel.
-      // Sie teilen sich den Platz (und den Ziehgriff) des Bestenlisten-Ankers.
-      <div className="deck-split">
-        {groupIds.map((g) => (
-          <CardDeck key={g} icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={[tabOf(g)]}
-            activeId={g} onActive={() => {}} onHide={() => cards.setDeckHidden(TAB_GROUPS[g], true)} />
-        ))}
-      </div>
+    const tab = {
+      ...board, id: "liste",
+      render: () => (
+        <>
+          <label className="stat-sort">
+            <span>{t("Sortiert nach")}</span>
+            <select value={sortValue} onChange={(e) => pickSort(e.target.value)}>
+              {sortOptions.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
+            </select>
+          </label>
+          <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
+        </>
+      ),
+    };
+    cardsById[deckAnchor] = (
+      <CardDeck icon={<Trophy size={17} />} title={t("Bestenlisten")} tabs={[tab]} activeId="liste" onActive={() => {}}
+        onHide={chaptersMode ? undefined : () => cards.setDeckHidden(LEADERBOARD_IDS, true)} />
     );
   }
   const showChapterBar = segments.length > 1 && chaptersMode;

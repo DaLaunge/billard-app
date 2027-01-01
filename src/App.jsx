@@ -5,7 +5,7 @@ import TutorialOverlay from "./components/TutorialOverlay";
 import { initialRun, markSeen } from "./lib/tutorial/tutorialState";
 import { TUTORIAL_STEPS } from "./lib/tutorial/steps";
 import { pendingReleaseItems, markReleaseSeen } from "./lib/releaseNotes";
-import { Trophy, Radio, BarChart3, User, RefreshCw, FileText, Menu, BookOpen, GraduationCap, Settings, Shield, Award, UserPlus, Activity, Users, Medal, BrainCircuit } from "lucide-react";
+import { Radio, RefreshCw, FileText, Menu, ChevronRight } from "lucide-react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { supabase } from "./supabase";
 import "./App.css";
@@ -19,7 +19,7 @@ import { loadSnapshots } from "./lib/snapshotCache";
 import { loadMatches, attachMatchPlayers } from "./lib/matchCache";
 import { loadBadgeCatalog } from "./lib/catalogCache";
 import { fetchAll } from "./lib/fetchAll";
-import { loadMatchDraft, clearMatchDraft, describeDraft } from "./lib/matchDraft";
+import { loadMatchDraft, clearMatchDraft, describeDraft, parkMatchDraft } from "./lib/matchDraft";
 import { hashColor, initials, isDoubles, mSide, fmtDate, withRatingDecimals } from "./lib/format";
 import { getPendingReport, sendPendingReport, isNetworkError } from "./lib/offlineReport";
 import { DEFAULT_DISCIPLINES, BADGE_INFO, HIDDEN_BADGE_KEYS, badgeInfo, APP_VERSION, HEYBALL, ONE_POCKET } from "./lib/constants";
@@ -36,6 +36,7 @@ import { usePullToRefresh } from "./lib/usePullToRefresh";
 import { usePageTransition } from "./lib/usePageTransition";
 import { useStuckHeads } from "./lib/useStuckHeads";
 import { useSwipeNav } from "./lib/useSwipeNav";
+import { BOOK_CHAPTERS, NUMBER_PAGES } from "./lib/subpageCatalog";
 import ConfirmRoundButtons from "./components/widgets/ConfirmRoundButtons";
 import { getPendingPopup, storePendingPopup } from "./lib/uiPrefs";
 import { useLocations } from "./lib/locationStore";
@@ -43,6 +44,8 @@ import { getPlanRemind, isPlanDue, isPlanSeen, markPlanSeen } from "./lib/planRe
 import { getNotifyMode, storeNotifyMode, enablePush, disablePush, syncPush, safeNav, readUrlNav, POPUP_KINDS } from "./lib/notifications";
 
 import LoginScreen from "./components/LoginScreen";
+import SplashScreen from "./components/SplashScreen";
+import useShowcase from "./lib/useShowcase";
 import TurnierInviteScreen from "./components/TurnierInviteScreen";
 import GuestTournamentScreen from "./components/GuestTournamentScreen";
 import GuestWsScreen from "./components/GuestWsScreen";
@@ -66,15 +69,22 @@ import IdentityScreen from "./components/IdentityScreen";
 import AchievementsScreen from "./components/AchievementsScreen";
 import NumbersScreen from "./components/NumbersScreen";
 import RecordsScreen from "./components/RecordsScreen";
+import NewsScreen from "./components/NewsScreen";
+import { newsMatches, readNewsSeen } from "./lib/news";
 import SettingsScreen from "./components/SettingsScreen";
 import RulesScreen from "./components/RulesScreen";
+import FeedbackScreen from "./components/FeedbackScreen";
+import { feedbackLabel } from "./lib/feedbackCategories";
+import TutorialScreen, { TUTORIAL_PAGES } from "./components/TutorialScreen";
 // Quiz laedt den Regelkatalog - erst beim Oeffnen nachladen
 const QuizScreen = lazy(() => import("./components/QuizScreen"));
+const ShowcaseScreen = lazy(() => import("./components/ShowcaseScreen"));
 import AvatarSheet from "./components/AvatarSheet";
 import { applyFontScale, applyListPrefs, hasListModeChoice, clearListPrefs, storeListMode } from "./lib/uiPrefs";
 import ListChoiceDialog from "./components/ListChoiceDialog";
 import BottomBar from "./components/BottomBar";
-import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout } from "./lib/menuPrefs";
+import { loadMenuPrefs, storeMenuPrefs, sanitizeMenuPrefs, MAX_PINNED, START_TABS, hiddenInLayout, barOrder } from "./lib/menuPrefs";
+import { FEATURES, FEATURE_TABS, TAB_OF, labelOf, isAvailable } from "./lib/features";
 import { isNewLayout } from "./lib/uiLayout";
 import SegmentBar from "./components/widgets/SegmentBar";
 
@@ -183,6 +193,16 @@ export default function App() {
   // Turnier-Einladung ohne Konto: Wahl "Anmelden / Gast" (TurnierInviteScreen); turnierLogin = hat "Anmelden" gewaehlt
   const [turnierInvite, setTurnierInvite] = useState(() => getTurnierInvite());
   const [turnierLogin, setTurnierLogin] = useState(false);
+  // Startbild (452.6): einmal je App-Start; ein Neuladen (Update, Ziehen zum Aktualisieren) zeigt es nicht erneut
+  // angemeldet hoechstens einmal am Tag (452.11), ohne Konto einmal je Sitzung
+  const [splash, setSplash] = useState(() => {
+    try { return !sessionStorage.getItem("splashSeen") && localStorage.getItem("splashDay") !== new Date().toDateString(); } catch { return true; }
+  });
+  const closeSplash = () => {
+    setSplash(false);
+    try { sessionStorage.setItem("splashSeen", "1"); if (session) localStorage.setItem("splashDay", new Date().toDateString()); } catch { /* ignore */ }
+  };
+  const showcase = useShowcase();   // Schnupperbereich ohne Konto (Regelkunde + Quiz)
   const [wsInvite, setWsInvite] = useState(() => getWsInvite());   // Winner-Stays-Einladung ohne Konto
   const [guestSess, setGuestSess] = useState(() => getGuestSession());   // Gast ohne Konto: Token fuer sein Turnier-Dashboard
   const turnierJoinBusy = useRef(false);
@@ -212,10 +232,16 @@ export default function App() {
   // den wiederhergestellten Zustand verwerfen. Das eigentliche Loeschen
   // passiert separat im Effekt direkt darunter (idempotent, daher unkritisch
   // bei ebenfalls doppeltem Aufruf).
+  // Auch ein ganz normales Neuladen (Herunterziehen, F5) bleibt auf derselben
+  // Seite: window.history.state ueberlebt den Reload, ein echter Neustart der
+  // App beginnt ohne und landet auf der Startseite. Ausgenommen die Match-
+  // Eingabe: dort uebernimmt die Rueckfrage "Unfertiges Match" (matchDraft.js).
   const [resumedNav] = useState(() => {
     try {
       const raw = sessionStorage.getItem(RESUME_NAV_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (raw) return JSON.parse(raw);
+      const s = window.history.state;
+      return s?.tab && s.tab !== "match" ? s : null;
     } catch { return null; }
   });
   useEffect(() => {
@@ -227,6 +253,11 @@ export default function App() {
   const [protokollBackTab, setProtokollBackTab] = useState(resumedNav?.protokollBackTab ?? "stats");
   const [tournamentId, setTournamentId] = useState(resumedNav?.tournamentId ?? null);
   const [winnerStaysId, setWinnerStaysId] = useState(resumedNav?.winnerStaysId ?? null);
+  // Unterseite der Einstellungen (lib/settingsCatalog.js) und - aus der Suche - der zu markierende Punkt
+  const [settingsSection, setSettingsSection] = useState(resumedNav?.settingsSection ?? null);
+  const [settingsFind, setSettingsFind] = useState(null);
+  // Offene Unterseite der Listen-Menues Regelkunde, Meine Erfolge, Meine Zahlen (452.36, widgets/SubList.jsx)
+  const [subPage, setSubPage] = useState(resumedNav?.sub ?? null);
   const [toastMsg, setToastMsg] = useState(null);
   // Zaehlt jeden abgeschlossenen loadData()-Durchlauf (0 = noch keiner) -
   // im Gegensatz zu initialLoadDone (bleibt nach dem ersten Mal dauerhaft
@@ -271,7 +302,19 @@ export default function App() {
   // Sowohl der Browser-Zurueck-Button als auch die eigenen "Zurueck"-Pfeile
   // in der App (per window.history.back(), siehe onBack-Props unten)
   // bringen zur vorherigen Ansicht zurueck.
-  const applyNavState = useCallback((s) => {
+  // Geparktes Match (452.42, Nutzer: waehrend eines Matches in der App stoebern koennen; lib/matchDraft.js): der Stand liegt im Entwurf.
+  // JEDER Weg in die Match-Eingabe ("+", Herausfordern, Verlauf ...) fuehrt dann zu diesem Match zurueck - ein neues wuerde es ueberschreiben.
+  const [parkedMatch, setParkedMatch] = useState(null);
+  const [resumeDraft, setResumeDraft] = useState(null);
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
+  const playerIdRef = useRef(null);
+  playerIdRef.current = player?.id ?? null;
+  const applyNavState = useCallback((s0) => {
+    // direkt aus dem Speicher: ein Link (?vs=) kann schon vor dem ersten loadData() hierher fuehren
+    const d = s0.tab === "match" && tabRef.current !== "match" ? loadMatchDraft(playerIdRef.current) : null;
+    const s = d ? { tab: "match", vsOpp: d.match.opp, matchTournamentCtx: d.match.tournamentCtx || null } : s0;
+    if (d) setResumeDraft(d);
     setTab(s.tab);
     setProfileName(s.profileName ?? null);
     setProtokollMatch(s.protokollMatch ?? null);
@@ -279,6 +322,9 @@ export default function App() {
     setVsOpp(s.vsOpp ?? null);
     setTournamentId(s.tournamentId ?? null);
     setWinnerStaysId(s.winnerStaysId ?? null);
+    setSettingsSection(s.settingsSection ?? null);
+    setSettingsFind(s.settingsFind ?? null);
+    setSubPage(s.sub ?? null);
     setMatchTournamentCtx(s.matchTournamentCtx ?? null);
   }, []);
   const navPush = useCallback((s) => {
@@ -299,13 +345,13 @@ export default function App() {
   // gesetzt - so unterscheidet der Handler "gewollt verlassen" von einem
   // Zurueck/Vor-Klick mitten in der Eingabe (dann: einfach den Match-
   // Stand erneut pushen, tab bleibt "match", nichts geht verloren).
-  const tabRef = useRef(tab);
-  tabRef.current = tab;
   const vsOppRef = useRef(vsOpp);
   vsOppRef.current = vsOpp;
   const matchTournamentCtxRef = useRef(matchTournamentCtx);
   matchTournamentCtxRef.current = matchTournamentCtx;
   const allowLeaveMatchRef = useRef(false);
+  // Setzt MatchScreen: parkt das laufende Match und liefert true; false, wenn nichts zu parken ist (Auswahl, gerade beim Speichern, gemeldet)
+  const parkMatchRef = useRef(null);
   // Startseite: beim allerersten Player-Laden nach App-Start (nicht bei
   // jedem Session-Refresh, siehe unten) auf die in den Profileinstellungen
   // gespeicherte Startseite springen. Der Ref sorgt dafuer, dass spaetere
@@ -315,7 +361,8 @@ export default function App() {
   useEffect(() => {
     try { window.history.replaceState(resumedNav || { tab: "stats" }, ""); } catch { /* ignore */ }
     const onPop = (e) => {
-      if (tabRef.current === "match" && !allowLeaveMatchRef.current) {
+      // Zurueck im laufenden Match parkt es (nichts geht verloren, der Balken fuehrt zurueck); in der Auswahl bleibt es wie bisher gesperrt
+      if (tabRef.current === "match" && !allowLeaveMatchRef.current && !parkMatchRef.current?.()) {
         try { window.history.pushState({ tab: "match", vsOpp: vsOppRef.current, matchTournamentCtx: matchTournamentCtxRef.current }, ""); } catch { /* ignore */ }
         return;
       }
@@ -440,8 +487,8 @@ export default function App() {
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
   }, [updateInterval, checkForUpdate]);
   const currentNavState = useMemo(() => (
-    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx }
-  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx]);
+    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection, sub: subPage }
+  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection, subPage]);
   // Trigger A: Reload beim Wechsel auf einen der 4 Hauptmenuepunkte (nicht
   // schon, sobald needReload waehrend man DORT steht true wird). NICHT beim
   // Verlassen eines LIVE_ENTRY_TABS-Screens: "Abbrechen" in der Match-Eingabe
@@ -836,7 +883,6 @@ export default function App() {
           navReplace(urlNavAtStart);
           try { window.history.replaceState(urlNavAtStart, "", window.location.pathname); } catch { /* ignore */ }
         } else if (target === "settings") { navReplace({ tab: "einstellungen" }); }
-        else if (target === "admin" && data.role !== "admin") { /* keine Admin-Startseite fuer Nicht-Admins */ }
         else if (target && target !== "stats") navReplace({ tab: target });
         // Trigger D: direkt nachdem sich der Spieler zum ersten Mal in
         // diesem Seitenaufruf angemeldet hat (egal ob frischer Login oder
@@ -870,12 +916,23 @@ export default function App() {
   // fortgesetzt werden soll. resumeDraft geht beim Fortsetzen an MatchScreen
   // und wird beim Verlassen der Match-Eingabe wieder geleert.
   const [draftOffer, setDraftOffer] = useState(null);
-  const [resumeDraft, setResumeDraft] = useState(null);
   useEffect(() => {
-    if (!player?.id || !initialLoadDone || tab === "match") return;
+    if (!player?.id) { setParkedMatch(null); return; }
+    if (tab === "match") { setParkedMatch(null); return; }
+    if (!initialLoadDone) return;
+    const d = loadMatchDraft(player.id);
     setResumeDraft(null);
-    setDraftOffer(loadMatchDraft(player.id));
+    setParkedMatch(d?.parked ? d : null);
+    setDraftOffer(d && !d.parked ? d : null);
   }, [player?.id, initialLoadDone, tab]);
+  const backToMatch = () => navPush({ tab: "match" });
+  // Wer bei geparktem Match ein anderes beginnen will, landet beim laufenden und erfaehrt, warum
+  const openMatch = (s) => {
+    const d = loadMatchDraft(player?.id)?.match;
+    const same = d && (s.matchTournamentCtx ? d.tournamentCtx?.tournamentMatchId === s.matchTournamentCtx.tournamentMatchId : !s.vsOpp || d.opp?.id === s.vsOpp.id);
+    if (d && !same) toast(t("Du hast noch ein laufendes Match. Beende es zuerst."));
+    navPush({ tab: "match", ...s });
+  };
   const resumeMatch = () => {
     const d = draftOffer;
     setDraftOffer(null); setResumeDraft(d);
@@ -1080,7 +1137,7 @@ export default function App() {
   // Menuepunkte: EINE Liste fuer Hamburger-Menue und Leiste unten. Reihenfolge und Anheften (lib/menuPrefs.js)
   // bestimmen, was wo steht; die Leiste zeigt die angehefteten in derselben Reihenfolge wie das Menue.
   const [menuPrefs, setMenuPrefs] = useState(loadMenuPrefs);
-  const updateMenuPrefs = (p) => { setMenuPrefs(p); storeMenuPrefs(p); };
+  const updateMenuPrefs = (p) => { const next = { ...menuPrefs, ...p }; setMenuPrefs(next); storeMenuPrefs(next); };
   // "Alle Einstellungen zuruecksetzen" (Profil -> Einstellungen): Menue-Reihenfolge, angeheftete Punkte, Segment-Reihenfolgen.
   const resetMenuLocal = () => {
     clearListPrefs();
@@ -1099,14 +1156,23 @@ export default function App() {
   // Wischreihenfolge = die in der Leiste unten angehefteten Menuepunkte in ihrer Reihenfolge (nicht mehr fest Statistik <
   // Turniere < Live < Profil): wer die Leiste umbaut, wischt auch in dieser Reihenfolge. Nur Punkte, die ein eigener
   // Bildschirm sind, zaehlen (das Tutorial ist eine Aktion); Unterseiten (Fremdprofil, Turnierdetail, ...) gehen per Wisch zurueck.
-  const SWIPE_TAB_OF = { stats: "stats", turnier: "turnier", live: "live", profil: "profil", achievements: "erfolge", mystats: "zahlen", records: "rekorde", regeln: "regeln", quiz: "quiz", clubs: "clubs", invite: "invite", settings: "einstellungen", admin: "admin" };
   // = die Punkte der Leiste unten (die obersten MAX_PINNED sichtbaren); im neuen Layout fehlen "Meine Erfolge"/"Meine Zahlen" (Kapitel von "Ich")
-  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin")).slice(0, MAX_PINNED)
-    .filter((id) => SWIPE_TAB_OF[id]);
-  const swipeTabs = swipeIds.map((id) => SWIPE_TAB_OF[id]);
-  usePageTransition(contentEl, tab, swipeTabs);
+  const swipeIds = menuPrefs.order.filter((id) => !hiddenInLayout(id)).slice(0, MAX_PINNED)
+    .filter((id) => TAB_OF[id]);
+  const swipeTabs = swipeIds.map((id) => TAB_OF[id]);
+  // Die Verwaltung ist kein eigener Bildschirm mehr (452.16): ein gemerkter alter Stand landet in den Einstellungen
+  useEffect(() => { if (tab === "admin") navReplace({ tab: "einstellungen" }); }, [tab]);
+  const openSub = tab === "einstellungen" ? settingsSection : subPage;
+  usePageTransition(contentEl, tab, swipeTabs, openSub);
   useStuckHeads(contentEl, tab);
   const swipeIdx = swipeTabs.indexOf(tab);
+  // Unterseiten, die die Menuesuche findet (Erfolgs-Kategorien kommen aus dem Katalog)
+  const subpages = [
+    ...Object.entries(BOOK_CHAPTERS).map(([g, label]) => ({ tab: "regeln", sub: "book:" + g, label, hint: "Regelkunde" })),
+    ...NUMBER_PAGES.map(([id, label]) => ({ tab: "zahlen", sub: id, label, hint: "Meine Zahlen" })),
+    ...[...new Set(Object.values(BADGE_INFO).map((b) => b.category).filter(Boolean))].map((c) => ({ tab: "erfolge", sub: c, label: c, hint: "Meine Erfolge" })),
+    ...TUTORIAL_PAGES.map((st) => ({ tab: "tutorial", sub: st.id, label: st.title, hint: "Tutorial" })),
+  ];
   const goSwipe = (i) => {
     const target = swipeTabs[i];
     if (!target || target === tab) return;
@@ -1114,9 +1180,9 @@ export default function App() {
   };
   useSwipeNav(contentEl, {
     enabled: !!player && !mustUpdate && !LIVE_ENTRY_TABS.includes(tab),
-    onBack: swipeIdx === -1 ? () => window.history.back() : undefined,
-    onPrev: swipeIdx > 0 ? () => goSwipe(swipeIdx - 1) : undefined,
-    onNext: swipeIdx !== -1 && swipeIdx < swipeTabs.length - 1 ? () => goSwipe(swipeIdx + 1) : undefined,
+    onBack: openSub || swipeIdx === -1 ? () => window.history.back() : undefined,
+    onPrev: !openSub && swipeIdx > 0 ? () => goSwipe(swipeIdx - 1) : undefined,
+    onNext: !openSub && swipeIdx !== -1 && swipeIdx < swipeTabs.length - 1 ? () => goSwipe(swipeIdx + 1) : undefined,
   });
 
   // --- Benachrichtigungen (siehe lib/notifications.js) -------------------
@@ -1352,7 +1418,7 @@ export default function App() {
     if (!vs || !player || players.length === 0) return;
     clearVs();
     const o = players.find((p) => p.id === vs && p.id !== player.id && !p.is_ghost && !p.blocked);
-    if (o) { navPush({ tab: "match", vsOpp: o }); }
+    if (o) { openMatch({ vsOpp: o }); }
     else toast(t("Der gescannte Spieler wurde nicht gefunden."));
   }, [player, players, toast, navPush]);
 
@@ -1750,7 +1816,7 @@ export default function App() {
 
   const openProfile = (nick) => navPush({ tab: "fremdprofil", profileName: nick });
   const openProtokoll = (m) => navPush({ tab: "protokoll", protokollMatch: m, protokollBackTab: tab });
-  const startMatchVs = (opponent) => navPush({ tab: "match", vsOpp: opponent });
+  const startMatchVs = (opponent) => openMatch({ vsOpp: opponent });
   // Push-Abo vor dem Abmelden loeschen (braucht noch die Sitzung) - sonst
   // bekaeme dieses Geraet weiter die Nachrichten des abgemeldeten Spielers.
   // Die Stufe selbst bleibt stehen; nach dem naechsten Anmelden legt
@@ -1761,7 +1827,9 @@ export default function App() {
   };
 
   const submitFeedback = async (category, message) => {
-    const { error } = await supabase.rpc("submit_feedback", { p_category: category, p_message: message });
+    let { error } = await supabase.rpc("submit_feedback", { p_category: category, p_message: message });
+    // Ohne die Migration 2027-01-01_feedback_categories.sql kennt die DB Lob/Kritik noch nicht (23514 = Pruefregel)
+    if (error?.code === "23514") ({ error } = await supabase.rpc("submit_feedback", { p_category: "other", p_message: `[${feedbackLabel(category)}] ${message}` }));
     if (error) { toast(t("Fehler: ") + error.message); return false; }
     toast(t("Danke für dein Feedback!"));
     return true;
@@ -1780,26 +1848,31 @@ export default function App() {
   };
 
   if (!authReady) {
-    return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div></div>);
+    return (<div className="stage"><div className="phone"><div className="center-load">{t("Lade ...")}</div></div>
+      {splash && <SplashScreen ready={false} userId={null} onDone={closeSplash} onOff={() => setSplash(false)} />}</div>);
   }
 
-  const menuMeta = {
-    stats: { icon: BarChart3, label: "Statistik", tour: "tab-stats", on: tab === "stats" || tab === "fremdprofil", run: () => navPush({ tab: "stats" }), badge: pendingForMe.length },
-    turnier: { icon: Trophy, label: "Turniere", tour: "tab-turnier", on: tab === "turnier" || tab === "turnierdetail" || tab === "winnerstays", run: openTurniereMenu, badge: tourneyReadyList.length + wsReadyList.length },
-    live: { icon: Radio, label: "Live", tour: "tab-live", on: tab === "live", run: () => navPush({ tab: "live" }), badge: pings.length + openChallengesAll.length + plannings.length },
-    profil: { icon: User, label: NEW_LAYOUT ? "Ich" : "Identität", tour: "tab-profil", on: tab === "profil" || tab === "profilvorschau" || (NEW_LAYOUT && (tab === "zahlen" || tab === "erfolge")), run: () => navPush({ tab: "profil" }) },
-    achievements: { icon: Award, label: "Meine Erfolge", tour: "tab-erfolge", on: tab === "erfolge", run: () => navPush({ tab: "erfolge" }) },
-    mystats: { icon: Activity, label: "Meine Zahlen", tour: "tab-zahlen", on: tab === "zahlen", run: () => navPush({ tab: "zahlen" }) },
-    records: { icon: Medal, label: "Rekorde", tour: "tab-rekorde", on: tab === "rekorde", run: () => navPush({ tab: "rekorde" }) },
-    invite: { icon: UserPlus, label: "Spieler einladen", on: tab === "invite", run: () => navPush({ tab: "invite" }) },
-    clubs: { icon: Users, label: "Clubs", tour: "clubs-entry", on: tab === "clubs", run: () => navPush({ tab: "clubs" }), badge: clubPostCount },
-    regeln: { icon: BookOpen, label: "Regelkunde", on: tab === "regeln", run: () => navPush({ tab: "regeln" }) },
-    quiz: { icon: BrainCircuit, label: "Quiz", tour: "tab-quiz", on: tab === "quiz", run: () => navPush({ tab: "quiz" }) },
-    tutorial: { icon: GraduationCap, label: "Tutorial", on: false, run: () => startTutorial(null) },
-    settings: { icon: Settings, label: "Einstellungen", on: tab === "einstellungen", run: () => navPush({ tab: "einstellungen" }), badge: newsDot ? t("Neu") : 0 },
-    admin: { icon: Shield, label: "Verwaltung", on: tab === "admin", run: () => navPush({ tab: "admin" }), badge: player?.role === "admin" ? unconfirmed.length : 0 },
+  // Menuepunkte aus dem Katalog (lib/features.js); hier steht nur, was Laufzeitdaten braucht: Zaehler, Aktiv-Zustand, Sonderaktionen
+  // Kachel "Aktuell": Zahl der neuen Matches seit dem letzten Besuch ("Neu", solange die Seite nie offen war)
+  const newsSince = player ? readNewsSeen(player.id) : null;
+  const newsCount = !player || tab === "aktuell" ? 0 : !newsSince ? t("Neu") : newsMatches(matches).filter((m) => new Date(m.played_at) > new Date(newsSince)).length;
+  const menuBadges = {
+    news: newsCount,
+    stats: pendingForMe.length,
+    turnier: tourneyReadyList.length + wsReadyList.length,
+    live: pings.length + openChallengesAll.length + plannings.length,
+    clubs: clubPostCount,
+    settings: player?.role === "admin" && unconfirmed.length ? unconfirmed.length : newsDot ? t("Neu") : 0,
   };
-  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && (id !== "admin" || player?.role === "admin") && (id !== "clubs" || clubsMenu.loaded)).map((id) => ({ id, ...menuMeta[id] }));
+  const menuRun = { turnier: openTurniereMenu };
+  // "Ich" leuchtet auch bei seinen Kapiteln - bei den Erfolgen nur, solange sie nicht selbst in der Leiste stehen
+  const ichTabs = !NEW_LAYOUT ? [] : barOrder(menuPrefs).includes("achievements") ? ["zahlen"] : ["zahlen", "erfolge"];
+  const menuMeta = Object.fromEntries(FEATURES.map((f) => [f.id, {
+    icon: f.icon, label: labelOf(f.id, NEW_LAYOUT), tour: f.tour, badge: menuBadges[f.id],
+    on: !!f.tab && (tab === f.tab || !!f.also?.includes(tab) || (f.id === "profil" && ichTabs.includes(tab))),
+    run: menuRun[f.id] || (() => navPush({ tab: f.tab })),
+  }]));
+  const orderedEntries = menuPrefs.order.filter((id) => !hiddenInLayout(id) && isAvailable(id, { admin: player?.role === "admin", clubs: clubsMenu.loaded })).map((id) => ({ id, ...menuMeta[id] }));
   const pinnedEntries = orderedEntries.slice(0, MAX_PINNED);
   // Neues Layout: "Ich" = Identitaet, Zahlen und Erfolge als drei Kapitel EINES Bereichs (445.4). Jedes Kapitel bleibt ein eigener Tab
   // (Deep-Links wie "zahlen"/"erfolge" funktionieren weiter), die Leiste wechselt per navReplace.
@@ -1808,10 +1881,31 @@ export default function App() {
       active={tab} onChange={(id) => { if (id !== tab) navReplace({ tab: id }); }} label={t("Bereich")} />
   ) : null;
 
+  // Avatare im Startbild: nur fuer Mitglieder, sobald die Spielerliste da ist; ohne Konto Kugel aus dem gekuerzten Namen
+  const splashAvatar = (nick) => (players.some((p) => p.nickname === nick) ? { color: colorOf(nick), badge: badgeOf(nick), photo: photoOf(nick) } : null);
+
+  // Podest und eigener Platz fuer das Startbild: Gesamt-Rating wie die Rangliste (aktiv, nicht ruhend, ohne Gaeste)
+  const splashStandings = () => {
+    if (!player || !rangliste.length) return { top: null, me: null };
+    const out = new Set(players.filter((p) => p.is_guest || p.is_ghost || p.blocked).map((p) => p.nickname));
+    const list = rangliste.filter((r) => r.discipline === "Gesamt" && r.aktiv && !r.ruhend && r.spiele > 0 && !out.has(r.nickname))
+      .sort((a, b) => b.rating - a.rating || a.nickname.localeCompare(b.nickname))
+      .map((r) => ({ name: r.nickname, rating: r.rating }));
+    const i = list.findIndex((r) => r.name === player.nickname);
+    return { top: list.slice(0, 3), me: i < 0 ? null : { place: i + 1, rating: list[i].rating } };
+  };
+
   return (
     <div className="stage">
+      {splash && <SplashScreen ready userId={session?.user?.id ?? null} avatarOf={splashAvatar} standings={session ? splashStandings() : null}
+        onDone={closeSplash} onOff={() => setSplash(false)} onJoin={() => { closeSplash(); showcase.close(); }} onLook={() => { closeSplash(); showcase.open(); }} />}
       <div className={"phone" + (session && player && !player.must_change_password ? " app" : "")}>
         {!session && (turnierLogin ? <LoginScreen />
+          : showcase.page ? (
+              <Suspense fallback={<div className="center-load">{t("Lädt …")}</div>}>
+                <ShowcaseScreen page={showcase.page} onPage={showcase.show} onClose={showcase.close} lang={getLang()} onLang={changeLang} />
+              </Suspense>
+            )
           : turnierInvite && !(guestSess && guestSess.kind !== "ws" && guestSess.tournamentId === turnierInvite)
             ? <TurnierInviteScreen tournamentId={turnierInvite} onLogin={() => setTurnierLogin(true)}
                 onGuest={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }}
@@ -1824,7 +1918,7 @@ export default function App() {
                 ? (guestSess.kind === "ws"
                     ? <GuestWsScreen session={guestSess} onSession={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }} onLogin={() => setTurnierLogin(true)} onForget={() => { clearGuestSession(); setGuestSess(null); }} />
                     : <GuestTournamentScreen session={guestSess} onSession={(g) => { setGuestSession(g); setGuestSess(getGuestSession()); }} onLogin={() => setTurnierLogin(true)} onForget={() => { clearGuestSession(); setGuestSess(null); }} />)
-                : <LoginScreen />)}
+                : <LoginScreen onShowcase={showcase.open} />)}
 
         {session && !playerChecked && !loadErr && <div className="center-load">{t("Lade Profil ...")}</div>}
 
@@ -1991,7 +2085,7 @@ export default function App() {
                 </div>
               </div>
             )}
-            {tourneyReady && notifyMode !== "off" && tab !== "match" && !celebrate && (() => {
+            {tourneyReady && notifyMode !== "off" && tab !== "match" && !parkedMatch && !celebrate && (() => {
               const iAmP1 = tourneyReady.player1_id === player.id;
               const oppName = (iAmP1 ? tourneyReady.player2 : tourneyReady.player1)?.nickname;
               return (
@@ -2016,7 +2110,7 @@ export default function App() {
                 </div>
               );
             })()}
-            {wsReady && notifyMode !== "off" && tab !== "match" && tab !== "winnerstays" && !celebrate && !tourneyReady && (() => {
+            {wsReady && notifyMode !== "off" && tab !== "match" && !parkedMatch && tab !== "winnerstays" && !celebrate && !tourneyReady && (() => {
               const nameOfId = (id) => players.find((p) => p.id === id)?.nickname;
               const oppName = [nameOfId(wsReady.oppPlayer1Id), nameOfId(wsReady.oppPlayer2Id)].filter(Boolean).join(" & ");
               return (
@@ -2060,17 +2154,24 @@ export default function App() {
             )}
             {tab !== "match" && (
               <AppDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} player={player}
-                onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onTutorial={startTutorial} onCheckUpdate={requestUpdateNow}
+                onNewMatch={() => navPush({ tab: "match" })} onOpenProfile={() => navPush({ tab: "profil" })} onCheckUpdate={requestUpdateNow}
                 colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                 entries={orderedEntries} maxPinned={MAX_PINNED} grouped={NEW_LAYOUT}
+                grid={menuPrefs.grid}
+                onGrid={(ids) => { // sichtbare Kacheln in neuer Folge auf die Plaetze der sichtbaren legen, ausgeblendete behalten ihren
+                  const seen = new Set(ids); let k = 0;
+                  updateMenuPrefs({ grid: menuPrefs.grid.map((id) => (seen.has(id) ? ids[k++] : id)) });
+                }}
+                admin={player.role === "admin"} onOpenSetting={(section, find) => navPush({ tab: "einstellungen", settingsSection: section, settingsFind: find })}
+                subpages={subpages} onOpenSub={(x) => navPush({ tab: x.tab, sub: x.sub })}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten
                   const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id) && !hiddenInLayout(id)), ...menuPrefs.order.filter((id) => !ids.includes(id) && hiddenInLayout(id))];
                   updateMenuPrefs({ order, pinned: order.slice(0, MAX_PINNED) });
                 }} />
             )}
-            <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || ["regeln", "quiz", "zahlen", "rekorde", "erfolge", "clubs", "invite", "admin", "einstellungen"].includes(tab)) && (
+            <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((parkedMatch || tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
+              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && !openSub && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2104,6 +2205,7 @@ export default function App() {
                   onReload={loadData} initialOpp={matchTournamentCtx ? tourOpp : vsOpp} onChallenge={createChallenge}
                   onOpenProtokoll={openProtokoll} tournamentCtx={matchTournamentCtx}
                   keepAwake={keepAwakeNow} onSetKeepAwake={setKeepAwakeNow} resumeDraft={resumeDraft}
+                  parkRef={parkMatchRef} onBrowse={() => window.history.back()}
                   onDone={() => { clearMatchDraft(player.id); loadData(); allowLeaveMatchRef.current = true; window.history.back(); }}
                   onCancel={() => {
                     clearMatchDraft(player.id);
@@ -2118,7 +2220,7 @@ export default function App() {
                     let target = player.start_tab;
                     if (target === "last") { try { target = localStorage.getItem("lastMainTab"); } catch { target = null; } }
                     if (target === "settings") { navReplace({ tab: "einstellungen" }); return; }
-                    navReplace({ tab: START_TABS.includes(target) && !(target === "admin" && player.role !== "admin") ? target : "stats" });
+                    navReplace({ tab: START_TABS.includes(target) ? target : "stats" });
                   }} />
                 );
               })()}
@@ -2154,7 +2256,17 @@ export default function App() {
               {tab === "erfolge" && (
                 <AchievementsScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
-                  onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+                  onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                  page={subPage} onPage={(id) => navPush({ tab: "erfolge", sub: id })} />
+              )}
+              {tab === "aktuell" && (
+                <NewsScreen matches={matches} players={players} snapshots={snapshots} rangliste={rangliste} catalog={catalogShown} badgesByPlayer={badgesByPlayer} me={player} pendingCount={pendingForMe.length}
+                  challengeCount={openChallengesAll.filter((c) => c.challenged_id === player.id).length} challenges={challenges}
+                  colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onOpenProfile={openProfile} onOpenProtokoll={openProtokoll}
+                  onOpenStats={() => navPush({ tab: "stats" })}
+                  onOpenMatches={() => { try { localStorage.setItem("statSeg", "matches"); } catch { /* ignore */ } navPush({ tab: "stats" }); }} onOpenLive={() => navPush({ tab: "live" })} onChallenge={createChallenge}
+                  pings={pings} plannings={plannings} onOpenTournament={(id) => navPush({ tab: "turnierdetail", tournamentId: id })}
+                  onOpenWinnerStays={(id) => navPush({ tab: "winnerstays", winnerStaysId: id })} />
               )}
               {tab === "rekorde" && (
                 <RecordsScreen matches={matches} players={players} challenges={challenges} snapshots={snapshots} rangliste={rangliste} me={player}
@@ -2162,7 +2274,7 @@ export default function App() {
                   onSetCardLayout={setCardLayout} toast={toast} />
               )}
               {tab === "zahlen" && (
-                <NumbersScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <NumbersScreen page={subPage} onPage={(id) => navPush({ tab: "zahlen", sub: id })} chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                   onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast}
                   onOpenStats={NEW_LAYOUT ? () => navPush({ tab: "stats" }) : undefined} />
@@ -2171,13 +2283,21 @@ export default function App() {
                 <SettingsScreen nickname={player.nickname} players={players} meRow={player} photoOf={photoOf} toast={toast}
                   lang={lang} onLang={changeLang} onSaveProfile={saveProfile} onSelectBadge={selectBadge} onSetTheme={setTheme}
                   onSetStartTab={setStartTab} onResetCardLayout={resetCardLayout} onSetCardLayout={setCardLayout} onResetMenu={resetMenuLocal}
-                  onOpenAdmin={() => navPush({ tab: "admin" })} onLogout={logout} onStartTutorial={startTutorial} onPreview={() => navPush({ tab: "profilvorschau" })}
+                  adminPanel={player.role === "admin" ? (
+                    <AdminScreen allPending={unconfirmed} players={players} onConfirm={confirmMatch}
+                      me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                      toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
+                  ) : null}
+                  section={settingsSection} find={settingsFind} onBack={() => window.history.back()}
+                  onOpenSection={(id) => navPush({ tab: "einstellungen", settingsSection: id })}
+                  pendingCount={unconfirmed.length} newsDot={newsDot}
+                  onLogout={logout} onStartTutorial={startTutorial} onPreview={() => navPush({ tab: "profilvorschau" })}
                   updateInterval={updateInterval} onSetUpdateInterval={setUpdateCheckInterval}
                   keepAwake={keepAwakeDefault} onSetKeepAwake={setKeepAwakeDefault}
                   hideTabbar={hideTabbarPref} onSetHideTabbar={setHideTabbarPref} pings={pings} onFoundSanta={findSanta} santaKnown={badgesOfId(player.id).has("easter_santa")}
                   notifyMode={notifyMode} onSetNotifyMode={setNotifyMode}
                   pendingPopup={pendingPopupOn} onSetPendingPopup={setPendingPopup}
-                  onSubmitFeedback={submitFeedback} onDeleteAccount={deleteAccount} />
+                  onOpenFeedback={() => navPush({ tab: "feedback" })} onDeleteAccount={deleteAccount} />
               )}
               {tab === "profilvorschau" && (
                 <ProfilScreen nickname={player.nickname} matches={matches} rangliste={rangliste}
@@ -2197,19 +2317,16 @@ export default function App() {
                   earnedBadges={badgesOfId((players.find((x) => x.nickname === profileName) || {}).id)}
                   onSelectBadge={selectBadge} catalog={catalogShown} onChallenge={createChallenge} onStartMatch={startMatchVs} challenges={challenges}
                   achievementCounters={achievementCounters}
-                  onOpenAdmin={() => navPush({ tab: "admin" })} onInvite={() => navPush({ tab: "invite" })} toast={toast}
+                  onInvite={() => navPush({ tab: "invite" })} toast={toast}
                   lang={lang} onLang={changeLang} onSetTheme={setTheme}
-                  onSubmitFeedback={submitFeedback} onDeleteAccount={deleteAccount} onReload={loadData}
+                  onDeleteAccount={deleteAccount} onReload={loadData}
                   onSetCardLayout={setCardLayout}
                   onOpenProfile={openProfile} />
               )}
-              {tab === "admin" && player.role === "admin" && (
-                <AdminScreen allPending={unconfirmed} players={players} onConfirm={confirmMatch}
-                  me={player} onBack={() => window.history.back()} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
-                  toast={toast} onReload={loadData} matches={matches} onSetCardLayout={setCardLayout} />
-              )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
-              {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
+              {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} page={subPage} onPage={(id) => navPush({ tab: "regeln", sub: id })} />}
+              {tab === "tutorial" && <TutorialScreen page={subPage} onPage={(id) => navPush({ tab: "tutorial", sub: id })} onStart={startTutorial} />}
+              {tab === "feedback" && <FeedbackScreen playerId={player.id} onSubmit={submitFeedback} toast={toast} />}
               {tab === "quiz" && (
                 <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
                   <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
@@ -2227,7 +2344,7 @@ export default function App() {
               {tab === "turnierdetail" && tournamentId && (
                 <TurnierRasterScreen tournamentId={tournamentId} me={player} players={players} matches={matches} toast={toast}
                   colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} onReload={loadData} onBack={() => navReplace({ tab: "turnier" })}
-                  onReportTournamentMatch={(ctx) => navPush({ tab: "match", matchTournamentCtx: ctx })}
+                  onReportTournamentMatch={(ctx) => openMatch({ matchTournamentCtx: ctx })}
                   keepAwake={keepAwakeNow} onSetKeepAwake={setKeepAwakeNow} />
               )}
               {tab === "winnerstays" && winnerStaysId && (
@@ -2244,14 +2361,25 @@ export default function App() {
                 bleibt dieser Banner sichtbar, solange tourneyReadyList etwas
                 enthaelt - verschwindet von selbst, sobald das Ergebnis gemeldet
                 wurde (dieselbe Quelle wie der Turniere-Tabbar-Badge). */}
-            {tourneyReadyList.length > 0 && tab !== "match" && (() => {
+            {/* Laufendes, geparktes Match (452.42): ein Tipp fuehrt zurueck. Geht vor den Tisch-Hinweisen darunter - wer spielt, spielt. */}
+            {parkedMatch && tab !== "match" && (() => {
+              const d = describeDraft(parkedMatch);
+              return (
+                <button type="button" className={"tourney-table-banner running-match" + (tabbarHidden ? " tabbar-off" : "")} onClick={backToMatch}>
+                  <span className="running-dot" aria-hidden="true" />
+                  <span className="running-text"><small>{t("Laufendes Match")}</small><strong>{t("gegen {name}", { name: d.opponent })}</strong></span>
+                  <b className="running-score">{d.score}</b>
+                  <span className="running-go">{t("Zum Match")} <ChevronRight size={17} /></span>
+                </button>
+              );
+            })()}
+            {tourneyReadyList.length > 0 && tab !== "match" && !parkedMatch && (() => {
               const next = tourneyReadyList[0];
               const iAmP1 = next.player1_id === player.id;
               const oppName = (iAmP1 ? next.player2 : next.player1)?.nickname;
               return (
                 <button className={"tourney-table-banner" + (tabbarHidden ? " tabbar-off" : "")}
-                  onClick={() => navPush({
-                    tab: "match",
+                  onClick={() => openMatch({
                     matchTournamentCtx: {
                       tournamentMatchId: next.id, discipline: next.tournament?.discipline,
                       player1Id: next.player1_id, player2Id: next.player2_id,
@@ -2266,7 +2394,7 @@ export default function App() {
             {/* Wie der Turnier-Banner oben, nur fuer Winner Stays - auf dem
                 Winner-Stays-Screen selbst weggelassen, weil "Am Tisch" dort
                 schon direkt sichtbar ist. */}
-            {wsReadyList.length > 0 && tab !== "match" && tab !== "winnerstays" && (() => {
+            {wsReadyList.length > 0 && tab !== "match" && tab !== "winnerstays" && !parkedMatch && (() => {
               const next = wsReadyList[0];
               const nameOfId = (id) => players.find((p) => p.id === id)?.nickname;
               const oppName = [nameOfId(next.oppPlayer1Id), nameOfId(next.oppPlayer2Id)].filter(Boolean).join(" & ");

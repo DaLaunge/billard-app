@@ -83,6 +83,20 @@ export async function savePdf(doc, filename) {
   doc.save(filename);
 }
 
+// Match-PDFs (452.52): "share" oeffnet das Teilen-Menue, "save" legt die Datei ab. iPhone/iPad verschlucken Downloads aus der
+// installierten App oft - dort fuehrt auch "save" ueber das Teilen-Menue ("In Dateien sichern").
+export async function deliverPdf(doc, filename, action) {
+  const ios = typeof navigator !== "undefined" && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  if (action === "share" || ios) {
+    const file = new File([doc.output("blob")], filename, { type: "application/pdf" });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: filename.replace(/\.pdf$/, "") }); return; }
+      catch (e) { if (e?.name === "AbortError") return; } // abgebrochen: nichts weiter tun, sonst Download
+    }
+  }
+  doc.save(filename);
+}
+
 // ---- Dokument-Baukasten ------------------------------------------------
 export const MARGIN = 14;
 const INK = [30, 30, 30];
@@ -363,8 +377,8 @@ export async function loadClocks(matchIds) {
   } catch { return {}; }
 }
 
-// Ein einzelnes Match-Protokoll als PDF speichern (Knopf "Als PDF speichern").
-export async function exportMatchPdf(m, names, tournamentName, ratingInfo) {
+// Ein einzelnes Match-Protokoll als PDF teilen oder speichern (widgets/MatchPdfButtons).
+export async function exportMatchPdf(m, names, tournamentName, ratingInfo, action = "save") {
   const pdf = await newPdf();
   pdf.title(`${names[0]}  ${m.score1} : ${m.score2}  ${names[1]}`);
   pdf.meta([t(m.discipline), fmtDateTime(m.played_at), tournamentName].filter(Boolean).join(" · "));
@@ -372,5 +386,5 @@ export async function exportMatchPdf(m, names, tournamentName, ratingInfo) {
   const clocks = await loadClocks([m.id]);
   addMatchProtocol(pdf, m, names, clocks[m.id] || null, ratingInfo);
   pdf.finish();
-  await savePdf(pdf.doc, matchFileName(m, names));
+  await deliverPdf(pdf.doc, matchFileName(m, names), action);
 }

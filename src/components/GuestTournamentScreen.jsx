@@ -115,7 +115,7 @@ export default function GuestTournamentScreen({ session, onLogin, onForget, onSe
           <p className="app-sub"><DiscBall disc={tour.discipline} size={16} /> · {t("Tisch")} {ready.table_number}</p>
         </div>
         <div className="login-card">
-          <ScoreBoard sides={[["a", st.me.nickname], ["b", ready.opponent]].map(([who, name]) => ({
+          <ScoreBoard tapScore={tour.discipline !== "14/1 Endlos"} sides={[["a", st.me.nickname], ["b", ready.opponent]].map(([who, name]) => ({
               id: who, score: score[who], label: name, onBump: (d) => bump(who, d),
               person: (size) => (
                 <>
@@ -124,7 +124,7 @@ export default function GuestTournamentScreen({ session, onLogin, onForget, onSe
                 </>
               ),
             }))}
-            action={{ onClick: () => setFinishAsk(true), label: t("Beenden") }} />
+            action={{ onClick: () => setFinishAsk(true), label: t("Match beenden"), flag: true }} />
           {err && <p className="nick-status err"><X size={14} /> {err}</p>}
           {!finishAsk ? (
             <button className="btn ghost" onClick={() => setTracking(false)}>{t("Zurück")}</button>

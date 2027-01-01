@@ -40,6 +40,24 @@ export function TurnierQrPanel({ tour, toast, kind = "tournament" }) {
   );
 }
 
+/* Am PC (452.33, Nutzer): der Anmelde-QR steht offen im freien Platz rechts in der Kopfzeile - kein Knopf noetig, das senkt die Huerde.
+   Am Handy bleibt es beim Knopf (dort muss man den Code ohnehin aktiv herzeigen). */
+export function TurnierQrInline({ tour, toast, kind = "tournament" }) {
+  const { link, copy, share } = useQrActions(tour, toast, kind);
+  return (
+    <div className="tqr-inline">
+      <div className="tqr-inline-code">
+        <div className="qr-box"><QRCodeSVG value={link} size={150} level="M" bgColor="#F2EDE0" fgColor="#0A2B21" includeMargin /></div>
+        <span>{t("Scannen und mitspielen")}</span>
+      </div>
+      <div className="tqr-inline-actions">
+        <button type="button" className="icon-btn" onClick={share} aria-label={t("Einladung teilen")} title={t("Einladung teilen")}><Share2 size={18} /></button>
+        <button type="button" className="icon-btn" onClick={copy} aria-label={t("Link kopieren")} title={t("Link kopieren")}><Copy size={18} /></button>
+      </div>
+    </div>
+  );
+}
+
 export default function TurnierQrButton({ tour, toast, size = 18, className = "icon-btn", kind = "tournament" }) {
   const [open, setOpen] = useState(false);
   const { link, copy, share } = useQrActions(tour, toast, kind);
