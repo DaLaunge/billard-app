@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.36", icon: "📱", popup: false,
+    items: ["Einstellungen: Unterseiten gleiten jetzt weich herein und hinaus, und beim Zurückgehen steht die Liste wieder an derselben Stelle."],
+    en: ["Settings: subpages now slide in and out smoothly, and going back returns you to the same spot in the list."] },
   { version: "452.35", icon: "🖱️", popup: false,
     items: ["Turnierbaum am PC: Er lässt sich mit der Maus ziehen, und Strg + Mausrad zoomt in kleinen Schritten."],
     en: ["Bracket on a computer: drag it with the mouse, and Ctrl + wheel now zooms in small steps."] },

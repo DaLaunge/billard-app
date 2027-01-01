@@ -4976,6 +4976,12 @@ span.ws-b-av { cursor: default; }
 .set-flash { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; background: var(--accent-soft); }
 /* Unterseite: der Bereichsname steht schon im Seitenkopf - die gleichlautende Kartenzeile entfaellt (wenn sie keinen Knopf traegt) */
 .screen.set-sub .pf-edit-layout > .card-list > .sortable-card > .stat-block > .stat-block-head:not(:has(button)) { display: none; }
+/* Unterseite gleitet herein/hinaus (452.36, widgets/SubPageSlide.jsx): Kopie der alten Seite und Hintergrund der oberen, nur waehrend der Animation */
+.subpage-moving { overflow: clip; }
+.subpage-ghost, .subpage-sheet { position: absolute; flex: none; pointer-events: none; }
+.subpage-ghost { overflow: hidden; }
+.subpage-ghost * { transition: none !important; }
+.subpage-sheet { box-shadow: -8px 0 28px #00000066; }
 /* Statistik: "Sortiert nach" statt eigener Tabs je Wertung (452.24) */
 .stat-sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 8px; font-size: calc(13px * var(--fs, 1)); color: var(--ivory-dim); }
 .stat-sort select { width: auto; margin: 0; background: var(--surface-btn); color: var(--accent); font: inherit; font-weight: 700; border: 1.5px solid var(--accent-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
