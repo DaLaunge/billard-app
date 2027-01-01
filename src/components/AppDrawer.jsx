@@ -84,7 +84,7 @@ const groupOf = (id) => FEATURE_BY_ID[id]?.group || "app";
 
 export default function AppDrawer({
   open, onClose, player, onNewMatch, onOpenProfile, onTutorial, onCheckUpdate, colorOf, badgeOf, photoOf,
-  entries, maxPinned, onReorder, grid = [], onGrid, grouped = false, admin = false, onOpenSetting,
+  entries, maxPinned, onReorder, grid = [], onGrid, grouped = false, admin = false, onOpenSetting, subpages = [], onOpenSub,
 }) {
   const [tourOpen, setTourOpen] = useState(false);
   // Update-Zeile: idle | checking | found | current | error | unavailable (vorher im Profil)
@@ -189,6 +189,19 @@ export default function AppDrawer({
     ...SETTING_ITEMS.filter((i) => (!i.only || (i.only === "new") === grouped) && matchesQuery(query, i.label, t(i.label), i.keywords))
       .map((i) => ({ key: i.section + i.label, section: i.section, label: i.label, find: i.label, hint: SECTION_BY_ID[i.section].label })),
   ];
+  // Unterseiten der Listen-Menues (lib/subpageCatalog.js)
+  const foundSubs = !searching ? [] : subpages.filter((x) => matchesQuery(query, x.label, t(x.label), x.hint, t(x.hint)));
+  const subHits = foundSubs.length > 0 && (
+    <section>
+      <div className="set-list">
+        {foundSubs.map((x) => (
+          <button key={x.tab + x.sub} type="button" className="set-row" onClick={go(() => onOpenSub(x))}>
+            <span className="set-row-text"><strong>{t(x.label)}</strong><small>{t(x.hint)}</small></span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
   const openSetting = (x) => go(() => onOpenSetting(x.section, x.find));
   const settingHits = foundSettings.length > 0 && (
     <section>
@@ -205,6 +218,7 @@ export default function AppDrawer({
   const firstHit = () => {
     const e = newMatchFound ? newMatch : found[0];
     if (e) go(e.id === "tutorial" ? () => onTutorial(null) : e.run)();
+    else if (foundSubs[0]) go(() => onOpenSub(foundSubs[0]))();
     else if (foundSettings[0]) openSetting(foundSettings[0])();
     else if (foundSteps[0]) go(() => onTutorial(foundSteps[0].id))();
   };
@@ -241,6 +255,7 @@ export default function AppDrawer({
         {searching ? (
           <div className="all-groups">
             <div className="all-grid">{(newMatchFound ? [newMatch, ...found] : found).map((x) => tile(x))}</div>
+            {subHits}
             {settingHits}
             {foundSteps.length > 0 && (
               <section>
@@ -248,7 +263,7 @@ export default function AppDrawer({
                 <div className="app-drawer-sub">{foundSteps.map(stepButton)}</div>
               </section>
             )}
-            {!newMatchFound && !found.length && !foundSteps.length && !foundSettings.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
+            {!newMatchFound && !found.length && !foundSteps.length && !foundSettings.length && !foundSubs.length && <p className="app-drawer-hint">{t("Nichts gefunden.")}</p>}
           </div>
         ) : !wide ? (
           <div className="all-groups">

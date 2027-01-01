@@ -1,3 +1,4 @@
+import { BOOK_CHAPTERS } from "../subpageCatalog";
 import { addTranslations, t, getLang } from "../i18n";
 import { indexCase, searchIndexed } from "./search.js";
 import { ensureEights } from "./fill.js";
@@ -103,7 +104,4 @@ export const sortCases = (list, mode) => {
   });
 };
 /* Kapitelueberschriften des Regelwerks (fuer die Gliederung in der Regelwerk-Reihenfolge). */
-export const BOOK_CHAPTERS = {
-  1: "1 · Allgemeine Regeln", 2: "2 · Begriffe", 3: "3 · Fouls", 3.5: "Mehrere Disziplinen", 4: "4 · 8 Ball", 5: "5 · 9 Ball",
-  6: "6 · 10 Ball", 7: "7 · 14/1 Endlos", 8: "8 · Heyball", 9: "9 · One Pocket", 99: "Doppel",
-};
+export { BOOK_CHAPTERS };

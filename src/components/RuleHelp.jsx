@@ -8,6 +8,7 @@ import DiscBall, { DiscAll, DiscPickRow } from "./widgets/DiscBall";
 import { HEYBALL, ONE_POCKET, activeDisciplines } from "../lib/constants";
 import { getListMode } from "../lib/uiPrefs";
 import SegmentBar from "./widgets/SegmentBar";
+import SubList, { SubHead } from "./widgets/SubList";
 
 const ALL = "alle";
 const SORT_KEY = "ruleSort";
@@ -89,7 +90,9 @@ function HeyballRules({ rules, disc = HEYBALL, source = HEYBALL_SOURCE, heading 
   );
 }
 
-export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyReleased = true, onView }) {
+export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyReleased = true, onView, page = null, onPage }) {
+  // Mit onPage (Bildschirm "Regelkunde", 452.36): Kapitelliste, jedes Kapitel eine eigene Unterseite (page = "book:4", "theme:foul", "text")
+  const paged = !!onPage;
   const [q, setQ] = useState("");
   const [disc, setDisc] = useState(discProp || ALL);
   const [watched, setWatched] = useState({}); // Fall+Satz -> Varianten, die bis zum Ende gesehen wurden
@@ -118,11 +121,13 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
   // Mit Suchbegriff gilt die Treffer-Reihenfolge (das Beste zuerst); ohne ihn die gewaehlte Sortierung.
   const shown = q.trim() ? searchCases(pool, q) : sortCases(pool, "book");
   const grouped = !q.trim();
+  const [pageSort, pageGroup] = page && page !== "text" ? page.split(":") : [null, null];
+  const view = pageSort || sort;
   // Gruppen: Kapitel des Regelwerks oder Themen (Schlagwoerter). In der Themen-Ansicht steht ein Fall unter JEDEM seiner Themen.
   const items = !grouped ? shown.map((c) => ({ c, g: null }))
-    : sort === "theme" ? AREAS.flatMap((a) => shown.filter((c) => (c.tags || []).some((k) => a.tags.includes(k))).map((c) => ({ c, g: a.id })))
+    : view === "theme" ? AREAS.flatMap((a) => shown.filter((c) => (c.tags || []).some((k) => a.tags.includes(k))).map((c) => ({ c, g: a.id })))
     : shown.map((c) => ({ c, g: bookChapter(c) }));
-  const groupLabel = (g) => (sort === "theme" ? AREAS.find((a) => a.id === g).label : BOOK_CHAPTERS[g]);
+  const groupLabel = (g) => (view === "theme" ? AREAS.find((a) => a.id === g).label : BOOK_CHAPTERS[g]);
   const chapters = grouped ? [...new Set(items.map((x) => x.g))] : [];
   // Ansicht der Listen (Einstellung pro Geraet, wie ueberall): Tab-Freak = Kapitel-Leiste, ein Kapitel zur Zeit; Doomscroller = alle
   // Kapitel untereinander mit angepinnter Ueberschrift. Das Auf-/Zuklappen der Kapitel entfaellt damit; ein Schlagwort-Filter zeigt alles.
@@ -130,14 +135,18 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
   const [chPick, setChPick] = useState(() => { try { return localStorage.getItem("ruleChapterPick") || ""; } catch { return ""; } });
   const activeCh = chapters.map(String).includes(chPick) ? chPick : String(chapters[0]);
   const pickCh = (id) => { setChPick(id); try { localStorage.setItem("ruleChapterPick", id); } catch { /* ignore */ } };
-  const chaptersBar = grouped && !tag && listMode === "chapters" && chapters.length > 1;
-  const chOpen = (n) => !!tag || (grouped ? (listMode === "stacked" || String(n) === activeCh || chapters.length < 2) : openCh.has(n));
+  const chaptersBar = !paged && grouped && !tag && listMode === "chapters" && chapters.length > 1;
+  const chOpen = (n) => !!tag || (grouped && paged ? String(n) === pageGroup : grouped ? (listMode === "stacked" || String(n) === activeCh || chapters.length < 2) : openCh.has(n));
   const countIn = (n) => items.filter((x) => x.g === n).length;
   // Wenige Treffer (Suche) oder ein gezielt angeforderter Fall sind gleich aufgeklappt.
   const autoOpen = (q.trim() && shown.length <= 3) || (ids && ids.length <= 3);
   const isCaseOpen = (id) => (id in caseOpen ? caseOpen[id] : !!autoOpen);
-  const allOpen = shown.length > 0 && shown.every((c) => isCaseOpen(c.id));
-  const toggleAll = () => setCaseOpen(Object.fromEntries(shown.map((c) => [c.id, !allOpen])));
+  // Kapitelliste statt Faelle: solange weder Suche noch Schlagwort aktiv sind
+  const listing = paged && !page && grouped && !tag;
+  const onSub = paged && !!page;
+  const inPage = onSub && grouped && !tag ? items.filter((x) => String(x.g) === pageGroup).map((x) => x.c) : shown;
+  const allOpen = inPage.length > 0 && inPage.every((c) => isCaseOpen(c.id));
+  const toggleAll = () => setCaseOpen((m) => ({ ...m, ...Object.fromEntries(inPage.map((c) => [c.id, !allOpen])) }));
 
   const heyball = disc === HEYBALL;
   const heyballShown = !heyball ? [] : HEYBALL_RULES.filter((r) => !q.trim() || searchText(`${t(r.title)} ${t(r.text)} ${r.ref}`).includes(searchText(q.trim())));
@@ -145,27 +154,38 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
   const onePocketShown = !onePocket ? [] : ONEPOCKET_RULES.filter((r) => !q.trim() || searchText(`${t(r.title)} ${t(r.text)} ${r.ref}`).includes(searchText(q.trim())));
   return (
     <div className="rs-cases">
+      {onSub && <SubHead title={page === "text" ? t(onePocket ? "Alle One-Pocket-Regeln als Text" : "Alle Heyball-Regeln als Text") : t((pageSort === "theme" ? AREAS.find((x) => x.id === pageGroup)?.label : BOOK_CHAPTERS[pageGroup]) || "Regelkunde")} />}
+      {!onSub && (
       <div className="search-row">
         <Search size={16} className="mail-ico" />
         <input placeholder={t("Regel suchen …")} value={q} onChange={(e) => setQ(e.target.value)} />
         {q && <button className="clear-btn" onClick={() => setQ("")} aria-label={t("Suche loeschen")}><X size={15} /></button>}
       </div>
+      )}
+      {page !== "text" && (
       <div className="rs-filters">
-        {!lockDisc && <DiscPickRow discs={activeDisciplines()} value={disc} onChange={setDisc} all={ALL} />}
+        {!lockDisc && !onSub && <DiscPickRow discs={activeDisciplines()} value={disc} onChange={setDisc} all={ALL} />}
         <div className="rs-switches">
-        <span className="rs-sortseg" role="group" aria-label={t("Sortierung")}>
+        {!onSub && <span className="rs-sortseg" role="group" aria-label={t("Sortierung")}>
           {[["book", "Kapitel", "Wie im Regelwerk"], ["theme", "Themen", "Nach Themen, z. B. Fouls oder Anstoß"]].map(([m, label, tip]) => (
             <button key={m} type="button" className={"chip" + (sort === m ? " active" : "")} aria-pressed={sort === m} title={t(tip)} onClick={() => pickSort(m)}>{t(label)}</button>
           ))}
-        </span>
-        <label className="settings-switch rs-switch">
+        </span>}
+        {!listing && <label className="settings-switch rs-switch">
           <span className="settings-switch-label">{t("Alle aufgeklappt")}</span>
           <input type="checkbox" checked={allOpen} onChange={toggleAll} />
           <span className="settings-switch-track" aria-hidden="true"><span className="settings-switch-knob" /></span>
-        </label>
+        </label>}
         </div>
       </div>
+      )}
       {chaptersBar && <SegmentBar segments={chapters.map((n) => ({ id: String(n), label: t(groupLabel(n)) }))} active={activeCh} onChange={pickCh} label={t("Kapitel")} storageKey="rules" />}
+      {listing && (
+        <SubList label={t("Kapitel")} onOpen={onPage} items={[
+          ...chapters.map((g) => ({ id: `${sort}:${g}`, label: t(groupLabel(g)), count: countIn(g) })),
+          ...(heyball || onePocket ? [{ id: "text", label: t(onePocket ? "Alle One-Pocket-Regeln als Text" : "Alle Heyball-Regeln als Text"), count: (heyball ? HEYBALL_RULES : ONEPOCKET_RULES).length }] : []),
+        ]} />
+      )}
       {tag && (
         <div className="rs-activetag">
           <button type="button" className="chip active" onClick={() => setTag(null)} title={t("Schlagwort-Filter aufheben")} aria-label={t("Schlagwort-Filter aufheben")}>
@@ -174,9 +194,9 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
           <span className="rs-activetag-n">{t("{n} Regeln", { n: shown.length })}</span>
         </div>
       )}
-      {shown.length === 0 && !(heyball && heyballShown.length > 0) && <p className="hint">{t("Keine passende Regel gefunden.")}</p>}
-      {items.map(({ c, g: chap }, i) => {
-        const heading = grouped && !chaptersBar && (i === 0 || items[i - 1].g !== chap) ? groupLabel(chap) : null;
+      {!listing && page !== "text" && inPage.length === 0 && !(heyball && heyballShown.length > 0) && <p className="hint">{t("Keine passende Regel gefunden.")}</p>}
+      {!listing && page !== "text" && items.map(({ c, g: chap }, i) => {
+        const heading = grouped && !chaptersBar && !(onSub && !tag) && (i === 0 || items[i - 1].g !== chap) ? groupLabel(chap) : null;
         const set = setFor(c, pick[c.id] || (disc === ALL ? null : disc));
         const multi = setsOf(c).length > 1;
         if (grouped && !chOpen(chap)) return null; // Fall eines nicht gezeigten Kapitels (Tab-Freak): nichts, auch keinen Abstand
@@ -223,8 +243,8 @@ export default function RuleHelp({ disc: discProp, lockDisc = false, ids, onlyRe
           </Fragment>
         );
       })}
-      {heyball && heyballShown.length > 0 && <HeyballRules rules={heyballShown} />}
-      {onePocket && onePocketShown.length > 0 && (
+      {!listing && (!onSub || page === "text") && heyball && heyballShown.length > 0 && <HeyballRules rules={heyballShown} />}
+      {!listing && (!onSub || page === "text") && onePocket && onePocketShown.length > 0 && (
         <HeyballRules rules={onePocketShown} disc={ONE_POCKET} source={ONEPOCKET_SOURCE} heading="Alle One-Pocket-Regeln als Text"
           intro="Regeln aus den WPA Rules of Play, Kapitel 12 (One-Pocket). Die allgemeinen Fouls aus Kapitel 3 gelten auch hier." />
       )}

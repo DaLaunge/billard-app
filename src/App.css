@@ -5034,3 +5034,11 @@ span.ws-b-av { cursor: default; }
   .turnier-graph-wrap { cursor: grab; user-select: none; }
   .turnier-graph-wrap.dragging, .turnier-graph-wrap.dragging * { cursor: grabbing !important; }
 }
+
+/* Listen-Menues mit Unterseiten (Regelkunde, Erfolge, Zahlen) */
+.set-row-count { flex: none; font-size: calc(13px * var(--fs, 1)); color: var(--ivory-dim); font-variant-numeric: tabular-nums; }
+.sub-list .set-row { min-height: 56px; }
+.ach-paged.ach-page { display: block; }
+.ach-page .badge-cat-title { display: none; }
+.ach-page .badge-cat-head { position: static; }
+div.ach-next.stat-block:empty { display: none; }

@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "452.38", icon: "📖",
+    items: ["Regelkunde, Meine Erfolge und Meine Zahlen sind jetzt übersichtliche Listen: antippen öffnet die Seite, ein Wisch nach rechts führt zurück."],
+    en: ["Rules, My achievements and My stats are now clear lists: tap to open a page, swipe right to go back."] },
   { version: "452.37", icon: "🏅", popup: false,
     items: ["Deine Erfolge findest du im neuen Layout jetzt auch im Hauptmenü und unter „Ich“ bei den Bereichen. Im Menü kannst du sie auch in die Leiste unten ziehen."],
     en: ["In the new layout your achievements are now in the main menu too, and under “Me” in the sections list. You can also drag them from the menu into the bottom bar."] },

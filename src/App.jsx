@@ -36,6 +36,7 @@ import { usePullToRefresh } from "./lib/usePullToRefresh";
 import { usePageTransition } from "./lib/usePageTransition";
 import { useStuckHeads } from "./lib/useStuckHeads";
 import { useSwipeNav } from "./lib/useSwipeNav";
+import { BOOK_CHAPTERS, NUMBER_PAGES } from "./lib/subpageCatalog";
 import ConfirmRoundButtons from "./components/widgets/ConfirmRoundButtons";
 import { getPendingPopup, storePendingPopup } from "./lib/uiPrefs";
 import { useLocations } from "./lib/locationStore";
@@ -246,6 +247,8 @@ export default function App() {
   // Unterseite der Einstellungen (lib/settingsCatalog.js) und - aus der Suche - der zu markierende Punkt
   const [settingsSection, setSettingsSection] = useState(resumedNav?.settingsSection ?? null);
   const [settingsFind, setSettingsFind] = useState(null);
+  // Offene Unterseite der Listen-Menues Regelkunde, Meine Erfolge, Meine Zahlen (452.36, widgets/SubList.jsx)
+  const [subPage, setSubPage] = useState(resumedNav?.sub ?? null);
   const [toastMsg, setToastMsg] = useState(null);
   // Zaehlt jeden abgeschlossenen loadData()-Durchlauf (0 = noch keiner) -
   // im Gegensatz zu initialLoadDone (bleibt nach dem ersten Mal dauerhaft
@@ -300,6 +303,7 @@ export default function App() {
     setWinnerStaysId(s.winnerStaysId ?? null);
     setSettingsSection(s.settingsSection ?? null);
     setSettingsFind(s.settingsFind ?? null);
+    setSubPage(s.sub ?? null);
     setMatchTournamentCtx(s.matchTournamentCtx ?? null);
   }, []);
   const navPush = useCallback((s) => {
@@ -461,8 +465,8 @@ export default function App() {
     return () => { clearInterval(id); document.removeEventListener("visibilitychange", onVis); };
   }, [updateInterval, checkForUpdate]);
   const currentNavState = useMemo(() => (
-    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection }
-  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection]);
+    { tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection, sub: subPage }
+  ), [tab, profileName, protokollMatch, protokollBackTab, vsOpp, tournamentId, winnerStaysId, matchTournamentCtx, settingsSection, subPage]);
   // Trigger A: Reload beim Wechsel auf einen der 4 Hauptmenuepunkte (nicht
   // schon, sobald needReload waehrend man DORT steht true wird). NICHT beim
   // Verlassen eines LIVE_ENTRY_TABS-Screens: "Abbrechen" in der Match-Eingabe
@@ -1125,9 +1129,16 @@ export default function App() {
   const swipeTabs = swipeIds.map((id) => TAB_OF[id]);
   // Die Verwaltung ist kein eigener Bildschirm mehr (452.16): ein gemerkter alter Stand landet in den Einstellungen
   useEffect(() => { if (tab === "admin") navReplace({ tab: "einstellungen" }); }, [tab]);
-  usePageTransition(contentEl, tab, swipeTabs);
+  const openSub = tab === "einstellungen" ? settingsSection : subPage;
+  usePageTransition(contentEl, tab, swipeTabs, openSub);
   useStuckHeads(contentEl, tab);
   const swipeIdx = swipeTabs.indexOf(tab);
+  // Unterseiten, die die Menuesuche findet (Erfolgs-Kategorien kommen aus dem Katalog)
+  const subpages = [
+    ...Object.entries(BOOK_CHAPTERS).map(([g, label]) => ({ tab: "regeln", sub: "book:" + g, label, hint: "Regelkunde" })),
+    ...NUMBER_PAGES.map(([id, label]) => ({ tab: "zahlen", sub: id, label, hint: "Meine Zahlen" })),
+    ...[...new Set(Object.values(BADGE_INFO).map((b) => b.category).filter(Boolean))].map((c) => ({ tab: "erfolge", sub: c, label: c, hint: "Meine Erfolge" })),
+  ];
   const goSwipe = (i) => {
     const target = swipeTabs[i];
     if (!target || target === tab) return;
@@ -1135,9 +1146,9 @@ export default function App() {
   };
   useSwipeNav(contentEl, {
     enabled: !!player && !mustUpdate && !LIVE_ENTRY_TABS.includes(tab),
-    onBack: swipeIdx === -1 ? () => window.history.back() : undefined,
-    onPrev: swipeIdx > 0 ? () => goSwipe(swipeIdx - 1) : undefined,
-    onNext: swipeIdx !== -1 && swipeIdx < swipeTabs.length - 1 ? () => goSwipe(swipeIdx + 1) : undefined,
+    onBack: openSub || swipeIdx === -1 ? () => window.history.back() : undefined,
+    onPrev: !openSub && swipeIdx > 0 ? () => goSwipe(swipeIdx - 1) : undefined,
+    onNext: !openSub && swipeIdx !== -1 && swipeIdx < swipeTabs.length - 1 ? () => goSwipe(swipeIdx + 1) : undefined,
   });
 
   // --- Benachrichtigungen (siehe lib/notifications.js) -------------------
@@ -2116,6 +2127,7 @@ export default function App() {
                   updateMenuPrefs({ grid: menuPrefs.grid.map((id) => (seen.has(id) ? ids[k++] : id)) });
                 }}
                 admin={player.role === "admin"} onOpenSetting={(section, find) => navPush({ tab: "einstellungen", settingsSection: section, settingsFind: find })}
+                subpages={subpages} onOpenSub={(x) => navPush({ tab: x.tab, sub: x.sub })}
                 onReorder={(ids) => {
                   // sichtbare Punkte in neuer Reihenfolge; ausgeblendete (Verwaltung ohne Admin, Clubs ohne Tabellen) bleiben hinten erhalten
                   const order = [...ids, ...menuPrefs.order.filter((id) => !ids.includes(id) && !hiddenInLayout(id)), ...menuPrefs.order.filter((id) => !ids.includes(id) && hiddenInLayout(id))];
@@ -2123,7 +2135,7 @@ export default function App() {
                 }} />
             )}
             <main ref={setContentEl} className={"content" + (tab === "match" ? " no-tabbar" : "") + ((tourneyReadyList.length > 0 || wsReadyList.length > 0) && tab !== "match" ? " has-table-banner" : "")}>
-              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && !(tab === "einstellungen" && settingsSection) && (
+              {(MAIN_TABS.includes(tab) || FEATURE_TABS.includes(tab)) && !openSub && (
                 <button data-tour="burger" className="burger-btn" onClick={() => setDrawerOpen(true)} aria-label={t("Menü")} aria-expanded={drawerOpen}>
                   <Menu size={20} />
                   {newsDot && <span className="burger-dot" aria-label={t("Neuigkeiten")} />}
@@ -2207,7 +2219,8 @@ export default function App() {
               {tab === "erfolge" && (
                 <AchievementsScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} players={players} challenges={challenges}
                   achievementCounters={achievementCounters} catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player}
-                  onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf} />
+                  onSelectBadge={selectBadge} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
+                  page={subPage} onPage={(id) => navPush({ tab: "erfolge", sub: id })} />
               )}
               {tab === "aktuell" && (
                 <NewsScreen matches={matches} players={players} snapshots={snapshots} rangliste={rangliste} catalog={catalogShown} badgesByPlayer={badgesByPlayer} me={player} pendingCount={pendingForMe.length}
@@ -2224,7 +2237,7 @@ export default function App() {
                   onSetCardLayout={setCardLayout} toast={toast} />
               )}
               {tab === "zahlen" && (
-                <NumbersScreen chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
+                <NumbersScreen page={subPage} onPage={(id) => navPush({ tab: "zahlen", sub: id })} chapterBar={ichBar} nickname={player.nickname} matches={matches} rangliste={rangliste} players={players} challenges={challenges}
                   catalog={catalogShown} earnedBadges={badgesOfId(player.id)} meRow={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}
                   onOpenProfile={openProfile} onSetCardLayout={setCardLayout} toast={toast}
                   onOpenStats={NEW_LAYOUT ? () => navPush({ tab: "stats" }) : undefined} />
@@ -2274,7 +2287,7 @@ export default function App() {
                   onOpenProfile={openProfile} />
               )}
               {tab === "clubs" && <ClubsScreen meRow={players.find((p) => p.id === player.id) || player} cardLayout={player.card_layout} players={players} toast={toast} onSetCardLayout={setCardLayout} />}
-              {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} />}
+              {tab === "regeln" && <RulesScreen onViewRule={recordRuleView} isAdmin={player?.role === "admin"} page={subPage} onPage={(id) => navPush({ tab: "regeln", sub: id })} />}
               {tab === "quiz" && (
                 <Suspense fallback={<div className="screen"><p className="hint">{t("Lädt …")}</p></div>}>
                   <QuizScreen isAdmin={player?.role === "admin"} me={player} colorOf={colorOf} badgeOf={badgeOf} photoOf={photoOf}

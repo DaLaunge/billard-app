@@ -10,6 +10,7 @@ import Emoji from "../Emoji";
 import DiscBall from "./DiscBall";
 import ProgressBar from "./ProgressBar";
 import SegmentBar from "./SegmentBar";
+import SubList from "./SubList";
 import AchievementsProgressCard from "./AchievementsProgressCard";
 
 /* Erfolge einer Kategorie nach Unterblock gruppieren (badge_catalog.subcategory, z. B. "8 Ball", "Alle Disziplinen",
@@ -22,7 +23,9 @@ const groupSubs = (list) => {
 
 /* Die Erfolgsliste (Suche, Status-Filter, Kategorien als Leiste oder untereinander, Erfolg als Avatar waehlen) als eigenes Bauteil - benutzt von
    "Meine Erfolge" (AchievementsScreen) und von fremden Profilen (ProfilScreen). */
-export default function AchievementsBrowser({ isMe, nickname, catalog, earnedBadges, extendedExtras, meRow, onSelectBadge, badgeOf }) {
+export default function AchievementsBrowser({ isMe, nickname, catalog, earnedBadges, extendedExtras, meRow, onSelectBadge, badgeOf, page = null, onPage }) {
+  // Mit onPage ("Meine Erfolge", 452.36): Kategorien als Liste, jede eine Unterseite (page = Kategorie)
+  const paged = !!onPage;
   const catalogByCategory = useMemo(() => {
     const groups = {};
     [...catalog].sort((a, b) => a.sort - b.sort).forEach((b) => {
@@ -146,6 +149,7 @@ export default function AchievementsBrowser({ isMe, nickname, catalog, earnedBad
     if (!b) return;
     setBadgeQuery(""); setBadgeStatus("all");
     pickCat(b.category);
+    if (paged && page !== b.category) onPage(b.category);
     let tries = 0;
     const go = () => {
       const el = document.querySelector(`[data-badge-key="${key}"]`);
@@ -158,18 +162,18 @@ export default function AchievementsBrowser({ isMe, nickname, catalog, earnedBad
   };
   return (
         <>
-          {isMe && (
-            <div className="ach-next">
+          {isMe && !page && (
+            <div className={"ach-next" + (paged ? " stat-block" : "")}>
               <AchievementsProgressCard embedded catalog={catalog} extras={extendedExtras}
                 earnedBadges={earnedBadges} nickname={nickname} onOpenBadge={openBadge} />
             </div>
           )}
-          <div className="search-row" style={{ marginBottom: 8 }}>
+          {!page && <div className="search-row" style={{ marginBottom: 8 }}>
             <Search size={16} className="mail-ico" />
             <input placeholder={t("Erfolge durchsuchen …")} value={badgeQuery} onChange={(e) => setBadgeQuery(e.target.value)} />
             {badgeQuery && <button className="clear-btn" onClick={() => setBadgeQuery("")} aria-label={t("Suche loeschen")}><X size={15} /></button>}
-          </div>
-          {isMe && (
+          </div>}
+          {isMe && !page && (
             // Alle 5 Werkzeuge (Status-Filter + Auf-/Zuklappen) auf einer
             // Ebene statt zweier getrennter Zeilen (Nutzer-Feedback) - eine
             // gemeinsame Flex-Zeile, die Auf-/Zuklappen-Buttons rechtsbuendig
@@ -191,9 +195,18 @@ export default function AchievementsBrowser({ isMe, nickname, catalog, earnedBad
             const listMode = getListMode();
             const searching = !!badgeQuery.trim();
             const activeCat = catIds.includes(catPick) ? catPick : catIds[0];
-            const catBar = listMode === "chapters" && !searching && catIds.length > 1;
+            const catBar = !paged && listMode === "chapters" && !searching && catIds.length > 1;
+            if (paged && !page && !badgeFiltering) {
+              return (
+                <SubList label={t("Kapitel")} onOpen={onPage} items={visibleByCategory.filter(([, , v]) => v.length > 0).map(([cat, items]) => {
+                  const n = items.filter((b) => earnedBadges.has(b.badge_key)).length;
+                  return { id: cat, label: t(cat), summary: catLiveStat(items, extendedExtras), count: `${n} / ${items.length}`, extra: <ProgressBar current={n} target={items.length} /> };
+                })} />
+              );
+            }
             const rows = visibleByCategory.map(([cat, items, visible]) => {
               if (visible.length === 0) return null;
+              if (page && cat !== page) return null;
               if (catBar && cat !== activeCat) return null; // Tab-Freak: nur die gewaehlte Kategorie
               anyVisible = true;
               // Zähler immer gegen die ECHTE Gesamtzahl der Kategorie (items.length).

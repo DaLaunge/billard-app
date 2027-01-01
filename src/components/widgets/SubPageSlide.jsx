@@ -58,7 +58,9 @@ export default class SubPageSlide extends Component {
     if (!main) return null;
     const top = main.scrollTop;
     if (!prev.pageKey) this.listTop = top;
-    const still = this.nativeBack || media("(prefers-reduced-motion: reduce)") || !main.animate;
+    // Schon per Finger hinausgewischt (useSwipeNav): keine zweite Animation
+    const swiped = !!main.querySelector(":scope > .screen")?.style.transform;
+    const still = swiped || this.nativeBack || media("(prefers-reduced-motion: reduce)") || !main.animate;
     const wide = media("(min-width: 900px)");
     if (still || wide) return { main, top, still, wide };
     return { main, top, still, wide, ghost: copyPage(main), times: loops(main).map((a) => a.currentTime) };
