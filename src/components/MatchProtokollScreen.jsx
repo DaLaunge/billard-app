@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, FileDown, Loader2, HelpCircle } from "lucide-react";
+import { ChevronLeft, HelpCircle } from "lucide-react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { fmtDateTime, mSide } from "../lib/format";
@@ -8,13 +8,14 @@ import MatchRatingTable from "./widgets/MatchRatingTable";
 import { matchRatingBreakdown } from "../lib/ratingHistory";
 import TournamentFlag from "./TournamentFlag";
 import { exportMatchPdf } from "../lib/pdfExport";
+import MatchPdfButtons from "./widgets/MatchPdfButtons";
 import ImprintFooter from "./widgets/ImprintFooter";
 
 // Nachtraegliche Ansicht des gespeicherten Match-Protokolls, als echte
 // Tabelle (nicht als Fliesstext) - die eigentliche Tabellen-Logik steckt in
 // MatchProtokollTable.jsx (auch vom "Vollstaendig"-Modus des Turnierberichts
-// genutzt, siehe TurnierBerichtScreen.jsx). "Als PDF speichern" nutzt den
-// PDF direkt (lib/pdfExport.js, Datei "JJJJMMDD_Name_gegen_Name_Disziplin_Stand.pdf")
+// genutzt, siehe TurnierBerichtScreen.jsx). Teilen und Speichern nutzen ein
+// PDF (lib/pdfExport.js, Datei "JJJJMMDD_Name_gegen_Name_Disziplin_Stand.pdf")
 // statt des Druckdialogs des Browsers.
 export default function MatchProtokollScreen({ match: m, me, matches, players, toast, onReload, onBack }) {
   const names = [mSide(m, 1), mSide(m, 2)];
@@ -31,18 +32,8 @@ export default function MatchProtokollScreen({ match: m, me, matches, players, t
   const [noteOpen, setNoteOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState(m.manual_entry_note || "");
   const [busy, setBusy] = useState(false);
-  const [pdfBusy, setPdfBusy] = useState(false);
 
-  const savePdf = async () => {
-    setPdfBusy(true);
-    try {
-      await exportMatchPdf(m, names, m.tournament?.name, matches && players ? matchRatingBreakdown(m, matches, players) : null);
-    } catch (e) {
-      console.warn("PDF-Export fehlgeschlagen", e);
-      toast(t("PDF konnte nicht erstellt werden."));
-    }
-    setPdfBusy(false);
-  };
+  const makePdf = (action) => exportMatchPdf(m, names, m.tournament?.name, matches && players ? matchRatingBreakdown(m, matches, players) : null, action);
 
   const saveNote = async () => {
     setBusy(true);
@@ -92,9 +83,7 @@ export default function MatchProtokollScreen({ match: m, me, matches, players, t
         <MatchProtokollTable match={m} names={names} />
         <MatchRatingTable match={m} matches={matches} players={players} />
 
-        <button className="btn primary" disabled={pdfBusy} onClick={savePdf}>
-          {pdfBusy ? <Loader2 size={16} className="spin" /> : <FileDown size={16} />} {t("Als PDF speichern")}
-        </button>
+        <MatchPdfButtons make={makePdf} toast={toast} />
       </div>
       <ImprintFooter />
     </div>
