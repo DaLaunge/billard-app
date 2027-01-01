@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import NickClubTag from "./widgets/NickClubTag";
-import { ChevronLeft, LayoutGrid, Trash2, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
+import { ChevronLeft, Trash2, Check, X, Minus, Plus, Search, QrCode, ArrowRight, Swords, Clock, UserPlus, Share2, Copy, History, Image as ImageIcon, TrendingUp, ArrowDownAZ, ArrowUpDown, Star } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
@@ -720,11 +720,6 @@ export default function MatchScreen({ me, players, matches, disciplines, ratingO
             ))
             : disc && (<><DiscBall disc={disc} size={34} /><span className="match-head-name">{t(disc)}</span></>)}
         </div>
-        {canBrowse && (
-          <button type="button" className="keepawake-btn browse-btn" onClick={onBrowse} title={t("In der App stöbern – das Match läuft weiter")} aria-label={t("In der App stöbern – das Match läuft weiter")}>
-            <LayoutGrid size={18} />
-          </button>
-        )}
         <KeepAwakeButton on={keepAwake} onChange={onSetKeepAwake} toast={toast} />
       </header>
 

@@ -1364,8 +1364,6 @@ html.live-entry, html.live-entry body { overscroll-behavior-y: none; }
 .running-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .running-score { font-size: calc(18px * var(--fs, 1)); font-variant-numeric: tabular-nums; flex: none; }
 .running-go { display: inline-flex; align-items: center; flex: none; }
-.keepawake-btn.browse-btn { color: var(--ivory); }
-.browse-btn + .keepawake-btn { margin-left: 0; }
 .tourney-table-banner.tabbar-off { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tab { flex: 1; background: none; border: none; color: var(--ivory-dim);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -5079,10 +5077,4 @@ div.ach-next.stat-block:empty { display: none; }
   .match-head .match-head-disc { gap: 1px; }
   .match-head .match-head-disc .disc-pick { padding: 1px; }
   .match-head .match-head-disc .pool-ball { width: 26px !important; height: 26px !important; }
-}
-/* Laufendes Match: mit dem dritten Knopf (Stoebern) passen die sechs Kugeln am Handy nicht daneben - dann eigene Zeile darunter */
-@media (max-width: 479px) {
-  .screen-head.match-head:has(.browse-btn):has(.disc-pick) { flex-wrap: wrap; row-gap: 6px; }
-  .match-head:has(.browse-btn):has(.disc-pick) .match-head-disc { order: 5; flex: 0 0 100%; }
-  .match-head:has(.disc-pick) > .browse-btn { margin-left: auto; }
 }
