@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, Fragment, lazy, Suspense } from "react";
 import useAutoFlip from "../lib/useAutoFlip";
-import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords } from "lucide-react";
+import useStatPrefs from "../lib/useStatPrefs";
+import { Trophy, Gauge, Percent, Flame, FileText, Clock, Timer, History, Tv, Swords, Repeat, PersonStanding } from "lucide-react";
 import { isNewLayout } from "../lib/uiLayout";
 import { appConfirm } from "../lib/confirmDialog";
 import ConfirmRoundButtons from "./widgets/ConfirmRoundButtons";
@@ -25,7 +26,7 @@ import { SortableCardList } from "./widgets/SortableCards";
 import SegmentBar from "./widgets/SegmentBar";
 import StatFilterPills, { allowedNicks } from "./widgets/StatFilterPills";
 import { useClubData } from "../lib/clubStore";
-import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView, getPodiumAnim, storePodiumAnim, getShowPodium } from "../lib/uiPrefs";
+import { getListMode, getShowTimes, loadStatFilters, saveStatFilters, getListView } from "../lib/uiPrefs";
 import CardMenuButton from "./widgets/CardMenuButton";
 import ShowAllCardsButton from "./widgets/ShowAllCardsButton";
 import CardDeck from "./widgets/CardDeck";
@@ -141,16 +142,11 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
     );
   };
   // Siegerpodest: Plaetze 1-3 als Podest (2 links, 1 Mitte erhoeht, 3 rechts), Rest darunter kompakt
-  const [podAnim, setPodAnim] = useState(getPodiumAnim);
-  const togglePodAnim = () => { const v = !podAnim; setPodAnim(v); storePodiumAnim(v); };
-  const podium = getShowPodium() && !!medals && !showNearby && rows.length >= 3;
+  const [prefs] = useStatPrefs();
+  const podAnim = prefs.anim;
+  const podium = prefs.podium && !!medals && !showNearby && rows.length >= 3;
   const podiumVal = (r) => (cols ? colVal(r, sortId ?? cols[0].id) : valOf(r));
   const podiumNode = podium && (
-    <div className="lb-podium-wrap">
-      <button type="button" className={"lb-pod-toggle" + (podAnim ? " on" : "")} onClick={togglePodAnim} aria-pressed={podAnim}
-        title={podAnim ? t("Podest-Animation ausschalten") : t("Podest-Animation einschalten")} aria-label={podAnim ? t("Podest-Animation ausschalten") : t("Podest-Animation einschalten")}>
-        <Trophy size={15} />
-      </button>
     <div className="lb-podium">
       {[1, 0, 2].map((i) => {
         const r = rows[i]; const name = nameOf(r);
@@ -166,7 +162,6 @@ function LeaderboardRows({ rows: allRows, allow, nameOf, valOf, extra, medals, e
           </button>
         );
       })}
-    </div>
     </div>
   );
   const listRows = podium ? visible.slice(3 - sliceStart) : visible;
@@ -540,7 +535,8 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
   }, [snapshots, players, rangliste, ratingDisc]);
   // Sortierung der Rating-Liste: Rating oder Veraenderung in 30 Tagen (frueher Reiter "Aufsteiger"). Wechselt von selbst,
   // bis jemand eine Spalte antippt (452.5, Nutzer).
-  const [ratingSort, setRatingSort] = useAutoFlip("rating", "gain", readTabPref() === "aufsteiger" ? "gain" : "rating", gain30.size > 0);
+  const [statPrefs, setStatPref] = useStatPrefs();
+  const [ratingSort, setRatingSort, flipPinned, resumeFlip] = useAutoFlip("rating", "gain", readTabPref() === "aufsteiger" ? "gain" : "rating", statPrefs.flip && gain30.size > 0);
 
   // Registry aller per Drag & Drop sortierbaren Karten dieser Seite - IDs muessen zu cardLayout.js passen.
   // Es gibt nur EINE Spalte, die Reihenfolge ist cards.visibleOrder.
@@ -749,16 +745,34 @@ export default function StatistikScreen({ matches, onOpenProfile, onOpenProtokol
         onChallenge(p.id);
       },
     } : {};
+    // Anzeige-Schalter direkt bei der Rangliste (454.1, Nutzer); dieselben stehen in den Einstellungen
+    const toggle = (Icon, on, onClick, offLabel, onLabel) => (
+      <button type="button" className={"stat-toggle" + (on ? " on" : "")} onClick={onClick} aria-pressed={on} title={on ? offLabel : onLabel} aria-label={on ? offLabel : onLabel}>
+        <Icon size={16} />
+      </button>
+    );
     const tab = {
       ...board, id: "liste",
       render: () => (
         <>
+          <div className="stat-sort-row">
+          {!!board.medals && (
+            <div className="stat-toggles">
+              {sortGroup === "rangliste" && gain30.size > 0 && toggle(Repeat, statPrefs.flip && !flipPinned,
+                () => { if (statPrefs.flip && !flipPinned) setStatPref("flip", false); else { setStatPref("flip", true); resumeFlip(); } },
+                t("Wechsel Rating / 30 Tage ausschalten"), t("Wechsel Rating / 30 Tage einschalten"))}
+              {toggle(Trophy, statPrefs.podium, () => setStatPref("podium", !statPrefs.podium), t("Podest ausblenden"), t("Podest anzeigen"))}
+              {statPrefs.podium && toggle(PersonStanding, statPrefs.anim, () => setStatPref("anim", !statPrefs.anim),
+                t("Podest-Animation ausschalten"), t("Podest-Animation einschalten"))}
+            </div>
+          )}
           <label className="stat-sort">
             <span>{t("Sortiert nach")}</span>
             <select value={sortValue} onChange={(e) => pickSort(e.target.value)}>
               {sortOptions.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
             </select>
           </label>
+          </div>
           <LeaderboardRows key={sortGroup + (is141 ? "141" : "")} {...rowProps} {...(sortGroup === "rangliste" ? duelProps : {})} {...board} />
         </>
       ),

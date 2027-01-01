@@ -39,6 +39,8 @@ Dieser Abschnitt reicht, um ohne Vorwissen weiterzuarbeiten; alles Weitere steht
 
 **Wo anfangen.** `src/App.jsx` (Hub, State, Navigation), `src/components/` (ein Screen pro Menüpunkt), `src/lib/` (Logik, Caches, Prefs), `supabase/` (Migrationen), `scripts/` (Prüf-/Generatorskripte), `TESTKATALOG.md`, `REGELKUNDE_*.md`, `ANLEITUNG.md`, `PUSH_ANLEITUNG.md`, `ANDROID_ANLEITUNG.md`, `KONZEPT_CLUBS.md`.
 
+**Anzeige-Schalter der Rangliste (454.1, Nutzer):** Wechsel Rating/30 Tage („Karussell“, `ratingFlip`), Podest (`showPodium`) und Figuren-Animation (`podiumAnim`) sind abschaltbar: runde Symbole links neben „Sortiert nach“ UND Einstellungen (`widgets/StatMotionSwitches.jsx`), gemeinsamer Zustand `lib/useStatPrefs.js`. Ersetzt den Pokal-Knopf im Podest. Eine neue Bewegung in den Statistiken bekommt einen Schalter an beiden Stellen.
+
 ## Commands
 
 ```bash

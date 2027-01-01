@@ -22,6 +22,9 @@ const BASELINE = "410.2";
 const KEY = "releaseNotesSeen";
 
 export const RELEASE_NOTES = [
+  { version: "454.1", icon: "🏆", popup: false,
+    items: ["Bei der Rangliste kannst du jetzt den Wechsel zwischen Rating und 30 Tagen, das Podest und die tanzenden Figuren ausschalten – über die Symbole über der Liste oder in den Einstellungen."],
+    en: ["On the ranking you can now turn off the switching between rating and 30 days, the podium and the dancing figures – with the icons above the list or in the settings."] },
   { version: "452.55", icon: "🎉", popup: false,
     items: ["Aktuell gratuliert dir, wenn du Punkte aus dem Jackpot bekommst, und zeigt, wer sonst noch etwas geholt hat."],
     en: ["What's new congratulates you when you win jackpot points and shows who else got some."] },
