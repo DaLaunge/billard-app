@@ -3,7 +3,7 @@ import { ALL_DISCS } from "../meta.js";
 
 /* Ausspielen (Lag): beide Spieler stossen gleichzeitig eine Kugel vom Kopffeld an die
    Fussbande und zurueck, die naehere zur Kopfbande gewinnt. Weiss = Spieler 1, Gelb = Spieler 2.
-   Fall A: gueltig, die naehere gewinnt. Fall B: die Gelbe ueberquert auf dem Rueckweg die
+   Fall A: gueltig, die naehere gewinnt. Fall B: die Weisse ueberquert auf dem Rueckweg die
    Laengsachse und verliert - obwohl sie naeher an der Kopfbande liegt. */
 const FOOT = 204.5;
 const yellow = (x, y) => ({ id: "g", n: 0, x, y, fill: "#E8D36A" });
@@ -20,7 +20,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Beide Spieler legen ihre Kugel im Kopffeld an und stoßen ungefähr gleichzeitig.", focus: ["w", "g"] },
       {
-        text: "Beide Kugeln laufen an die Fußbande und zurück. Die weiße liegt näher an der Kopfbande – sie gewinnt.",
+        quiz: "Beide Kugeln laufen an die Fußbande und zurück.", text: "Beide Kugeln laufen an die Fußbande und zurück. Die weiße liegt näher an der Kopfbande – sie gewinnt.",
         moves: [
           { id: "w", via: [[FOOT, 45]], to: [24, 45] },
           { id: "g", via: [[FOOT, 75]], to: [40, 75] },
@@ -30,20 +30,20 @@ const variants = [
     ],
   },
   {
-    label: "Fall B", verdict: "foul", verdictLabel: "Gelb: Ausspielen verloren",
-    reason: "Die gelbe Kugel hat die Längsachse überquert – sie ist verloren, auch wenn sie näher liegt.",
+    label: "Fall B", verdict: "ok", verdictLabel: "Gelb gewinnt das Ausspielen",
+    reason: "Die weiße Kugel hat die Längsachse überquert – damit gewinnt Gelb, auch wenn Weiß näher liegt.",
     table,
     noEight: true, // beim Ausspielen liegen nur die beiden Ausspielkugeln auf dem Tisch
     balls: [cue(...wStart), yellow(...gStart)],
     steps: [
       { text: "Ausgangslage: Beide Spieler legen ihre Kugel im Kopffeld an und stoßen ungefähr gleichzeitig.", focus: ["w", "g"] },
       {
-        text: "Die gelbe Kugel rollt auf dem Rückweg über die Längsachse – das Ausspielen ist für sie verloren, obwohl sie näher an der Kopfbande liegt.",
+        quiz: "Beide Kugeln laufen an die Fußbande und zurück.", text: "Die weiße Kugel rollt auf dem Rückweg über die Längsachse – das Ausspielen ist für sie verloren, obwohl sie näher an der Kopfbande liegt.",
         moves: [
-          { id: "w", via: [[FOOT, 45]], to: [30, 45] },
-          { id: "g", via: [[FOOT, 72]], to: [20, 52] },
+          { id: "w", via: [[FOOT, 48]], to: [20, 68] },
+          { id: "g", via: [[FOOT, 75]], to: [34, 75] },
         ],
-        mark: { at: [20, 52], kind: "foul", afterEnd: "g" },
+        mark: { at: [20, 68], kind: "foul", afterEnd: "w" },
       },
     ],
   },
@@ -75,10 +75,11 @@ export const en = {
   "Längsachse": "long axis",
   "Ausstoßen": "stringing",
   "Weiß gewinnt das Ausspielen": "White wins the lag",
-  "Gelb: Ausspielen verloren": "Yellow: lag lost",
+  "Gelb gewinnt das Ausspielen": "Yellow wins the lag",
   "Beide Kugeln sind gültig, die weiße liegt näher an der Kopfbande.": "Both balls are valid, the white one is closer to the head cushion.",
-  "Die gelbe Kugel hat die Längsachse überquert – sie ist verloren, auch wenn sie näher liegt.": "The yellow ball crossed the long axis – it is lost, even if it is closer.",
+  "Die weiße Kugel hat die Längsachse überquert – damit gewinnt Gelb, auch wenn Weiß näher liegt.": "The white ball crossed the long axis – so yellow wins, even though white lies closer.",
   "Ausgangslage: Beide Spieler legen ihre Kugel im Kopffeld an und stoßen ungefähr gleichzeitig.": "Starting position: both players place their ball in the kitchen and shoot at about the same time.",
   "Beide Kugeln laufen an die Fußbande und zurück. Die weiße liegt näher an der Kopfbande – sie gewinnt.": "Both balls run to the foot cushion and back. The white one is closer to the head cushion – it wins.",
-  "Die gelbe Kugel rollt auf dem Rückweg über die Längsachse – das Ausspielen ist für sie verloren, obwohl sie näher an der Kopfbande liegt.": "On its way back the yellow ball rolls across the long axis – the lag is lost for it, although it is closer to the head cushion.",
+  "Die weiße Kugel rollt auf dem Rückweg über die Längsachse – das Ausspielen ist für sie verloren, obwohl sie näher an der Kopfbande liegt.": "On the way back the white ball rolls across the long axis – the lag is lost for it, although it lies closer to the head cushion.",
+  "Beide Kugeln laufen an die Fußbande und zurück.": "Both balls run to the foot cushion and back.",
 };

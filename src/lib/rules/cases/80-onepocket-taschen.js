@@ -29,8 +29,8 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Der Spieler hat die linke Fußtasche, sie gilt für das ganze Rack.", say: "Meine Tasche", sayIcon: "mouth", focus: ["4"] },
       { text: "Die Weiße spielt die 4 an.", aim: [WB, b.contact] },
-      { text: "Die 4 fällt in die Mitteltasche, nicht in die eigene Tasche – sie zählt nicht.", expectRail: true, moves: [b.w, b.obj] },
-      { text: "Die Kugel wird zurückgelegt. Ein Foul ist das nicht, aber die Aufnahme ist zu Ende: Der Gegner ist dran.", moves: [{ id: "4", to: FOOT, place: true }] },
+      { quiz: "Die 4 fällt in die Mitteltasche, nicht in die eigene Tasche.", text: "Die 4 fällt in die Mitteltasche, nicht in die eigene Tasche – sie zählt nicht.", expectRail: true, moves: [b.w, b.obj] },
+      { reveal: true, text: "Die Kugel wird zurückgelegt. Ein Foul ist das nicht, aber die Aufnahme ist zu Ende: Der Gegner ist dran.", moves: [{ id: "4", to: FOOT, place: true }] },
     ],
   },
 ];
@@ -73,4 +73,5 @@ export const en = {
   "Die 4 fällt in die eigene Tasche – ein Punkt, der Spieler bleibt am Tisch.": "The 4 falls into the player's own pocket – one point, the player stays at the table.",
   "Die 4 fällt in die Mitteltasche, nicht in die eigene Tasche – sie zählt nicht.": "The 4 falls into the side pocket, not the player's own pocket – it does not count.",
   "Die Kugel wird zurückgelegt. Ein Foul ist das nicht, aber die Aufnahme ist zu Ende: Der Gegner ist dran.": "The ball is re-spotted. That is not a foul, but the turn is over: the opponent is next.",
+  "Die 4 fällt in die Mitteltasche, nicht in die eigene Tasche.": "The 4 drops into the side pocket, not into the own pocket.",
 };

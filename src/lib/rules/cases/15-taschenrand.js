@@ -16,7 +16,7 @@ const variants = [
       { text: "Ausgangslage: Die 4 bleibt am Rand der Ecktasche liegen. Die Uhr läuft.", focus: ["4"], clock: { to: 0 } },
       { text: "Fünf Sekunden vergehen, die Kugel bewegt sich nicht.", clock: { to: 5 } },
       { text: "Jetzt fällt sie doch noch in die Tasche …", clock: { to: 7 }, moves: [{ id: "4", to: POCKET, out: true, delay: 2 * CLOCK_MS }] },
-      { text: "… gilt aber nicht als versenkt und wird so nah wie möglich an ihrer letzten Position zurückgelegt.", moves: [{ id: "4", to: LIP }], mark: { at: LIP, kind: "foul", delay: 500 } },
+      { reveal: true, text: "… gilt aber nicht als versenkt und wird so nah wie möglich an ihrer letzten Position zurückgelegt.", moves: [{ id: "4", to: LIP }], mark: { at: LIP, kind: "foul", delay: 500 } },
     ],
   },
   {
@@ -25,7 +25,7 @@ const variants = [
     balls: balls(),
     steps: [
       { text: "Ausgangslage: Die 4 bleibt am Rand der Ecktasche liegen. Die Uhr läuft.", focus: ["4"], clock: { to: 0 } },
-      { text: "Nach zwei Sekunden fällt die Kugel in die Tasche – versenkt.", clock: { to: 2 }, moves: [{ id: "4", to: POCKET, out: true, delay: 2 * CLOCK_MS }], mark: { at: LIP, kind: "ok", delay: 2 * CLOCK_MS + 500 } },
+      { quiz: "Nach zwei Sekunden fällt die Kugel in die Tasche.", text: "Nach zwei Sekunden fällt die Kugel in die Tasche – versenkt.", clock: { to: 2 }, moves: [{ id: "4", to: POCKET, out: true, delay: 2 * CLOCK_MS }], mark: { at: LIP, kind: "ok", delay: 2 * CLOCK_MS + 500 } },
     ],
   },
 ];
@@ -64,4 +64,5 @@ export const en = {
   "Jetzt fällt sie doch noch in die Tasche …": "Now it does fall into the pocket after all …",
   "… gilt aber nicht als versenkt und wird so nah wie möglich an ihrer letzten Position zurückgelegt.": "… but does not count as pocketed and is placed back as near as possible to its last position.",
   "Nach zwei Sekunden fällt die Kugel in die Tasche – versenkt.": "After two seconds the ball falls into the pocket – pocketed.",
+  "Nach zwei Sekunden fällt die Kugel in die Tasche.": "After two seconds the ball drops into the pocket.",
 };

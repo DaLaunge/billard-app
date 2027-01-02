@@ -19,7 +19,7 @@ const variants = [
     reason: "Beide Kugeln klemmen im Maul der Tasche: jede würde fallen, sobald man die andere wegnimmt. Beide gelten als versenkt.",
     balls: [...base(), pocketed(ball(6, ...A6)), pocketed(ball(9, ...A9))],
     steps: [
-      { text: "Ausgangslage: Zwei Kugeln, die 6 und die 9, klemmen nebeneinander im Maul der Mitteltasche fest.", focus: ["6", "9"] },
+      { quiz: "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche.", text: "Ausgangslage: Zwei Kugeln, die 6 und die 9, klemmen nebeneinander im Maul der Mitteltasche fest.", focus: ["6", "9"] },
       { text: "Der Schiedsrichter prüft von oben: Würde die 6 fallen, wenn man die 9 wegnähme? Und die 9, wenn man die 6 wegnähme?", say: "Von oben prüfen", sayIcon: "mouth", focus: ["6", "9"] },
       { text: "Beide Mittelpunkte liegen über der Taschenöffnung: beide würden fallen. Beide Kugeln gelten als versenkt.", mark: { at: [110, 12.3], kind: "ok", delay: 200 } },
     ],
@@ -29,7 +29,7 @@ const variants = [
     reason: "Nur der Mittelpunkt der 6 liegt über der Taschenöffnung. Die 9 liegt sicher auf dem Tuch an der Bande und würde auch ohne die 6 nicht fallen: sie bleibt liegen.",
     balls: [...base(), pocketed(ball(6, ...B6)), ball(9, ...B9)],
     steps: [
-      { text: "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche, die 6 hängt über der Öffnung.", focus: ["6", "9"] },
+      { quiz: "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche.", text: "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche, die 6 hängt über der Öffnung.", focus: ["6", "9"] },
       { text: "Der Schiedsrichter prüft von oben: Würde die 6 fallen, wenn man die 9 wegnähme? Und die 9, wenn man die 6 wegnähme?", say: "Von oben prüfen", sayIcon: "mouth", focus: ["6", "9"] },
       { text: "Die 6 würde fallen: sie gilt als versenkt. Die 9 liegt sicher auf dem Tuch und würde nicht fallen: sie bleibt liegen.", mark: { at: B6, kind: "ok", delay: 200 } },
     ],
@@ -70,4 +70,5 @@ export const en = {
   "Beide Mittelpunkte liegen über der Taschenöffnung: beide würden fallen. Beide Kugeln gelten als versenkt.": "Both centers lie over the pocket opening: both would fall. Both balls count as pocketed.",
   "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche, die 6 hängt über der Öffnung.": "Starting position: the 6 and the 9 lie side by side at the mouth of the side pocket, the 6 hangs over the opening.",
   "Die 6 würde fallen: sie gilt als versenkt. Die 9 liegt sicher auf dem Tuch und würde nicht fallen: sie bleibt liegen.": "The 6 would fall: it counts as pocketed. The 9 lies safely on the cloth and would not fall: it stays.",
+  "Ausgangslage: Die 6 und die 9 liegen nebeneinander am Maul der Mitteltasche.": "Starting position: the 6 and the 9 lie side by side at the jaws of the side pocket.",
 };

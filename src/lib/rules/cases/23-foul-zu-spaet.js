@@ -20,7 +20,7 @@ const build = (lowId, wrongId, extra, soft, tx, inHand = true) => {
       steps: [
         { text: tx.start, focus: [lowId] },
         foul,
-        { text: tx.next, opponent: true, expectRail: true, moves: [s2.w, s2.obj] },
+        { text: tx.next, quiz: "Niemand sagt etwas. Der Gegner spielt seinen Stoß.", opponent: true, expectRail: true, moves: [s2.w, s2.obj] },
       ],
     },
     {
@@ -31,8 +31,8 @@ const build = (lowId, wrongId, extra, soft, tx, inHand = true) => {
         { text: tx.start, focus: [lowId] },
         { ...foul, say: "Foul!", sayIcon: "mouth", text: tx.foulCalled },
         inHand
-          ? { text: "Der Gegner hat die Weiße in der Hand und legt sie, wohin er will.", moves: [{ id: "w", to: [98, 64], place: true }] }
-          : { text: "Dem Spieler wird ein Punkt abgezogen, der Gegner spielt die Weiße von dort, wo sie liegt." },
+          ? { reveal: true, text: "Der Gegner hat die Weiße in der Hand und legt sie, wohin er will.", moves: [{ id: "w", to: [98, 64], place: true }] }
+          : { reveal: true, text: "Dem Spieler wird ein Punkt abgezogen, der Gegner spielt die Weiße von dort, wo sie liegt." },
       ],
     },
   ];
@@ -109,4 +109,5 @@ export const en = {
   "Foul gilt: −1 Punkt": "Foul counts: −1 point",
   "Das Foul wurde sofort angesagt: ein Punkt Abzug, der Gegner spielt die Weiße, wo sie liegt.": "The foul was called immediately: one point deducted, the opponent plays the cue ball where it lies.",
   "Dem Spieler wird ein Punkt abgezogen, der Gegner spielt die Weiße von dort, wo sie liegt.": "One point is deducted from the player, the opponent plays the cue ball from where it lies.",
+  "Niemand sagt etwas. Der Gegner spielt seinen Stoß.": "Nobody says anything. The opponent plays a shot.",
 };

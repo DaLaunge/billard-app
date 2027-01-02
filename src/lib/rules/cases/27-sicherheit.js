@@ -17,8 +17,8 @@ const build = (opp, tx, respot) => [
     steps: [
       { text: "Ausgangslage: Die 5 liegt vor der Ecktasche, der Spieler könnte sie versenken.", focus: ["5"] },
       { text: "Der Spieler sagt „Sicherheit“ an und spielt die 5 an.", say: "Sicherheit", sayIcon: "mouth", aim: [W, shot.contact] },
-      { text: tx.shotA, expectRail: true, moves: [shot.w, shot.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 300 } },
-      ...(respot ? [{ text: "Weil Sicherheit angesagt war, wird die 5 wieder aufgebaut (Fußpunkt), die Aufnahme ist beendet.", moves: [{ id: "5", to: FOOT, place: true }] }] : []),
+      { text: tx.shotA, quiz: respot ? "Die 5 fällt trotzdem in die Tasche." : undefined, expectRail: true, moves: [shot.w, shot.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 300 } },
+      ...(respot ? [{ reveal: true, text: "Weil Sicherheit angesagt war, wird die 5 wieder aufgebaut (Fußpunkt), die Aufnahme ist beendet.", moves: [{ id: "5", to: FOOT, place: true }] }] : []),
     ],
   },
   {
@@ -92,4 +92,5 @@ export const en = {
   "Die 5 fällt trotzdem in die Tasche, zählt wegen der Sicherheit aber keinen Punkt.": "The 5 falls into the pocket anyway, but because of the safety it scores no point.",
   "Die angesagte 5 fällt in die Tasche – ein Punkt, der Spieler spielt weiter.": "The called 5 falls into the pocket – one point, the player continues.",
   "Weil Sicherheit angesagt war, wird die 5 wieder aufgebaut (Fußpunkt), die Aufnahme ist beendet.": "Because a safety was called, the 5 is re-spotted (foot spot), the inning is over.",
+  "Die 5 fällt trotzdem in die Tasche.": "The 5 drops into the pocket anyway.",
 };

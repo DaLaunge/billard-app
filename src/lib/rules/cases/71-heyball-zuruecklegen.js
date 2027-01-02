@@ -15,7 +15,7 @@ const variants = [
     balls: [cue(...W), ball(11, 120, 30), ball(3, 125, 90), hidden8],
     steps: [
       { text: "Ausgangslage: Die 8 ist beim Anstoß gefallen und muss zurückgelegt werden. Der Fußpunkt ist frei." },
-      { text: "Der Schiedsrichter legt die 8 auf den Fußpunkt.", moves: [{ id: "8", to: FOOT, place: true }], mark: { at: FOOT, kind: "ok", delay: 500 } },
+      { reveal: true, text: "Der Schiedsrichter legt die 8 auf den Fußpunkt.", moves: [{ id: "8", to: FOOT, place: true }], mark: { at: FOOT, kind: "ok", delay: 500 } },
     ],
   },
   {
@@ -24,7 +24,7 @@ const variants = [
     balls: [cue(...W), ball(11, ...FOOT), ball(3, 125, 90), hidden8],
     steps: [
       { text: "Ausgangslage: Die 8 muss zurückgelegt werden, aber die 11 liegt auf dem Fußpunkt.", focus: ["11"] },
-      { text: "Der Schiedsrichter legt die 8 auf die Längsmittellinie hinter den Fußpunkt, so nah wie möglich, ohne die 11 zu berühren.", moves: [{ id: "8", to: [172, 60], place: true }], mark: { at: [172, 60], kind: "ok", delay: 500 } },
+      { reveal: true, text: "Der Schiedsrichter legt die 8 auf die Längsmittellinie hinter den Fußpunkt, so nah wie möglich, ohne die 11 zu berühren.", moves: [{ id: "8", to: [172, 60], place: true }], mark: { at: [172, 60], kind: "ok", delay: 500 } },
     ],
   },
 ];

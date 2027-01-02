@@ -18,7 +18,7 @@ const build = (tx) => [
     steps: [
       { text: "Ausgangslage: Seit mehreren Aufnahmen wird nur noch Sicherheit gespielt, die Kugeln sind festgefahren.", focus: ["8", "5", "12"] },
       { text: "Der Schiedsrichter sieht keinen Fortschritt und kündigt ein Patt an.", say: SAY, sayIcon: "mouth", count: { label: "Aufnahmen bis zum Patt", n: 0, of: 3 } },
-      { text: "Beide Spieler stimmen zu – das Patt gilt sofort. " + tx.after, count: { label: "Aufnahmen bis zum Patt", n: 0, of: 3 }, mark: { at: [160, 40], kind: "ok", delay: 200 } },
+      { quiz: "Beide Spieler stimmen dem Patt zu.", text: "Beide Spieler stimmen zu – das Patt gilt sofort. " + tx.after, count: { label: "Aufnahmen bis zum Patt", n: 0, of: 3 }, mark: { at: [160, 40], kind: "ok", delay: 200 } },
     ],
   },
   {
@@ -27,10 +27,10 @@ const build = (tx) => [
     balls: stuck(),
     steps: [
       { text: "Ausgangslage: Seit mehreren Aufnahmen wird nur noch Sicherheit gespielt, die Kugeln sind festgefahren.", focus: ["8", "5", "12"] },
-      { text: "Der Schiedsrichter kündigt ein Patt an. Ein Spieler stimmt nicht zu: jeder hat noch drei Aufnahmen.", say: SAY, sayIcon: "mouth", count: { label: "Aufnahmen bis zum Patt", n: 0, of: 3 } },
-      { text: "Nach der ersten Aufnahme jedes Spielers hat sich nichts verändert.", count: { label: "Aufnahmen bis zum Patt", n: 1, of: 3 } },
-      { text: "Auch nach der zweiten Aufnahme gibt es keinen Fortschritt.", count: { label: "Aufnahmen bis zum Patt", n: 2, of: 3 } },
-      { text: "Nach der dritten Aufnahme erklärt der Schiedsrichter das Spiel zum Patt. " + tx.after, count: { label: "Aufnahmen bis zum Patt", n: 3, of: 3 }, mark: { at: [160, 40], kind: "ok", delay: 200 } },
+      { quiz: "Der Schiedsrichter kündigt ein Patt an. Ein Spieler stimmt nicht zu.", text: "Der Schiedsrichter kündigt ein Patt an. Ein Spieler stimmt nicht zu: jeder hat noch drei Aufnahmen.", say: SAY, sayIcon: "mouth", count: { label: "Aufnahmen bis zum Patt", n: 0, of: 3 } },
+      { reveal: true, text: "Nach der ersten Aufnahme jedes Spielers hat sich nichts verändert.", count: { label: "Aufnahmen bis zum Patt", n: 1, of: 3 } },
+      { reveal: true, text: "Auch nach der zweiten Aufnahme gibt es keinen Fortschritt.", count: { label: "Aufnahmen bis zum Patt", n: 2, of: 3 } },
+      { reveal: true, text: "Nach der dritten Aufnahme erklärt der Schiedsrichter das Spiel zum Patt. " + tx.after, count: { label: "Aufnahmen bis zum Patt", n: 3, of: 3 }, mark: { at: [160, 40], kind: "ok", delay: 200 } },
     ],
   },
 ];
@@ -81,4 +81,6 @@ export const en = {
   "Auch nach der zweiten Aufnahme gibt es keinen Fortschritt.": "There is still no progress after the second inning.",
   "Nach der dritten Aufnahme erklärt der Schiedsrichter das Spiel zum Patt. Das Spiel wird neu begonnen, der ursprüngliche Anstoßer stößt wieder an.": "After the third inning the referee declares the game a deadlock. The game starts again, the original breaker breaks again.",
   "Nach der dritten Aufnahme erklärt der Schiedsrichter das Spiel zum Patt. Es wird neu aufgebaut, beide Spieler stoßen das Anstoßrecht neu aus.": "After the third inning the referee declares the game a deadlock. The balls are re-racked, both players lag again for the break.",
+  "Beide Spieler stimmen dem Patt zu.": "Both players agree to the deadlock.",
+  "Der Schiedsrichter kündigt ein Patt an. Ein Spieler stimmt nicht zu.": "The referee announces a deadlock. One player does not agree.",
 };

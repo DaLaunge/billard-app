@@ -19,7 +19,7 @@ const variants = [
         moves: [{ id: "w", to: [186, 27] }, { id: "4", to: POCKET, out: true, delay: 500 }],
       },
       {
-        text: "Der Schiedsrichter legt Weiße und 4 an ihre alten Plätze zurück, der Stoß wird wiederholt.",
+        reveal: true, text: "Der Schiedsrichter legt Weiße und 4 an ihre alten Plätze zurück, der Stoß wird wiederholt.",
         say: "Stoß wiederholen", sayIcon: "mouth",
         moves: [{ id: "w", to: W, place: true }, { id: "4", to: LIP, place: true, delay: 150 }],
       },
@@ -31,7 +31,7 @@ const variants = [
     balls: [cue(...W), ball(4, ...LIP), ball(9, ...P9)],
     steps: [
       { text: "Ausgangslage: Die 4 liegt am Taschenrand. Die Weiße wird auf sie gespielt.", focus: ["4"], aim: [W, LIP] },
-      { text: "Die Weiße trifft die 4, sie fällt durch den Stoß in die Tasche – regelgerecht versenkt.", expectRail: true, moves: [hit.w, hit.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 200 } },
+      { quiz: "Die Weiße trifft die 4, sie fällt durch den Stoß in die Tasche.", text: "Die Weiße trifft die 4, sie fällt durch den Stoß in die Tasche – regelgerecht versenkt.", expectRail: true, moves: [hit.w, hit.obj], mark: { at: [200, 19], kind: "ok", after: "w", delay: 200 } },
     ],
   },
 ];
@@ -75,4 +75,5 @@ export const en = {
   "Der Schiedsrichter legt Weiße und 4 an ihre alten Plätze zurück, der Stoß wird wiederholt.": "The referee puts the cue ball and the 4 back in their old places, the shot is replayed.",
   "Ausgangslage: Die 4 liegt am Taschenrand. Die Weiße wird auf sie gespielt.": "Starting position: the 4 lies on the pocket edge. The cue ball is played at it.",
   "Die Weiße trifft die 4, sie fällt durch den Stoß in die Tasche – regelgerecht versenkt.": "The cue ball hits the 4, it falls into the pocket because of the shot – legally pocketed.",
+  "Die Weiße trifft die 4, sie fällt durch den Stoß in die Tasche.": "The cue ball hits the 4, it drops into the pocket from the shot.",
 };

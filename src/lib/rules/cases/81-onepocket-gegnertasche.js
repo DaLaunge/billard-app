@@ -34,7 +34,7 @@ const variants = [
       { text: "Ausgangslage: Der Spieler hat die linke Fußtasche, der Gegner die rechte Fußtasche.", focus: ["4"] },
       { text: "Die Weiße spielt die 4 an.", aim: [WB, b.contact] },
       { text: "Die 4 fällt in die Tasche des Gegners, die Weiße rollt in die Seitentasche – Scratch.", expectRail: true, moves: [b.w, b.obj], mark: { at: [112, 105], kind: "foul", afterEnd: "w", delay: -250 } },
-      { text: "Das Scratch ist das einzige Foul: Die 4 wird zurückgelegt und zählt nicht für den Gegner. Der Spieler verliert einen Punkt, der Gegner hat Ball in Hand hinter der Kopflinie.", moves: [{ id: "4", to: FOOT, place: true }] },
+      { reveal: true, text: "Das Scratch ist das einzige Foul: Die 4 wird zurückgelegt und zählt nicht für den Gegner. Der Spieler verliert einen Punkt, der Gegner hat Ball in Hand hinter der Kopflinie.", moves: [{ id: "4", to: FOOT, place: true }] },
     ],
   },
 ];

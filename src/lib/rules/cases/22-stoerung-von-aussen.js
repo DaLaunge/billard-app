@@ -23,7 +23,7 @@ const variants = [
         moves: [shot.w, shot.obj, { id: "5", to: SHIFTED, delay: 120 }],
       },
       {
-        text: "Der Schiedsrichter legt alle Kugeln wieder so hin, wie sie vor dem Stoß lagen. Der Stoß wird wiederholt.",
+        reveal: true, text: "Der Schiedsrichter legt alle Kugeln wieder so hin, wie sie vor dem Stoß lagen. Der Stoß wird wiederholt.",
         moves: [
           { id: "w", to: W, place: true },
           { id: "3", to: P3, place: true, delay: 100 },
@@ -39,7 +39,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die Weiße wird auf die 3 gespielt.", focus: ["3"], aim: [W, P3] },
       { text: "Vor dem Stoß stößt ein Zuschauer an den Tisch, die 5 wird verschoben.", say: "Störung", sayIcon: "hand", moves: [{ id: "5", to: SHIFTED }] },
-      { text: "Die Störung hatte keinen Einfluss auf den Stoß: Der Schiedsrichter legt nur die 5 zurück, dann wird weitergespielt.", moves: [{ id: "5", to: P5, place: true }] },
+      { reveal: true, text: "Die Störung hatte keinen Einfluss auf den Stoß: Der Schiedsrichter legt nur die 5 zurück, dann wird weitergespielt.", moves: [{ id: "5", to: P5, place: true }] },
     ],
   },
 ];
