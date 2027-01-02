@@ -2,7 +2,7 @@ import { supabase } from "../supabase";
 import { t } from "./i18n";
 import { fmtTime, fmtDuration, fmtDateTime, fmtRating } from "./format";
 import { runLogEntryParts } from "./runLog";
-import { protocolData } from "./protocolData";
+import { protocolData, hadPause, totalDuration } from "./protocolData";
 
 /* ============================================================
    PDF-ERZEUGUNG (Protokoll, Turnierbericht)
@@ -356,11 +356,12 @@ export function addMatchProtocol(pdf, m, names, clock, ratingInfo) {
     });
   }
   pdf.facts([
-    [t("Spielzeit ohne Pause"), clock ? fmtDuration(clock.net_ms) : null],
-    [t("Dauer mit Pause"), clock ? fmtDuration(clock.total_ms) : null],
+    [t("Spielzeit ohne Pause"), hadPause(clock) ? fmtDuration(clock.net_ms) : null],
+    [t("Dauer mit Pause"), hadPause(clock) ? fmtDuration(clock.total_ms) : null],
   ]);
+  const total = totalDuration(p.duration, clock);
   pdf.facts([
-    [t("Gesamtdauer"), p.duration != null ? fmtDuration(p.duration) : null],
+    [t("Gesamtdauer"), total != null ? fmtDuration(total) : null],
     [t("Reine Spielzeit"), p.playTime != null ? fmtDuration(p.playTime) : null],
     [p.simple ? t("Ø pro Spiel") : t("Ø pro Aufnahme"), p.units > 0 && p.avgUnit != null ? fmtDuration(p.avgUnit) : null],
   ]);
