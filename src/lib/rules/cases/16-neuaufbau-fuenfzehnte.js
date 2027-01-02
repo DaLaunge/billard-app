@@ -21,7 +21,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 14. und die 15. Kugel fallen im selben Stoß. Auf dem Tisch liegt nur noch die Weiße." },
       {
-        text: "Alle 15 Kugeln werden zu einem Dreieck aufgebaut, die Weiße bleibt liegen.",
+        reveal: true, text: "Alle 15 Kugeln werden zu einem Dreieck aufgebaut, die Weiße bleibt liegen.",
         moves: [...placeRack14(), { id: "15", to: FOOT, place: true, delay: 14 * 25 }],
         mark: { at: FOOT, kind: "ok", delay: 700 },
       },
@@ -36,7 +36,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Nur die 14. Kugel fällt. Die 15. Kugel und die Weiße liegen außerhalb des Dreiecks.", focus: ["15"] },
       {
-        text: "14 Kugeln werden aufgebaut, die Spitze bleibt frei. Die 15. Kugel bleibt liegen, wo sie ist.",
+        reveal: true, text: "14 Kugeln werden aufgebaut, die Spitze bleibt frei. Die 15. Kugel bleibt liegen, wo sie ist.",
         moves: placeRack14(),
         mark: { at: L15, kind: "ok", delay: 700 },
       },

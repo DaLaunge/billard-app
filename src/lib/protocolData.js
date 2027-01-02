@@ -20,3 +20,8 @@ export function protocolData(m) {
   const avgUnit = hasTime && units > 0 && avgBase != null ? avgBase / units : null;
   return { simple, rowsA, rowsB, maxRows, hasTime, duration, playTime, units, avgUnit };
 }
+
+/* Uhr (match_clock): die Zeiten ohne/mit Pause werden nur gezeigt, wenn wirklich pausiert wurde (mindestens 1 s).
+   Ohne Pause reicht die Gesamtdauer; fehlen die Zeitstempel, springt die Uhr dafuer ein. */
+export const hadPause = (clock) => !!clock && clock.total_ms - clock.net_ms >= 1000;
+export const totalDuration = (duration, clock) => duration ?? (clock && !hadPause(clock) ? clock.total_ms : null);

@@ -7,12 +7,17 @@ import { DHB, SOURCE_HEYBALL } from "../meta.js";
 const T = [150, 50], P = [207, 13], W = [91.2, 88.2];
 const shot = cut(W, { id: "4", at: T }, P, { out: true });
 const balls = () => [cue(...W), ball(4, ...T), ball(9, 110, 95), ball(12, 60, 30)];
+// Im Quiz darf der Schritt vor dem Stoss das Urteil nicht nennen
+const QUIZ_T2 = {
+  "Der Spieler zögert, die 45 Sekunden laufen ab, und der Schiedsrichter ruft „Foul“.": "Der Spieler zögert, die 45 Sekunden laufen ab.",
+  "Der Spieler stößt nach 43 Sekunden – noch innerhalb der Zeit.": "Der Spieler stößt nach 43 Sekunden.",
+};
 const mk = (label, verdict, verdictLabel, reason, t2, t3) => ({
   label, verdict, verdictLabel, reason, balls: balls(),
   steps: [
     { text: "Ausgangslage: Es wird mit Zeitlimit gespielt, 45 Sekunden pro Stoß. Alle Kugeln liegen still, die Zeit läuft.", focus: ["4"] },
     { text: "Bei noch 10 Sekunden erinnert der Schiedsrichter an die Zeit.", say: "Noch 10 Sekunden", sayIcon: "mouth" },
-    { text: t2, aim: [W, shot.contact] },
+    { text: t2, quiz: QUIZ_T2[t2], aim: [W, shot.contact] },
     { text: t3, expectRail: true, moves: [shot.w, shot.obj], mark: { at: [200, 19], kind: verdict, after: "w", delay: 300 } },
   ],
 });
@@ -65,4 +70,6 @@ export const en = {
   "Er stößt erst jetzt und versenkt die 4 – trotzdem ein Foul wegen der überschrittenen Zeit.": "He only shoots now and pockets the 4 – still a foul because of the exceeded time.",
   "Der Spieler stößt nach 43 Sekunden – noch innerhalb der Zeit.": "The player shoots after 43 seconds – still within the time.",
   "Er versenkt die 4, kein Foul.": "He pockets the 4, no foul.",
+  "Der Spieler zögert, die 45 Sekunden laufen ab.": "The player hesitates and the 45 seconds run out.",
+  "Der Spieler stößt nach 43 Sekunden.": "The player shoots after 43 seconds.",
 };

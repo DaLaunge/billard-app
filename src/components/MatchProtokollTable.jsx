@@ -3,7 +3,7 @@ import { supabase } from "../supabase";
 import { t } from "../lib/i18n";
 import { fmtTime, fmtDuration } from "../lib/format";
 import { runLogEntryParts } from "../lib/runLog";
-import { protocolData } from "../lib/protocolData";
+import { protocolData, hadPause, totalDuration } from "../lib/protocolData";
 
 // Eine Tabellenzeile je Spieler+Seite: entweder die vier Datenzellen
 // (Ereignis/Serie/Schnitt/Punkte) oder leer, wenn dieser Spieler diese
@@ -47,6 +47,8 @@ export default function MatchProtokollTable({ match: m, names }) {
       .then(({ data }) => { if (alive && data) setClock(data); }, () => {});
     return () => { alive = false; };
   }, [m?.id]);
+
+  const total = totalDuration(duration, clock);
 
   return (
     <>
@@ -92,15 +94,15 @@ export default function MatchProtokollTable({ match: m, names }) {
         </div>
       )}
 
-      {clock && (
+      {hadPause(clock) && (
         <div className="protokoll-duration">
           <span>{t("Spielzeit ohne Pause")}: <b>{fmtDuration(clock.net_ms)}</b></span>
           <span>{t("Dauer mit Pause")}: <b>{fmtDuration(clock.total_ms)}</b></span>
         </div>
       )}
-      {(duration != null || playTime != null) && (
+      {(total != null || playTime != null) && (
         <div className="protokoll-duration">
-          {duration != null && <span>{t("Gesamtdauer")}: <b>{fmtDuration(duration)}</b></span>}
+          {total != null && <span>{t("Gesamtdauer")}: <b>{fmtDuration(total)}</b></span>}
           {playTime != null && (
             <span title={t("Zwischen zwei Begegnungen desselben Paares spielen bei Winner Stays andere am Tisch - diese Zeit zählt hier nicht mit.")}>
               {t("Reine Spielzeit")}: <b>{fmtDuration(playTime)}</b>

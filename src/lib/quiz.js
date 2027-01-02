@@ -32,6 +32,8 @@ export function buildPool(discs, { onlyReleased = true } = {}) {
       // Nur ein moegliches Urteil im Satz: als Foul-Frage nur, wenn der Fall keine eigenen Urteile hat (sonst waere die Frage leer)
       let options = labels.length >= 2 ? labels : set.variants.every((v) => !v.verdictLabel) ? [OK_LABEL, FOUL_LABEL] : null;
       if (!options) continue;
+      // set.wrong: zusaetzliche falsche Antworten, wo die Urteile des Satzes allein zu wenig Auswahl geben
+      if (set.wrong) options = [...options, ...set.wrong];
       const foulPair = options.every((o) => o === OK_LABEL || o === FOUL_LABEL);
       for (const v of set.variants) {
         const answer = answerOf(v);

@@ -23,7 +23,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die Gruppen sind verteilt, der Spieler hat Volle. Die 12 ist eine Halbe – die Kugel des Gegners.", focus: ["12"] },
       { text: SHOT, shot: { n: 1, of: 2, who: "Spieler" }, aim: [W, wrong.contact], wrongFirst: true, expectRail: true, moves: [wrong.w, wrong.obj] },
-      { text: "Der Gegner ruft sofort Foul, bevor der nächste Stoß erfolgt: ein normales Foul mit Ball in Hand für ihn.", shot: { n: 1, of: 2, who: "Spieler" }, say: "Foul!", sayIcon: "mouth", mark: { at: [200, 19], kind: "foul", delay: 200 } },
+      { quiz: "Der Gegner ruft sofort „Foul“, noch vor dem nächsten Stoß.", text: "Der Gegner ruft sofort Foul, bevor der nächste Stoß erfolgt: ein normales Foul mit Ball in Hand für ihn.", shot: { n: 1, of: 2, who: "Spieler" }, say: "Foul!", sayIcon: "mouth", mark: { at: [200, 19], kind: "foul", delay: 200 } },
     ],
   },
   {
@@ -33,8 +33,8 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die Gruppen sind verteilt, der Spieler hat Volle. Die 12 ist eine Halbe – die Kugel des Gegners.", focus: ["12"] },
       { text: SHOT + " Niemand bemerkt es.", shot: { n: 1, of: 2, who: "Spieler" }, aim: [W, wrong.contact], wrongFirst: true, expectRail: true, moves: [wrong.w, wrong.obj] },
-      { text: "Er spielt weiter und versenkt seine 3. Jetzt ist das Foul schon überspielt.", shot: { n: 2, of: 2, who: "Spieler" }, aim: [WE, next.contact], expectRail: true, moves: [next.w, next.obj] },
-      { text: "Dann fällt die Verwechslung auf: Das Spiel wird angehalten und vom ursprünglichen Anstoßer neu angestoßen.", say: "Gruppen verwechselt", sayIcon: "mouth", mark: { at: [200, 19], kind: "foul", delay: 200 } },
+      { quiz: "Er spielt weiter und versenkt seine 3.", text: "Er spielt weiter und versenkt seine 3. Jetzt ist das Foul schon überspielt.", shot: { n: 2, of: 2, who: "Spieler" }, aim: [WE, next.contact], expectRail: true, moves: [next.w, next.obj] },
+      { quiz: "Erst jetzt fällt die Verwechslung auf.", text: "Dann fällt die Verwechslung auf: Das Spiel wird angehalten und vom ursprünglichen Anstoßer neu angestoßen.", say: "Gruppen verwechselt", sayIcon: "mouth", mark: { at: [200, 19], kind: "foul", delay: 200 } },
     ],
   },
 ];
@@ -75,4 +75,7 @@ export const en = {
   "Der Gegner ruft sofort Foul, bevor der nächste Stoß erfolgt: ein normales Foul mit Ball in Hand für ihn.": "The opponent calls foul at once, before the next shot: a normal foul with ball in hand for him.",
   "Er spielt weiter und versenkt seine 3. Jetzt ist das Foul schon überspielt.": "He plays on and pockets his 3. The foul has now been played over.",
   "Dann fällt die Verwechslung auf: Das Spiel wird angehalten und vom ursprünglichen Anstoßer neu angestoßen.": "Then the mix-up is noticed: the game is stopped and broken again by the original breaker.",
+  "Er spielt weiter und versenkt seine 3.": "He keeps playing and pockets his 3.",
+  "Der Gegner ruft sofort „Foul“, noch vor dem nächsten Stoß.": "The opponent calls “foul” at once, before the next shot.",
+  "Erst jetzt fällt die Verwechslung auf.": "Only now is the mix-up noticed.",
 };
