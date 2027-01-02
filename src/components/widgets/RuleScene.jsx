@@ -151,7 +151,7 @@ const calledPocket = (say) => {
   const end = /kopf|head/.test(s) ? 0 : /mitte|middle|side pocket/.test(s) ? 1 : /fu(ß|ss)|foot/.test(s) ? 2 : -1;
   return side < 0 || end < 0 ? -1 : side * 3 + end;
 };
-const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb/i;
+const SAY_GIVES_AWAY = /foul|ball in hand|wiederholen|gegner ist dran|patt|time!|störung|stoerung|außerhalb|ausserhalb|schuld|zähler|gruppen verwechselt/i;
 // Lesezeit nach einem Schritt (Regelkunde und Quiz, Nutzer 2026-12-17: "je laenger der Text, umso laenger
 // die Pause, damit man mitlesen kann", 449.5: "dynamisch beibehalten, aber die Lesegeschwindigkeit waehlen").
 // Der Text erscheint mit Beginn der Bewegung, gelesen wird aber erst, wenn die Kugeln stehen.
@@ -168,7 +168,9 @@ export function readMs(step, wpm = RULE_READ_WPM.normal) {
 
 export default function RuleScene({ scene, onEnd, heyball = false, quiz = false, autoPlay = false, noLabel = false }) {
   const uid = useId().replace(/:/g, "");
-  const last = scene.steps.length - 1;
+  // Im Quiz endet die Szene vor dem ersten Schritt mit reveal (Folge des Urteils: zuruecklegen, neu aufbauen ...).
+  const cutAt = quiz ? scene.steps.findIndex((x) => x.reveal) : -1;
+  const last = cutAt > 0 ? cutAt - 1 : scene.steps.length - 1;
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const rootRef = useRef(null);
@@ -219,7 +221,13 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
   const hideSay = quiz && done && step.say && SAY_GIVES_AWAY.test(step.say);
   const showDirs = quiz || scene.steps.some((x) => DIR_WORDS.test(x.text || "") || DIR_WORDS.test(x.say || "")) || DIR_WORDS.test(scene.reason || "");
   const called = hideSay ? -1 : calledPocket(step.say);
-  const caption = quiz && done ? t("Wie entscheidest du?") : t(step.text);
+  // quiz: neutraler Text eines Schritts, der das Urteil sonst verraten wuerde. Der letzte gezeigte Schritt bleibt ohne
+  // solchen Text verdeckt - ausser die Szene wurde gekuerzt, dann beschreibt er nur die Lage.
+  const shown = !quiz ? step.text : step.quiz || (done && cutAt <= 0 ? null : step.text);
+  const caption = quiz && done ? [shown && t(shown), t("Wie entscheidest du?")].filter(Boolean).join(" ") : t(shown);
+  // Zaehler im Quiz am Ende: der neue Stand waere die Loesung, gezeigt wird der vorige (falls es einen gibt).
+  const before = scene.steps[idx - 1]?.count;
+  const count = quiz && done && step.count ? (before?.n > 0 ? before : null) : step.count;
 
   // Antwort gegeben: auf das Urteil springen
   const wasQuiz = useRef(quiz);
@@ -308,14 +316,14 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
         {!noLabel && <span className="rs-label">{t(scene.label)}</span>}
         {scene.tag && <span className="rs-tagchip">{t(scene.tag)}</span>}
       </div>
-      {(step.shot || step.count) && (
+      {(step.shot || count) && (
         <div className="rs-seq" key={"seq" + idx}>
           {step.shot && <span className="rs-shot">{t("Stoß {n} von {of}", { n: step.shot.n, of: step.shot.of })}{step.shot.who ? " · " + t(step.shot.who) : ""}</span>}
-          {step.count && (
-            <span className={"rs-count" + (step.count.good ? " good" : step.count.n >= step.count.of ? " full" : "")} aria-label={t(step.count.label) + " " + step.count.n + "/" + step.count.of}>
-              {t(step.count.label)}
+          {count && (
+            <span className={"rs-count" + (count.good ? " good" : count.n >= count.of ? " full" : "")} aria-label={t(count.label) + " " + count.n + "/" + count.of}>
+              {t(count.label)}
               <span className="rs-count-dots" aria-hidden="true">
-                {Array.from({ length: step.count.of }, (_, i) => <i key={i} className={i < step.count.n ? "on" : ""} />)}
+                {Array.from({ length: count.of }, (_, i) => <i key={i} className={i < count.n ? "on" : ""} />)}
               </span>
             </span>
           )}
@@ -420,7 +428,7 @@ export default function RuleScene({ scene, onEnd, heyball = false, quiz = false,
       </div>
       <div className="rs-foot">
       <span className="rs-dots" role="group" aria-label={t("Schritte")}>
-        {scene.steps.map((_, i) => (
+        {scene.steps.slice(0, last + 1).map((_, i) => (
           <button key={i} type="button" className={"rs-dot" + (i === idx ? " on" : i < idx ? " past" : "")}
             onClick={() => go(i)} aria-label={t("Schritt {n}", { n: i + 1 })} aria-current={i === idx ? "step" : undefined} />
         ))}

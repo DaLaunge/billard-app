@@ -21,7 +21,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 14. Kugel fällt. Die 15. Kugel liegt im Dreieck, die Weiße frei.", focus: ["15"] },
       {
-        text: "Die 15. Kugel behindert den Aufbau und kommt auf den Kopfpunkt. Die 14 anderen werden aufgebaut.",
+        reveal: true, text: "Die 15. Kugel behindert den Aufbau und kommt auf den Kopfpunkt. Die 14 anderen werden aufgebaut.",
         moves: [...placeRack14(), { id: "15", to: HEAD, place: true, delay: 400 }],
         mark: { at: HEAD, kind: "ok", delay: 900 },
       },
@@ -36,7 +36,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 14. Kugel fällt. Die 15. Kugel liegt im Dreieck, die Weiße auf dem Kopfpunkt.", focus: ["15"] },
       {
-        text: "Der Kopfpunkt ist durch die Weiße besetzt. Die 15. Kugel kommt deshalb auf den Mittelpunkt.",
+        reveal: true, text: "Der Kopfpunkt ist durch die Weiße besetzt. Die 15. Kugel kommt deshalb auf den Mittelpunkt.",
         moves: [...placeRack14(), { id: "15", to: CENTER, place: true, delay: 400 }],
         mark: { at: CENTER, kind: "ok", delay: 900 },
       },

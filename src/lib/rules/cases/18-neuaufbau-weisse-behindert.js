@@ -24,7 +24,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 14. Kugel fällt. Die Weiße liegt im Dreieck, die 15. Kugel außerhalb des Kopffelds.", focus: ["15"] },
       {
-        text: "Die Weiße behindert den Aufbau. Sie wird mit Ball in Hand aus dem Kopffeld gespielt.",
+        reveal: true, text: "Die Weiße behindert den Aufbau. Sie wird mit Ball in Hand aus dem Kopffeld gespielt.",
         say: "Ball in Hand",
         moves: [...placeRack14(), { id: "w", to: [36, 62], place: true, delay: 400 }],
         mark: { at: [36, 62], kind: "ok", delay: 900 },
@@ -40,7 +40,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 14. Kugel fällt. Die Weiße liegt im Dreieck, die 15. Kugel im Kopffeld.", focus: ["15"] },
       {
-        text: "Die Weiße behindert den Aufbau. Sie wird auf den Kopfpunkt gelegt.",
+        reveal: true, text: "Die Weiße behindert den Aufbau. Sie wird auf den Kopfpunkt gelegt.",
         moves: [...placeRack14(), { id: "w", to: HEAD, place: true, delay: 400 }],
         mark: { at: HEAD, kind: "ok", delay: 900 },
       },

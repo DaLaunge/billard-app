@@ -17,7 +17,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Der Spieler hat schon drei Kugeln in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.", count: { label: "Punkte", n: 3, of: 8, good: true }, focus: ["4"] },
       { text: "Die Weiße trifft die 4 nur weich: Keine Kugel berührt danach eine Bande – Foul.", count: { label: "Punkte", n: 3, of: 8, good: true }, wrongFirst: false, expectRail: false, moves: [s.w, s.obj], mark: { at: P1, kind: "foul", after: "w" } },
-      { text: "Strafe: Eine Kugel des Spielers wird zurückgelegt, er hat jetzt zwei Punkte. Der Gegner ist dran, die Weiße bleibt liegen.", count: { label: "Punkte", n: 2, of: 8, good: true }, moves: [{ id: "7", to: FOOT, place: true }] },
+      { reveal: true, text: "Strafe: Eine Kugel des Spielers wird zurückgelegt, er hat jetzt zwei Punkte. Der Gegner ist dran, die Weiße bleibt liegen.", count: { label: "Punkte", n: 2, of: 8, good: true }, moves: [{ id: "7", to: FOOT, place: true }] },
     ],
   },
   {
@@ -27,7 +27,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Der Spieler hat noch keine Kugel in seiner Tasche, die Weiße liegt auf dem Kopfpunkt.", count: { label: "Punkte", n: 0, of: 8, good: true }, focus: ["4"] },
       { text: "Die Weiße trifft die 4 nur weich: Keine Kugel berührt danach eine Bande – Foul.", count: { label: "Punkte", n: 0, of: 8, good: true }, expectRail: false, moves: [s.w, s.obj], mark: { at: P1, kind: "foul", after: "w" } },
-      { text: "Strafe: Er hat keine Kugel zum Zurücklegen und schuldet deshalb eine. Die nächste Kugel, die er versenkt, wird zurückgelegt und gleicht die Schuld aus.", count: { label: "Schuld", n: 1, of: 8 }, say: "Schuld: 1 Kugel", sayIcon: "mouth" },
+      { reveal: true, text: "Strafe: Er hat keine Kugel zum Zurücklegen und schuldet deshalb eine. Die nächste Kugel, die er versenkt, wird zurückgelegt und gleicht die Schuld aus.", count: { label: "Schuld", n: 1, of: 8 }, say: "Schuld: 1 Kugel", sayIcon: "mouth" },
     ],
   },
 ];

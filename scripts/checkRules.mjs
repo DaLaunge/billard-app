@@ -90,6 +90,7 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith(".js")).sort()) {
     if (!st.discs || !st.discs.length || !st.variants) err(id, "Satz ohne discs/variants");
     (st.discs || []).forEach((d) => { if (!RULE_DISCS.includes(d)) err(id, `Satz: unbekannte Disziplin ${d}`); });
     if (st.tag) texts.add(st.tag);
+      for (const w of st.wrong || []) texts.add(w);
     for (const vv of st.variants || []) if (vv.tag) texts.add(vv.tag);
   }
   for (const { v, st } of sets.flatMap((st) => (st.variants || []).map((v) => ({ v, st })))) {
@@ -117,7 +118,7 @@ for (const f of readdirSync(dir).filter((n) => n.endsWith(".js")).sort()) {
       if (d > 12) err(id, `${v.label} Schritt ${i}: Kugel ${m.id} wird versenkt, endet aber ${d.toFixed(0)} Einheiten von der naechsten Tasche (jump: true, wenn sie vom Tisch springen soll)`);
     }));
     v.steps.forEach((s, i) => {
-      texts.add(s.text); if (s.say) texts.add(s.say); if (s.shot && s.shot.who) texts.add(s.shot.who); if (s.count) texts.add(s.count.label);
+      texts.add(s.text); if (s.quiz) texts.add(s.quiz); if (s.say) texts.add(s.say); if (s.shot && s.shot.who) texts.add(s.shot.who); if (s.count) texts.add(s.count.label);
       // Die Sprechblase darf keine Kugel verdecken (auch nicht mit der laengeren englischen Beschriftung).
       if (s.say) {
         const w = bubbleWidth(en[s.say] && en[s.say].length > s.say.length ? en[s.say] : s.say, s.sayIcon);

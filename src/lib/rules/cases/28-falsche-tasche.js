@@ -18,8 +18,8 @@ const build = (opp, tx, respot) => [
     steps: [
       { text: "Ausgangslage: Der Spieler sagt die 4 in die Ecktasche am Fuß links an.", say: "Ansage: 4 → Fuß links", sayIcon: "mouth", focus: ["4"] },
       { text: "Die Weiße spielt die 4 an.", aim: [WA, a.contact] },
-      { text: "Die 4 fällt in die Mitteltasche, nicht in die angesagte Tasche – sie zählt nicht.", expectRail: true, moves: [a.w, a.obj], mark: { at: [112, 14], kind: "foul", after: "w", delay: 400 } },
-      ...(respot ? [{ text: "Die Kugel wird wieder aufgebaut (Fußpunkt), es gibt keine Strafe.", moves: [{ id: "4", to: FOOT, place: true }] }] : []),
+      { quiz: "Die 4 fällt in die Mitteltasche, nicht in die angesagte Tasche.", text: "Die 4 fällt in die Mitteltasche, nicht in die angesagte Tasche – sie zählt nicht.", expectRail: true, moves: [a.w, a.obj], mark: { at: [112, 14], kind: "foul", after: "w", delay: 400 } },
+      ...(respot ? [{ reveal: true, text: "Die Kugel wird wieder aufgebaut (Fußpunkt), es gibt keine Strafe.", moves: [{ id: "4", to: FOOT, place: true }] }] : []),
     ],
   },
   {
@@ -97,4 +97,5 @@ export const en = {
   "Die 4 fällt in die Mitteltasche, nicht in die angesagte Tasche – sie zählt nicht.": "The 4 falls into the side pocket, not the called pocket – it does not count.",
   "Die Kugel wird wieder aufgebaut (Fußpunkt), es gibt keine Strafe.": "The ball is re-spotted (foot spot), there is no penalty.",
   "Die 4 fällt in die angesagte Tasche – gewertet, der Spieler spielt weiter.": "The 4 falls into the called pocket – counted, the player continues.",
+  "Die 4 fällt in die Mitteltasche, nicht in die angesagte Tasche.": "The 4 drops into the side pocket, not into the called pocket.",
 };

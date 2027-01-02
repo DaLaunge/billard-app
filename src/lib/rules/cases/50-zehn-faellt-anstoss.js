@@ -21,7 +21,7 @@ const scratch = () => { const m = base(); m[0] = { id: "w", via: [HIT, [104.5, 1
 
 const variants = [
   {
-    label: "Fall A", verdict: "ok", verdictLabel: "Kein Sieg – die 10 wird wieder aufgebaut",
+    label: "Fall A", verdict: "ok", verdictLabel: "Kein Foul – die 10 wird wieder aufgebaut",
     reason: "Die 10 gewinnt nur als letzte Kugel auf dem Tisch. Fällt sie beim Anstoß, wird sie wieder aufgebaut (Fußpunkt) und das Spiel geht weiter.",
     looseCollisions: true,
     balls: start(),
@@ -54,7 +54,7 @@ export default {
   keywords: ["10 fällt beim Anstoß", "Zehn beim Break", "10 beim Anstoß versenkt", "10 wieder aufbauen", "Break und 10"],
   title: "Die 10 fällt beim Anstoß",
   rule: "Beim 10-Ball gewinnt die 10 nur, wenn sie die einzige Objektkugel auf dem Tisch ist und regelgerecht in die angesagte Tasche fällt. Wird sie beim Anstoß versenkt, wird sie wieder aufgebaut (Fußpunkt), das Spiel geht weiter. Fällt gleichzeitig die Weiße (Foul), hat der Gegner Ball in Hand auf dem ganzen Tisch. Alle anderen beim Anstoß versenkten Kugeln bleiben aus dem Spiel.",
-  sets: [{ discs: ["10 Ball"], tag: "10-Ball-Anstoß", variants }],
+  sets: [{ discs: ["10 Ball"], tag: "10-Ball-Anstoß", wrong: ["Spiel gewonnen"], variants }],
 };
 
 export const en = {
@@ -66,7 +66,7 @@ export const en = {
   "10 wieder aufbauen": "re-spot the 10",
   "Break und 10": "break and 10",
   "10-Ball-Anstoß": "10-ball break",
-  "Kein Sieg – die 10 wird wieder aufgebaut": "No win – the 10 is re-spotted",
+  "Kein Foul – die 10 wird wieder aufgebaut": "No foul – the 10 is re-spotted",
   "Foul – die 10 wird wieder aufgebaut": "Foul – the 10 is re-spotted",
   "Die 10 gewinnt nur als letzte Kugel auf dem Tisch. Fällt sie beim Anstoß, wird sie wieder aufgebaut (Fußpunkt) und das Spiel geht weiter.": "The 10 only wins as the last ball on the table. If it falls on the break it is re-spotted (foot spot) and the game goes on.",
   "Die 10 fällt, aber auch die Weiße fällt: Foul. Die 10 wird auf den Fußpunkt gesetzt, der Gegner hat Ball in Hand auf dem ganzen Tisch.": "The 10 falls, but the cue ball falls too: foul. The 10 is placed on the foot spot, the opponent has ball in hand on the whole table.",
@@ -74,4 +74,5 @@ export const en = {
   "Die Weiße bricht das Rack.": "The cue ball breaks the rack.",
   "Die 10 fällt in die Ecktasche, vier Kugeln laufen an die Bande. Die 10 gewinnt nicht, sie wird wieder aufgebaut.": "The 10 falls into the corner pocket, four balls reach a cushion. The 10 does not win, it is re-spotted.",
   "Die 10 fällt, aber auch die Weiße fällt in die Tasche – Foul. Die 10 wird wieder aufgebaut, der Gegner spielt mit Ball in Hand.": "The 10 falls, but the cue ball also falls into the pocket – foul. The 10 is re-spotted, the opponent plays with ball in hand.",
+  "Spiel gewonnen": "Game won",
 };

@@ -14,7 +14,7 @@ const variants = [
     balls: balls(),
     steps: [
       { text: "Ausgangslage: Die 7 rollt noch langsam aus.", focus: ["7"] },
-      { text: "Der Spieler stößt schon, obwohl die 7 noch rollt – Foul.", expectRail: true, moves: [roll7, a.w, a.obj], mark: { at: W, kind: "foul", delay: 220 } },
+      { quiz: "Der Spieler stößt, während die 7 noch rollt.", text: "Der Spieler stößt schon, obwohl die 7 noch rollt – Foul.", expectRail: true, moves: [roll7, a.w, a.obj], mark: { at: W, kind: "foul", delay: 220 } },
     ],
   },
   {
@@ -24,7 +24,7 @@ const variants = [
     steps: [
       { text: "Ausgangslage: Die 7 rollt noch langsam aus.", focus: ["7"] },
       { text: "Der Spieler wartet, bis die 7 liegen bleibt.", moves: [roll7] },
-      { text: "Jetzt ruht alles. Der Stoß ist regelgerecht.", expectRail: true, moves: [b.w, b.obj], mark: { at: P3, kind: "ok", after: "w" } },
+      { quiz: "Jetzt ruht alles, und der Spieler stößt.", text: "Jetzt ruht alles. Der Stoß ist regelgerecht.", expectRail: true, moves: [b.w, b.obj], mark: { at: P3, kind: "ok", after: "w" } },
     ],
   },
 ];
@@ -65,4 +65,6 @@ export const en = {
   "Der Spieler stößt schon, obwohl die 7 noch rollt – Foul.": "The player shoots although the 7 is still rolling – foul.",
   "Der Spieler wartet, bis die 7 liegen bleibt.": "The player waits until the 7 comes to rest.",
   "Jetzt ruht alles. Der Stoß ist regelgerecht.": "Now everything is at rest. The shot is legal.",
+  "Der Spieler stößt, während die 7 noch rollt.": "The player shoots while the 7 is still rolling.",
+  "Jetzt ruht alles, und der Spieler stößt.": "Everything is at rest now and the player shoots.",
 };
